@@ -57,6 +57,8 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
   <div class="st-top">
     <input id="stTitle" class="st-title" maxlength="60" aria-label="Comic title" value="My comic">
     <select id="stFormat" aria-label="Page format"><option value="manga">Manga pages</option><option value="strip">Vertical scroll (long strip)</option></select>
+    <button type="button" class="st-b st-ai" id="stAIBtn">✨ AI story → manga</button>
+    <button type="button" class="st-b" id="stNew">🆕 New</button>
     <button type="button" class="st-b st-go" id="stExport">⬇ Export pages</button>
     <a class="st-b" id="stSubmit" href="https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new?template=submit-manga.yml" target="_blank" rel="noopener">📤 Post on Creator Corner</a>
   </div>
@@ -69,6 +71,11 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
       <button type="button" class="st-t" data-tool="eraser" title="Eraser (E)">🩹<small>Eraser</small></button>
       <button type="button" class="st-t" data-tool="select" title="Move bubbles (V)">👆<small>Move</small></button>
       <button type="button" class="st-t" data-tool="hand" title="Scroll the page (H)">✋<small>Scroll</small></button>
+    </span>
+    <span class="st-grp">
+      <button type="button" class="st-t st-tai" data-tool="ai" title="AI art: tap a panel and describe it">✨<small>AI art</small></button>
+      <button type="button" class="st-t" id="stImg" title="Add a picture or a photo of your sketch">🖼️<small>Image</small></button>
+      <input type="file" id="stFile" accept="image/*" hidden>
     </span>
     <span class="st-grp">
       <button type="button" class="st-t" data-add="speech" title="Speech bubble">💬<small>Speech</small></button>
@@ -85,6 +92,7 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
       <button type="button" class="st-t" id="stZoom" title="Zoom">🔍<small id="stZoomL">Fit</small></button>
     </span>
   </div>
+  <p class="st-tip" id="stTip"></p>
   <div class="st-main">
     <div class="st-stage" id="stStage"><div class="st-paper" id="stPaper"><canvas id="cvArt"></canvas><canvas id="cvTop"></canvas><div id="stSel" class="st-sel" hidden><i class="h-res" title="Resize"></i><i class="h-tail" title="Drag the tail"></i></div></div></div>
     <aside class="st-side">
@@ -108,8 +116,27 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
     </aside>
   </div>
 </div>
+<dialog id="stStart" class="st-dlg"><h2 class="d">What do you want to make?</h2><div class="st-choices">
+<button type="button" data-start="ai"><b>✨ Turn my story into a manga</b><span>Write your idea. AI designs the characters and draws every page. You can change anything after.</span></button>
+<button type="button" data-start="draw"><b>✏️ Draw it myself</b><span>Blank pages with panels ready to draw in, plus bubbles and sound effects.</span></button>
+<button type="button" data-start="keep" id="stKeep"><b>📂 Keep working on my comic</b><span>Pick up where you left off.</span></button></div>
+<p class="note">New here? Draw with your finger, a mouse or a stylus. Pinch with two fingers to zoom. Everything saves in this browser by itself.</p></dialog>
+<dialog id="stAI" class="st-dlg"><form method="dialog" id="stAIForm"><h2 class="d">✨ AI story → manga</h2>
+<label>Your story<textarea id="aiStory" rows="6" maxlength="2500" required placeholder="A shy girl finds a talking cat in the school garden. The cat says it is a fallen star and needs her help to get home before sunrise…"></textarea></label>
+<label>Your characters (optional, one per line)<textarea id="aiChars" rows="3" maxlength="800" placeholder="Mina: 15-year-old girl, short black hair, big round glasses, school uniform&#10;Kip: small white cat with a star-shaped mark on its forehead"></textarea></label>
+<div class="st-row2"><label>Art style<select id="aiStyle"><option value="manga">Black &amp; white manga</option><option value="webtoon">Full-color webtoon</option><option value="chibi">Cute chibi</option><option value="dark">Dark &amp; gritty</option><option value="shojo">Sparkly shojo</option></select></label>
+<label>Pages<select id="aiPages"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label></div>
+<p class="note">Your story and character descriptions are sent to <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations.ai</a>, a free AI service, to write the script and draw the pictures. Don't include real names or personal info. Characters have to be your own: no characters from existing anime, games or movies. This replaces the comic that's open now, so export it first if you want to keep it.</p>
+<div class="st-prog" id="aiProg" hidden><div><i id="aiBar"></i></div><p id="aiStep">Starting…</p></div>
+<div class="st-row"><button type="submit" class="st-b st-go" id="aiGo" value="go">✨ Make my manga</button><button type="button" class="st-b" id="aiCancel">Cancel</button></div></form></dialog>
+<dialog id="stAIArt" class="st-dlg"><form method="dialog"><h2 class="d">✨ AI art for this panel</h2>
+<label>Describe the picture<textarea id="aiPrompt" rows="3" maxlength="400" placeholder="Mina looks up at a falling star over the school roof, night sky"></textarea></label>
+<label>Style<select id="aiArtStyle"><option value="manga">Black &amp; white manga</option><option value="webtoon">Full-color webtoon</option><option value="chibi">Cute chibi</option><option value="dark">Dark &amp; gritty</option><option value="shojo">Sparkly shojo</option></select></label>
+<p class="note">Sent to Pollinations.ai, a free AI service. It can take up to a minute. Original characters only.</p>
+<div class="st-prog" id="aiArtProg" hidden><div><i class="run"></i></div><p>Drawing…</p></div>
+<div class="st-row"><button type="submit" class="st-b st-go" value="go" id="aiArtGo">✨ Draw it</button><button type="button" class="st-b" onclick="this.closest('dialog').close()">Cancel</button></div></form></dialog>
 <div class="box" style="margin-top:26px"><h2 class="d" style="margin-top:0">From Studio to Creator Corner</h2>
-<ol class="lede" style="margin:0;padding-left:22px"><li>Make a cover (page 1) and at least 4 story pages.</li><li>Tap <b>Export pages</b>. Each page downloads as a 900-pixel-wide PNG, which meets the size rule.</li><li>Tap <b>Post on Creator Corner</b>, fill in the form and drag your exported pages into it, cover first.</li><li>The bot checks it in a few minutes. Once a person approves it, your comic goes live on Inkdex.</li></ol>
+<ol class="lede" style="margin:0;padding-left:22px"><li>Make a cover (page 1) and at least 4 story pages: draw them yourself, or tap <b>✨ AI story → manga</b> and let AI draw a first version you can change.</li><li>Tap <b>Export pages</b>. Each page downloads as a 900-pixel-wide PNG, which meets the size rule.</li><li>Tap <b>Post on Creator Corner</b>, fill in the form and drag your exported pages into it, cover first. If AI helped, pick <b>"Yes, AI helped"</b> in the form.</li><li>The bot checks it in a few minutes. Once a person approves it, your comic goes live on Inkdex.</li></ol>
 <p class="note">Only post work you made yourself, and follow the <a href="../creators/#rules">Creator Corner rules</a>. Your drawings stay in this browser until you export them: clearing your browser data deletes them, so export often.</p></div>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -152,6 +179,12 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 .st-pg span{position:absolute;left:3px;top:3px;background:#111;color:#fff;font:700 11px system-ui,sans-serif;border-radius:4px;padding:1px 5px}
 .st-pg.on{border-color:#e8381b;box-shadow:0 0 0 2px #e8381b}
 .st-msg{min-height:1.2em;font-weight:700;color:#e8381b;margin:0}
+.st-ai{background:linear-gradient(90deg,#9b5de5,#e8381b);border-color:transparent;color:#fff}.st-tai.on{border-color:#9b5de5;background:#9b5de522}
+.st-tip{margin:0;padding:6px 12px;font:600 13px system-ui,sans-serif;opacity:.8;border-bottom:2px solid #1114;min-height:1.3em}
+.st-dlg{border:3px solid #111;border-radius:18px;padding:20px;max-width:560px;width:calc(100% - 24px);background:var(--bg,#fff);color:inherit;box-shadow:0 20px 60px #0008}.st-dlg::backdrop{background:#000a}
+.st-dlg h2{margin:0 0 12px}.st-dlg label{display:block;font:700 14px system-ui,sans-serif;margin:10px 0}.st-dlg textarea,.st-dlg select{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:500 15px system-ui,sans-serif;padding:9px;border-radius:9px;border:2px solid #8885;background:var(--bg2);color:inherit}
+.st-row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}.st-choices{display:grid;gap:10px}.st-choices button{text-align:left;border:2px solid #8886;border-radius:14px;background:var(--bg2);color:inherit;padding:14px;cursor:pointer;display:grid;gap:4px;font:15px system-ui,sans-serif}.st-choices button:hover{border-color:#e8381b}.st-choices button[hidden]{display:none}.st-choices b{font-size:17px}.st-choices span{opacity:.8}
+.st-prog div{height:10px;border-radius:99px;background:#8883;overflow:hidden;margin-top:10px}.st-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5de5,#e8381b);transition:width .4s}.st-prog i.run{width:40%;animation:stRun 1.2s infinite ease-in-out}@keyframes stRun{0%{margin-left:-40%}100%{margin-left:100%}}.st-prog p{margin:6px 0;font:700 14px system-ui,sans-serif}
 @media(max-width:820px){.st-main{grid-template-columns:1fr}.st-side{border-left:0;border-top:2px solid #1114;max-height:none}.st-stage{max-height:68vh;padding:8px}.st-pages{grid-template-columns:repeat(5,1fr)}.st-lays{grid-template-columns:repeat(6,1fr)}}
 </style>
 <script>
@@ -165,7 +198,7 @@ const LAYOUTS={
 };
 const COLORS=['#111111','#ffffff','#7a7a7a','#c8c8c8','#e8381b','#ff9f1c','#ffd400','#2bb24c','#2d6cff','#9b5de5','#ff6fa8','#8b5a2b'];
 const M=36,G=18; // page margin and gutter in pixels
-let P=null,cur=0,tool='pen',color='#111111',size=6,zoom=0,sel=-1,dirty=false;
+let P=null,cur=0,tool='pen',color='#111111',size=6,zoom=1,sel=-1,dirty=false;
 const art=$('#cvArt'),top=$('#cvTop'),ax=art.getContext('2d'),tx=top.getContext('2d'),paper=$('#stPaper'),stage=$('#stStage');
 const msg=t=>{$('#stMsg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#stMsg').textContent='',4000)};
 // ---------- storage (IndexedDB) ----------
@@ -184,7 +217,7 @@ const dim=()=>FMT[P.format];
 const rects=pg=>{const {w,h}=dim(),L=(LAYOUTS[P.format][pg.layout]||[]),iw=w-2*M,ih=h-2*M;return L.map(([x,y,ww,hh])=>{const X=M+x*iw+(x>0?G/2:0),Y=M+y*ih+(y>0?G/2:0),W=ww*iw-(x>0?G/2:0)-(x+ww<.999?G/2:0),H=hh*ih-(y>0?G/2:0)-(y+hh<.999?G/2:0);return [X,Y,W,H]})};
 // ---------- rendering ----------
 function sizeCanvas(){const {w,h}=dim();for(const c of [art,top]){c.width=w;c.height=h}fit()}
-function fit(){if(!P)return;const {w,h}=dim();const avail=stage.clientWidth-32;const base=Math.min(avail,w);const scale=zoom?Math.min(2.4,base/w*(zoom+1)):base/w;paper.style.width=w*scale+'px';paper.style.height=h*scale+'px';$('#stZoomL').textContent=zoom?(zoom+1)+'×':'Fit';placeSel()}
+function fit(){if(!P)return;const {w,h}=dim();const avail=stage.clientWidth-32;const base=Math.min(avail,w);const scale=base/w*zoom;paper.style.width=w*scale+'px';paper.style.height=h*scale+'px';$('#stZoomL').textContent=zoom>1.05?zoom.toFixed(1).replace('.0','')+'×':'Fit';placeSel()}
 addEventListener('resize',fit);
 const FONT={speech:"700 30px 'Comic Neue',system-ui,sans-serif",thought:"700 30px 'Comic Neue',system-ui,sans-serif",shout:"56px Bangers,Impact,sans-serif",caption:"700 26px 'Comic Neue',system-ui,sans-serif",sfx:"120px Bangers,Impact,sans-serif"};
 function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){let line='';for(const word of para.split(/\s+/)){const t=line?line+' '+word:word;if(c.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}out.push(line)}return out}
@@ -243,25 +276,33 @@ $('#stSel').addEventListener('pointermove',e=>{if(!hdrag)return;const [px,py]=po
 $('#stSel').addEventListener('pointerup',()=>{if(hdrag){hdrag=null;save()}});
 // Main canvas pointer handling.
 let pan=null,move=null;
-art.addEventListener('pointerdown',async e=>{if(e.button>0)return;const p=pos(e);art.setPointerCapture(e.pointerId);
+const touches=new Map();let pinch=null;
+const startPinch=()=>{const [a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sl:stage.scrollLeft,st:stage.scrollTop}};
+art.addEventListener('pointerdown',async e=>{if(e.button>0)return;
+  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){if(drawing&&undo.length){restore(undo.pop())}drawing=null;move=null;startPinch();return}if(touches.size>2)return}
+  const p=pos(e);art.setPointerCapture(e.pointerId);
+  if(tool==='ai'){aiArtAt(p);return}
   if(tool==='hand'){pan={x:e.clientX,y:e.clientY,sl:stage.scrollLeft,st:stage.scrollTop};return}
   const hi=hit(p);
   if(tool==='select'||hi>=0&&tool!=='fill'&&e.pointerType!=='pen'&&hi===sel){sel=hi;showEdit();placeSel();if(hi>=0){await pushUndo();const o=P.pages[cur].objs[hi],{w,h}=dim();move={dx:p[0]/w-o.x,dy:p[1]/h-o.y,tdx:o.tx-o.x,tdy:o.ty-o.y}}return}
   if(tool==='fill'){await pushUndo();flood(p[0],p[1]);save();return}
   sel=-1;placeSel();showEdit();await pushUndo();drawing={last:p};stroke(p,[p[0]+.1,p[1]+.1],e.pressure||.5)});
-art.addEventListener('pointermove',e=>{if(pan){stage.scrollLeft=pan.sl-(e.clientX-pan.x);stage.scrollTop=pan.st-(e.clientY-pan.y);return}
+art.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&touches.size===2){const [a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoom=Math.max(1,Math.min(4,pinch.z*d/pinch.d));fit();stage.scrollLeft=pinch.sl-((a.x+b.x)/2-pinch.mx)+(zoom/pinch.z-1)*(pinch.sl+pinch.mx-stage.getBoundingClientRect().left);stage.scrollTop=pinch.st-((a.y+b.y)/2-pinch.my)+(zoom/pinch.z-1)*(pinch.st+pinch.my-stage.getBoundingClientRect().top);return}
+  if(pan){stage.scrollLeft=pan.sl-(e.clientX-pan.x);stage.scrollTop=pan.st-(e.clientY-pan.y);return}
   if(move){const [px,py]=pos(e),{w,h}=dim(),o=P.pages[cur].objs[sel];o.x=px/w-move.dx;o.y=py/h-move.dy;o.tx=o.x+move.tdx;o.ty=o.y+move.tdy;redrawTop();return}
   if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const p=pos(ev);stroke(drawing.last,p,ev.pressure||.5);drawing.last=p}});
-const end=()=>{if(drawing||move)save();drawing=null;move=null;pan=null};
+const end=e=>{if(e&&touches.has(e.pointerId)){touches.delete(e.pointerId);if(touches.size<2&&pinch){pinch=null;return}}if(drawing||move)save();drawing=null;move=null;pan=null};
 art.addEventListener('pointerup',end);art.addEventListener('pointercancel',end);
 // ---------- tools UI ----------
-function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));art.style.cursor=t==='hand'?'grab':t==='select'?'default':'crosshair'}
+const TIPS={pen:'✒️ Pen: draw lines. Pressing harder with a stylus makes thicker lines.',marker:'🖍️ Marker: see-through color for shading and highlights.',tone:'░ Tone: classic manga dot shading. Brush it over clothes, skies or shadows.',fill:'🪣 Fill: tap inside a closed shape to color it in.',eraser:'🩹 Eraser: rub out mistakes. Undo (↶) also works.',select:'👆 Move: drag bubbles around. Drag the blue dot to resize and the orange dot to aim the tail.',hand:'✋ Scroll: drag to move around when zoomed in. On a phone, two fingers also scroll and zoom.',ai:'✨ AI art: tap a panel, describe the picture, and AI draws it into that panel.'};
+function setTool(t){tool=t;$('#stTip').textContent=TIPS[t]||'';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));art.style.cursor=t==='hand'?'grab':t==='select'?'default':'crosshair'}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('#stColors').innerHTML=COLORS.map(c=>'<button type="button" class="st-c'+(c===color?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Color '+c+'"></button>').join('')+'<input type="color" id="stPick" value="#111111" aria-label="Pick any color">';
 const setColor=c=>{color=c;document.querySelectorAll('.st-c').forEach(b=>b.classList.toggle('on',b.dataset.c===c));const o=P&&P.pages[cur].objs[sel];if(o&&o.k==='sfx'){o.c=c;redrawTop();save()}if(tool==='eraser'||tool==='select'||tool==='hand')setTool('pen')};
 document.querySelectorAll('.st-c').forEach(b=>b.onclick=()=>setColor(b.dataset.c));$('#stPick').oninput=e=>setColor(e.target.value);
 $('#stSize').oninput=e=>size=+e.target.value;
-$('#stZoom').onclick=()=>{zoom=(zoom+1)%3;fit()};
+$('#stZoom').onclick=()=>{zoom=zoom<1.5?2:zoom<2.5?3:1;fit()};
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();(e.shiftKey?$('#stRedo'):$('#stUndo')).click();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();$('#stRedo').click();return}if((k==='delete'||k==='backspace')&&sel>=0){$('#stDel').click();return}const m={p:'pen',m:'marker',t:'tone',f:'fill',e:'eraser',v:'select',h:'hand'}[k];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m)});
 // ---------- layouts and pages ----------
 $('#stLays').addEventListener('click',async e=>{const b=e.target.closest('[data-lay]');if(!b)return;await pushUndo();P.pages[cur].layout=b.dataset.lay;redrawTop();renderLays();save()});
@@ -284,9 +325,75 @@ $('#stExport').onclick=async()=>{await saveNow();const {w,h}=dim(),files=[];cons
   try{if(navigator.canShare&&navigator.canShare({files})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files,title:P.title});return}}catch(e){if(e&&e.name==='AbortError')return}
   for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350))}
   msg('Exported '+files.length+' pages. Next: Post on Creator Corner.')};
+// ---------- AI (Pollinations.ai: free, no key) ----------
+const STYLE={manga:'black and white manga panel, clean ink lines, screentone shading, high contrast',webtoon:'full color webtoon illustration, soft cel shading, vibrant colors',chibi:'cute chibi anime style, pastel colors, big eyes, simple shapes',dark:'dark gritty seinen manga style, heavy black ink, dramatic shadows',shojo:'shojo manga style, sparkles, flowers, delicate lines, soft tones'};
+// Inkdex only makes original characters, so famous names are refused before anything is sent.
+const BLOCK=['naruto','sasuke','goku','vegeta','luffy','zoro','pikachu','pokemon','pokémon','mickey','spider-man','spiderman','batman','superman','gojo','sukuna','tanjiro','nezuko','denji','makima','ichigo','eren','mikasa','levi ackerman','sung jinwoo','anya forger','frieren','deku','all might','sailor moon','mario','sonic','elsa','hatsune','miku','totoro','doraemon','one piece','dragon ball','demon slayer','jujutsu','chainsaw man','attack on titan','my hero academia','genshin','minecraft','fortnite','harry potter','marvel','disney'];
+const blocked=t=>{const l=' '+t.toLowerCase()+' ';return BLOCK.find(b=>new RegExp('[^a-z]'+b.replace(/[-]/g,'[- ]?')+'[^a-z]').test(l))};
+const aiImgURL=(prompt,w,h,seed)=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt.slice(0,900))+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true&safe=true&model=flux';
+function aiImage(prompt,w,h,seed){const sc=Math.min(1,1024/Math.max(w,h));const W=Math.max(256,Math.round(w*sc/64)*64),H=Math.max(256,Math.round(h*sc/64)*64);
+  const one=sd=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>{i.src='';rej(new Error('timed out'))},120000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);rej(new Error('the AI service is busy'))};i.src=aiImgURL(prompt,W,H,sd)});
+  return one(seed).catch(()=>new Promise(r=>setTimeout(r,4000)).then(()=>one(seed+7)))}
+const coverDraw=(x,img,[rx,ry,rw,rh])=>{const s=Math.max(rw/img.width,rh/img.height),dw=img.width*s,dh=img.height*s;x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();x.drawImage(img,rx+(rw-dw)/2,ry+(rh-dh)/2,dw,dh);x.restore()};
+async function aiText(system,user){const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:system},{role:'user',content:user}],seed:Math.floor(Math.random()*1e6)})});if(!r.ok)throw new Error('AI '+r.status);const j=await r.json();return j.choices&&j.choices[0]&&j.choices[0].message.content||''}
+const parseChars=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([^:\-–]{1,30})[:\-–]\s*(.+)$/);return m?{name:m[1].trim(),look:m[2].trim()}:{name:l.split(/\s+/)[0],look:l}}).slice(0,6);
+// Without the AI writer, split the story into panels ourselves so the user always gets pages.
+function localPlan(story,chars,n){const sents=(story.match(/[^.!?\n]+[.!?]*/g)||[story]).map(x=>x.trim()).filter(Boolean);const per=Math.max(1,Math.min(4,Math.ceil(sents.length/n)));const pages=[];for(let i=0;i<n;i++){const ss=sents.slice(i*per,i*per+per);if(!ss.length)break;pages.push({panels:ss.map(t=>({scene:t,caption:t.length>90?t.slice(0,87)+'…':t,dialogue:[]}))})}
+  return {title:chars.length?chars[0].name+(/s$/i.test(chars[0].name)?"'":"'s")+' Story':'My Manga',characters:chars,pages:pages.length?pages:[{panels:[{scene:story,caption:'',dialogue:[]}]}]}}
+async function aiPlan(story,chars,n,style){const sys='You turn a short story into a manga script. Reply with ONLY a JSON object, no other text: {"title":"short catchy title","characters":[{"name":"","look":"visual description: age, hair, eyes, clothes, one distinctive detail"}],"pages":[{"panels":[{"scene":"what the reader sees in this panel, naming the characters in it and the place","caption":"optional narration, max 12 words, or empty","dialogue":[{"who":"character name","text":"max 12 words","kind":"speech|thought|shout"}],"sfx":"optional sound effect word or empty"}]}]}. Use exactly '+n+' pages with 2 to 5 panels each, at most 2 dialogue lines per panel. Keep it all-ages friendly. All characters must be original: never use characters, names or settings from existing anime, manga, games, movies or books. Keep the given characters and their looks.';
+  const txt=await aiText(sys,'Story: '+story+(chars.length?'\nCharacters:\n'+chars.map(c=>c.name+': '+c.look).join('\n'):'')+'\nStyle: '+style);
+  const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('no script');const j=JSON.parse(m[0]);if(!j.pages||!j.pages.length)throw new Error('empty script');
+  j.pages=j.pages.slice(0,n).map(pg=>({panels:(pg.panels||[]).slice(0,5).map(pn=>({scene:String(pn.scene||''),caption:String(pn.caption||''),sfx:String(pn.sfx||'').slice(0,14),dialogue:(pn.dialogue||[]).slice(0,2).map(d=>({who:String(d.who||''),text:String(d.text||'').slice(0,90),kind:['speech','thought','shout'].includes(d.kind)?d.kind:'speech'}))})).filter(pn=>pn.scene)})).filter(pg=>pg.panels.length);
+  j.characters=(chars.length?chars:(j.characters||[]).slice(0,6).map(c=>({name:String(c.name||''),look:String(c.look||'')})));return j}
+const LAY_FOR={manga:{1:'full',2:'two',3:'hero',4:'grid',5:'action'},strip:{1:'full',2:'two',3:'three',4:'four',5:'four'}};
+const scenePrompt=(scene,chars,style)=>{let inS=chars.filter(c=>c.name&&scene.toLowerCase().includes(c.name.toLowerCase()));if(!inS.length)inS=chars.slice(0,2);const who=inS.map(c=>c.name+' ('+c.look+')').join(', ');return STYLE[style]+', '+scene+(who?', characters: '+who:'')+', original character design, no text, no speech bubbles, no watermark, no logo'};
+let aiStop=false;
+async function makeManga(){const story=$('#aiStory').value.trim(),chars=parseChars($('#aiChars').value),n=+$('#aiPages').value,style=$('#aiStyle').value;
+  if(story.length<20)return aiStep('Write at least a sentence or two for your story.',0);
+  const bad=blocked(story+' '+$('#aiChars').value);if(bad)return aiStep('"'+bad+'" belongs to an existing series. Inkdex only makes original characters, so rename it to your own.',0);
+  aiStop=false;$('#aiGo').disabled=true;$('#aiProg').hidden=false;
+  aiStep('Writing the script and designing your characters…',3);
+  let plan;try{plan=await aiPlan(story,chars,n,style)}catch(e){plan=localPlan(story,chars,n);aiStep('The AI writer is busy, so your story was split into panels directly. Drawing now…',6)}
+  if(aiStop)return;
+  const fmt=P.format,{w,h}=FMT[fmt],seed=Math.floor(Math.random()*1e5),pages=[];
+  const total=plan.pages.reduce((a,p)=>a+p.panels.length,0)+1;let done=0;
+  const tick=t=>{done++;aiStep(t,8+done/total*90)};
+  // Cover page
+  const cover={...newPage('cover'),objs:[{k:'sfx',x:.08,y:.06,w:.84,h:.15,t:(plan.title||'MY MANGA').toUpperCase().slice(0,28),tx:.5,ty:.3}]};pages.push(cover);
+  const build=async(pg,shots)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);const R=rects({...pg,layout:pg.layout});
+    for(let k=0;k<R.length;k++){if(aiStop)return;try{const img=await aiImage(shots[k],R[k][2],R[k][3],seed+pages.length*10+k);coverDraw(x,img,R[k])}catch(e){x.fillStyle='#f3f3f3';x.fillRect(...R[k]);x.fillStyle='#999';x.font="700 24px system-ui";x.textAlign='center';x.fillText('Tap ✨ AI art to try this panel again',R[k][0]+R[k][2]/2,R[k][1]+R[k][3]/2)}tick('Drawing panel '+(done+1)+' of '+total+'…')}
+    pg.art=await toBlob(c)};
+  aiStep('Drawing the cover…',8);
+  const lead=plan.characters[0];await build(cover,[STYLE[style]+', manga cover art, '+(lead?lead.name+' ('+lead.look+'), ':'')+story.slice(0,200)+', dramatic composition, original character design, no text, no watermark']);
+  for(const sp of plan.pages){if(aiStop)return;const L=LAY_FOR[fmt][Math.min(5,sp.panels.length)];const pg=newPage(L);const R=rects(pg);const panels=sp.panels.slice(0,R.length);
+    panels.forEach((pn,k)=>{const [rx,ry,rw,rh]=R[k];let oy=ry/h+.012;const bw=Math.min(.42,rw/w*.9),bh=fmt==='strip'?.045:.085;
+      if(pn.caption){pg.objs.push({k:'caption',x:rx/w+.012,y:oy,w:Math.min(rw/w-.024,.6),h:fmt==='strip'?.03:.055,t:pn.caption,tx:0,ty:0});oy+=fmt==='strip'?.035:.065}
+      pn.dialogue.forEach((d,j)=>{const bx=j%2?rx/w+rw/w-bw-.012:rx/w+.012;pg.objs.push({k:d.kind,x:bx,y:oy,w:bw,h:bh,t:d.text,tx:bx+bw/2+(j%2?-.05:.05),ty:Math.min(oy+bh+.05,(ry+rh)/h-.01)});oy+=bh*.8});
+      if(pn.sfx)pg.objs.push({k:'sfx',x:rx/w+rw/w*.45,y:(ry+rh)/h-(fmt==='strip'?.05:.1),w:rw/w*.5,h:fmt==='strip'?.04:.08,t:pn.sfx.toUpperCase(),tx:0,ty:0})});
+    await build(pg,panels.map(pn=>scenePrompt(pn.scene,plan.characters,style)));pages.push(pg)}
+  if(aiStop)return;
+  P={title:plan.title||'My manga',format:fmt,ai:true,pages};$('#stTitle').value=P.title;dirty=false;cur=0;sizeCanvas();await loadPage(0);for(let i=0;i<P.pages.length;i++)P.pages[i].thumb=await thumb(i);renderPages();await idb('readwrite',s=>s.put(P,'project'));
+  aiStep('Done! Tap any page to edit it: move bubbles, change words, draw on top.',100);$('#aiGo').disabled=false;setTimeout(()=>{$('#stAI').close();$('#aiProg').hidden=true;msg('Your AI manga is ready. Make it yours, then export.')},1800)}
+function aiStep(t,pct){$('#aiStep').textContent=t;$('#aiProg').hidden=false;$('#aiBar').style.width=pct+'%';if(!pct)$('#aiGo').disabled=false}
+$('#stAIBtn').onclick=()=>{$('#aiProg').hidden=true;$('#aiGo').disabled=false;$('#aiStyle').value=P.format==='strip'?'webtoon':'manga';$('#stAI').showModal()};
+$('#stAIForm').addEventListener('submit',e=>{e.preventDefault();makeManga()});
+$('#aiCancel').onclick=()=>{aiStop=true;$('#aiGo').disabled=false;$('#stAI').close()};
+// AI art for one panel.
+let aiTarget=null;
+function aiArtAt(p){const R=rects(P.pages[cur]);const {w,h}=dim();aiTarget=R.find(([x,y,rw,rh])=>p[0]>=x&&p[0]<=x+rw&&p[1]>=y&&p[1]<=y+rh)||[0,0,w,h];$('#aiArtProg').hidden=true;$('#aiArtGo').disabled=false;$('#aiArtStyle').value=P.format==='strip'?'webtoon':'manga';$('#stAIArt').showModal();$('#aiPrompt').focus()}
+$('#stAIArt').querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const d=$('#aiPrompt').value.trim();if(d.length<4)return;const bad=blocked(d);if(bad){msg('"'+bad+'" belongs to an existing series. Describe your own original character instead.');return}
+  $('#aiArtProg').hidden=false;$('#aiArtGo').disabled=true;try{const img=await aiImage(STYLE[$('#aiArtStyle').value]+', '+d+', original character design, no text, no speech bubbles, no watermark',aiTarget[2],aiTarget[3],Math.floor(Math.random()*1e5));pushUndo();coverDraw(ax,img,aiTarget);P.ai=true;save();$('#stAIArt').close();msg('Done! Draw on top or add bubbles.')}catch(err){msg('The AI art service is busy right now ('+err.message+'). Try again in a minute.');$('#aiArtProg').hidden=true;$('#aiArtGo').disabled=false}});
+// Add a picture (for example a photo of a pencil sketch to ink over).
+$('#stImg').onclick=()=>$('#stFile').click();
+$('#stFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=await blobImg(f);if(!img)return msg('That file is not a picture this browser can open.');pushUndo();const {w,h}=dim();const s=Math.min(w/img.width,h/img.height);ax.globalAlpha=.9;ax.drawImage(img,(w-img.width*s)/2,(h-img.height*s)/2,img.width*s,img.height*s);ax.globalAlpha=1;save();msg('Picture added. Draw over it with the pen, then erase what you do not need.')};
+// New comic and the start screen.
+$('#stNew').onclick=()=>{$('#stKeep').hidden=true;$('#stStart').showModal()};
+$('#stStart').addEventListener('click',async e=>{const b=e.target.closest('[data-start]');if(!b)return;$('#stStart').close();const k=b.dataset.start;try{localStorage.setItem('inkdex.studio.seen','1')}catch(_){}
+  if(k==='ai')$('#stAIBtn').click();else if(k==='draw'&&!b.closest('dialog').dataset.first){if(!confirm('Start a new blank comic? The open one will be replaced, so export it first if you want to keep it.'))return;P=fresh();$('#stTitle').value=P.title;$('#stFormat').value=P.format;dirty=false;cur=0;sizeCanvas();await loadPage(0);for(let i=0;i<P.pages.length;i++)P.pages[i].thumb=await thumb(i);renderPages();save()}});
 // ---------- start ----------
 (async()=>{try{P=await idb('readonly',s=>s.get('project'))}catch(e){}if(!P||!P.pages||!P.pages.length)P=fresh();$('#stTitle').value=P.title;$('#stFormat').value=P.format;sizeCanvas();if(document.fonts)await document.fonts.load("40px Bangers").catch(()=>{});await document.fonts.load("700 30px 'Comic Neue'").catch(()=>{});await loadPage(0);
-  for(let i=0;i<P.pages.length;i++)if(!P.pages[i].thumb)P.pages[i].thumb=await thumb(i);renderPages();fit()})();
+  for(let i=0;i<P.pages.length;i++)if(!P.pages[i].thumb)P.pages[i].thumb=await thumb(i);renderPages();fit();setTool('pen');
+  let seen=false;try{seen=!!localStorage.getItem('inkdex.studio.seen')}catch(_){}if(!seen){const d=$('#stStart');d.dataset.first='1';$('#stKeep').hidden=true;d.showModal();d.addEventListener('close',()=>{delete d.dataset.first},{once:true})}})();
 })();
 </script>
 </main>

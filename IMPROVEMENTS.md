@@ -2,6 +2,12 @@
 
 The nightly improvement task reads this first so it doesn't repeat work. Newest entries at the top.
 
+## 2026-12-09 (AI + community)
+- Studio AI story → manga: story + characters → script (Pollinations text API, falls back to splitting the story locally) → AI panel art (Pollinations image API, safe=true) → editable pages with captions, bubbles and SFX. AI art tool for single panels. Famous character/series names are refused. Projects made with AI are flagged so creators label them.
+- Studio for beginners: first-visit start screen, tool tips, pinch zoom and two-finger pan, image import for tracing sketches, New button.
+- Creator profile pages at /creators/<github-login>/, utterances comments under series and episodes, AI-assisted tags, About-you field. Rules now allow AI if labeled.
+- NOTE: the AI was tested with a stand-in for Pollinations (the build container can't reach it). Check it works on the live site.
+
 ## 2026-12-09 (later)
 - Inkdex Studio at /studio/ (tools/studio.js): in-browser comic maker. Manga page or vertical-strip format, panel layouts, pen with pressure, marker, screentone, fill, eraser, undo/redo, speech/thought/shout bubbles, captions and SFX, pages with thumbnails, autosave in IndexedDB, PNG export (900px wide) and a link to post on Creator Corner.
 - Creator Corner reads like a webcomic app: Episodes with thumbnails, Subscribe and Like (saved in the reader's browser, no fake counts), read marks and Continue button, reading progress bar, hide-on-scroll episode bar, end-of-episode card, and a Your subscriptions row with NEW badges on /creators/.

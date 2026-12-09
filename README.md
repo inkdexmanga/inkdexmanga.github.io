@@ -72,6 +72,12 @@ Only the repo owner's `/coins` comments work.
 
 If every `url` is empty, posting stays free and the site says so.
 
+## Comments
+Comments under Creator Corner series and episodes use [utterances](https://utteranc.es), which stores them as GitHub issues labeled `comments`. One-time setup: install the free utterances app on this repository at https://github.com/apps/utterances. Readers need a GitHub account to comment. Delete an issue to remove a comment thread.
+
+## Inkdex Studio and AI
+`/studio/` (built by `tools/studio.js`) is a comic maker that runs in the browser and saves to IndexedDB. Its AI features call Pollinations.ai (free, no key) straight from the visitor's browser: `text.pollinations.ai/openai` writes the script and `image.pollinations.ai` draws the panels. If the writer fails, the story is split into panels locally.
+
 ## Reader counts
 
 `tools/readers.js` (run every Tuesday by `.github/workflows/readers.yml`) fetches each series' reader count from MyAnimeList (Jikan) or, when that is unreachable, Kitsu. It saves the counts to `data/readers.json` and rebuilds the pages. Cards show "1.2M readers", and detail pages show the full number with a link to the source.
