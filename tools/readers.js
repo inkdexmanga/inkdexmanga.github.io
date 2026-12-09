@@ -38,9 +38,12 @@ function pick(m, list) {
 // Fallback source: Kitsu's count of users with the series in their library.
 async function kitsu(m) {
   const q = encodeURIComponent(m.title.split(':')[0]);
-  const j = await get(`https://kitsu.io/api/edge/manga?filter[text]=${q}&page[limit]=5`, 2);
+  const j = await get(`https://kitsu.io/api/edge/manga?filter[text]=${q}&page[limit]=10`, 2);
   const want = norm(m.title.split(':')[0]);
-  const hit = (j.data || []).find(x => [x.attributes.canonicalTitle, ...Object.values(x.attributes.titles || {})].some(t => norm(t).startsWith(want)));
+  const names = x => [x.attributes.canonicalTitle, ...Object.values(x.attributes.titles || {}), ...(x.attributes.abbreviatedTitles || [])].map(norm);
+  const cands = (j.data || []).filter(x => names(x).some(t => t.startsWith(want)));
+  // Prefer an exact title match, otherwise the most-read candidate (spinoffs have far fewer readers).
+  const hit = cands.find(x => names(x).includes(want)) || cands.sort((a, b) => (b.attributes.userCount || 0) - (a.attributes.userCount || 0))[0];
   return hit && hit.attributes.userCount ? { readers: hit.attributes.userCount, src: 'kitsu', kitsu: hit.attributes.slug } : null;
 }
 
