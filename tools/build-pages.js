@@ -15,7 +15,7 @@ const code = [
   cut('const CONFIG={', '};'),
   html.slice(html.indexOf('const PLAT={'), html.indexOf('const PUBNAME=')),
   cut('const PUBNAME=', '};'),
-  cut('/* ===== Built-in sample catalog', "].map((m,i)=>({...m,id:'o'+(i+1),cover:null}));"),
+  cut('/* ===== Built-in sample catalog', "].map((m,i)=>({...m,...(COVER_TINT[m.title]||{}),id:'o'+(i+1),cover:null}));"),
   cut('/* ===== Original cover illustrations', 'OFF.forEach((m,i)=>m.motif=MOTIF_LIST[i]);'),
   'return {CONFIG,PLAT,PUBNAME,OFF,art,esc,enc,NO_ANIME,KU_URL};'
 ].join('\n');

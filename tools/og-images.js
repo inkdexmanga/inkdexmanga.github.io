@@ -11,12 +11,12 @@ const cut = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a
 const code = [
   "const enc=s=>encodeURIComponent(s);",
   "const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));",
-  cut('/* ===== Built-in sample catalog', "].map((m,i)=>({...m,id:'o'+(i+1),cover:null}));"),
+  cut('/* ===== Built-in sample catalog', "].map((m,i)=>({...m,...(COVER_TINT[m.title]||{}),id:'o'+(i+1),cover:null}));"),
   cut('/* ===== Original cover illustrations', 'OFF.forEach((m,i)=>m.motif=MOTIF_LIST[i]);'),
   'return {OFF,art,esc,ACC,motifOf};'
 ].join('\n');
 const { OFF, art, esc, ACC, motifOf } = new Function(code)();
-const skyOf = m => motifOf(m).sky;
+const skyOf = m => m.sky || motifOf(m).sky;
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/['’!]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const readers = fs.existsSync(path.join(root, 'data/readers.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'data/readers.json'), 'utf8')) : {};
 const out = path.join(root, 'og');
@@ -28,7 +28,7 @@ const base = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;ov
 .logo{display:flex;align-items:center;gap:14px;font-size:38px;color:#fff}.logo i{width:56px;height:56px;border-radius:12px;background:#e8381b;border:4px solid #111;display:grid;place-items:center;font-style:normal;font-size:28px;transform:rotate(-6deg);color:#fff}
 .cv{border:6px solid #111;box-shadow:16px 16px 0 #111;overflow:hidden;background:#111}.cv svg{display:block;width:100%;height:100%}`;
 const seriesHTML = m => {
-  const [a, b] = skyOf(m), acc = ACC[m.motif] || '#e8381b', r = readers[m.title];
+  const [a, b] = skyOf(m), acc = m.acc || ACC[m.motif] || '#e8381b', r = readers[m.title];
   const size = m.title.length > 26 ? 58 : m.title.length > 16 ? 72 : 92;
   return `<!DOCTYPE html><html><head>${FONT}<style>${base}
 body{background:linear-gradient(135deg,${a},${b});position:relative}
