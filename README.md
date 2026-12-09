@@ -1,0 +1,25 @@
+# Inkdex: launch and money checklist
+
+## 1. Put your IDs in (top of the script in index.html)
+- `amazonTag`: sign up at affiliate-program.amazon.com, then paste your tracking ID (looks like `name-20`).
+- `bookwalkerRef`: optional, if you join BookWalker's affiliate program.
+
+## 2. Host it (free)
+Upload `index.html` to Netlify, Cloudflare Pages, Vercel or GitHub Pages, then connect a domain (about $10 a year).
+On a real host the page loads the live Kitsu catalog with real covers automatically.
+Before you run ads, read Kitsu's API terms (kitsu.app) and confirm that commercial use is allowed. If it isn't, ask them for permission or switch to another source.
+
+## 3. Turn on ads
+Replace the three `<div class="ad">` placeholders with your ad code. Start with Google AdSense. At about 10k visits a month, apply to Ezoic; at 50k, apply to Mediavine or Raptive, which pay far more per visit.
+
+## 4. Get traffic (this is where the money is)
+- Search engines index separate pages best. Next step: generate one static page per title
+  (e.g. `/manga/frieren/`) with its own title, description and "where to read" links. I can build this generator.
+- Write list pages people search for: "manga like Chainsaw Man", "best romance manga 2026",
+  "where to read Frieren legally".
+- Post short clips and rankings on TikTok, Instagram and YouTube Shorts that link back to the site.
+
+## 5. Stay legal
+- Never host chapters or scans. Link only to official sources.
+- Keep the affiliate disclosure in the footer (required by Amazon and the FTC).
+- Add a privacy policy and cookie consent before you turn on ads (required for AdSense and in the EU).

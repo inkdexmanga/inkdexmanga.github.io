@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkdex Manga Finder</title>
+<meta name="claude:search" content="A manga discovery website that catalogs series with illustrated covers, genres and summaries, and links each title to official places to read or buy it. Visitors browse a rotating featured spotlight, a top 10 row and genre tiles, search with suggestions, sort and filter, save titles to a list and open a detail page with animated transitions. It looks like a bold black-and-white manga magazine with halftone dots, slanted panels and a red stamp accent. Similar to a manga database, catalog or recommendation site.">
+<meta name="description" content="Find your next manga: browse thousands of series by genre and see where to read each one legally.">
+<meta property="og:title" content="Inkdex: find your next manga">
+<meta property="og:description" content="Browse thousands of manga series and see where to read each one legally.">
+<meta name="theme-color" content="#e8381b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud, confident manga magazine with the finish of a streaming app
+   IDEA a weekly manga anthology: cover spotlight, ranked chart, genre sections, ink panels and red hanko stamps
+   PICTURE a rotating spotlight that shows the featured series' illustration full-bleed with its volume standing in it
+   COLOUR paper white, ink black, vermilion stamp red, screentone greys; night = ink ground with paper text
+   TYPE Dela Gothic One display + Zen Kaku Gothic New text
+   LAYOUT laptop: nav, ticker, title row, spotlight 2/3 with up-next 1/3, top 10, genre tiles, catalog; phone: one column, spotlight first */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--line:light-dark(#111,#2c2c31);--card:light-dark(#fff,#18181c);--tone:light-dark(#e8e7e4,#1d1d22);--red:#e8381b;--red2:#c02a10;--edge:light-dark(#111,#f2f0ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.d{font-family:"Dela Gothic One","Arial Black",Impact,sans-serif;font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:3px solid var(--edge)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:25px;line-height:1;flex:none}
+.logo svg{width:38px;height:38px;transform:rotate(-6deg);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.logo:hover svg{transform:rotate(6deg) scale(1.08)}
+.search{flex:1;max-width:540px;margin-left:auto;position:relative}
+.search input{width:100%;height:46px;border:2.5px solid var(--edge);border-radius:999px;background:var(--card);font-size:16px;padding:0 44px 0 44px;outline:none;transition:box-shadow .2s}
+.search input:focus{box-shadow:4px 4px 0 var(--red)}
+.search .ic{position:absolute;left:15px;top:13px;width:20px;height:20px;pointer-events:none}
+.search kbd{position:absolute;right:14px;top:12px;font:700 12px/1 inherit;font-family:inherit;border:1.5px solid var(--soft);color:var(--soft);border-radius:5px;padding:4px 6px}
+.sugg{position:absolute;left:0;right:0;top:54px;background:var(--card);border:2.5px solid var(--edge);border-radius:14px;box-shadow:6px 6px 0 var(--edge);padding:6px;display:none;z-index:40;max-height:70vh;overflow:auto}
+.sugg.on{display:block;animation:drop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.sg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:6px;border:0;background:none;border-radius:9px;text-align:left}
+.sg[aria-selected=true],.sg:hover{background:var(--tone)}
+.sg .mini{width:40px;aspect-ratio:2/3;border:2px solid var(--edge);overflow:hidden}
+.sg .mini>*{width:100%;height:100%;object-fit:cover}
+.sg b{display:block;line-height:1.2}
+.sg small{color:var(--soft)}
+.sgall{display:block;width:100%;border:0;background:none;padding:10px;font-weight:700;color:var(--red);text-align:left;border-radius:9px}
+.sgall:hover{background:var(--tone)}
+.navlinks{display:flex;gap:2px;flex:none}
+.navlinks button{background:none;border:0;height:44px;padding:0 12px;font-weight:700;border-radius:10px;display:flex;align-items:center;gap:6px}
+.navlinks button:hover{background:var(--tone)}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px}
+.count.bump{animation:bump .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{50%{transform:scale(1.5)}}
+
+/* ticker */
+.ticker{background:var(--red);color:#fff;border-bottom:3px solid var(--edge);overflow:hidden;white-space:nowrap;font-weight:900;font-size:14px}
+.ticker .run{display:inline-flex;gap:28px;padding:9px 0;animation:tick 48s linear infinite}
+.ticker:hover .run{animation-play-state:paused}
+.ticker button{background:none;border:0;color:#fff;font-weight:900;padding:0;display:inline-flex;gap:28px;align-items:center}
+.ticker button::after{content:"✦";opacity:.7}
+.ticker button:hover{text-decoration:underline}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* intro */
+.intro{display:flex;align-items:end;justify-content:space-between;gap:20px 32px;padding:30px 0 18px;flex-wrap:wrap}
+.intro h1{margin:0;font-size:clamp(32px,4.4vw,50px);line-height:1.04;max-width:16ch;text-wrap:balance}
+.intro h1 em{font-style:normal;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--red) 40%,transparent) 62%)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:8px;border:2px solid var(--edge);border-radius:999px;padding:7px 14px 7px 8px;font-weight:700;font-size:14px;background:var(--card)}
+.badge i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px}
+
+/* spotlight */
+.spotgrid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:18px}
+.spot{position:relative;height:clamp(400px,42vw,500px);border:3.5px solid var(--edge);overflow:hidden;background:#111;color:#fff;isolation:isolate;box-shadow:8px 8px 0 var(--edge)}
+.spot-bg{position:absolute;inset:0;z-index:-2}
+.spot-bg>*{width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+.spot-bg img{filter:blur(18px) saturate(1.2)}
+.spot .plate{display:none}
+.spot::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,8,10,.94) 0%,rgba(8,8,10,.78) 42%,rgba(8,8,10,.1) 78%),radial-gradient(rgba(0,0,0,.35) 1.2px,transparent 1.4px) 0 0/6px 6px}
+.spot-text{position:absolute;left:clamp(20px,3vw,40px);bottom:clamp(20px,3vw,38px);width:min(54%,480px)}
+.kicker{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:5px 12px;transform:rotate(-3deg);border:2px solid #fff;margin-bottom:14px}
+.spot h2{margin:0;font-size:clamp(30px,4vw,54px);line-height:1.02;text-wrap:balance}
+.spot .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0;font-size:14px;font-weight:700;color:#e8e6e2}
+.spot .meta span+span::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--red);margin-right:14px;vertical-align:middle}
+.spot p{margin:0 0 20px;color:#dcdad6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spot .acts{display:flex;gap:10px;flex-wrap:wrap}
+.book{position:absolute;right:7%;top:50%;width:clamp(150px,19vw,236px);aspect-ratio:2/3;border:3px solid #fff;box-shadow:16px 18px 0 rgba(0,0,0,.55);transform:translateY(-50%) rotate(5deg);overflow:hidden;cursor:pointer;padding:0;background:#222;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.book:hover{transform:translateY(-52%) rotate(1deg) scale(1.03)}
+.book>*{width:100%;height:100%;object-fit:cover}
+.spot.in .spot-bg>*{animation:kb 7s ease-out both}
+.spot.in .book{animation:bookin .8s cubic-bezier(.2,1.3,.4,1) both}
+.spot.in .spot-text>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.spot.in .spot-text>:nth-child(2){animation-delay:.06s}.spot.in .spot-text>:nth-child(3){animation-delay:.12s}.spot.in .spot-text>:nth-child(4){animation-delay:.18s}.spot.in .spot-text>:nth-child(5){animation-delay:.24s}
+@keyframes kb{from{transform:scale(1.28)}}
+@keyframes bookin{from{opacity:0;transform:translate(60px,-50%) rotate(16deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.next{display:flex;flex-direction:column;gap:9px}
+.next h3{margin:0 0 2px;font-size:20px}
+.nx{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;padding:8px 10px;border:2.5px solid var(--edge);background:var(--card);text-align:left;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;flex:1}
+.nx:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--edge)}
+.nx .mini{width:46px;aspect-ratio:2/3;border:2px solid var(--edge);overflow:hidden}
+.nx .mini>*{width:100%;height:100%;object-fit:cover}
+.nx .mini .plate{display:none}
+.nx b{display:block;line-height:1.2;font-size:16px}
+.nx small{color:var(--soft);font-size:13px}
+.nx .bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red)}
+.nx.on{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.nx.on .bar{animation:fill var(--dur,6.5s) linear forwards}
+.spotgrid:hover .nx.on .bar{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:3px solid var(--edge);border-radius:12px;background:var(--card);font-weight:900;text-decoration:none;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;color:var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--edge)}
+.btn:active{transform:none;box-shadow:none}
+.btn.red{background:var(--red);color:#fff;border-color:var(--edge)}
+.spot .btn{border-color:#fff}
+.spot .btn:hover{box-shadow:4px 4px 0 #fff}
+.spot .btn.ghost{background:transparent;color:#fff}
+.btn .splash{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:splash .6s ease-out forwards;pointer-events:none}
+@keyframes splash{to{transform:scale(4);opacity:0}}
+
+/* sections */
+section{margin:46px 0}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:16px;flex-wrap:wrap}
+.sh h2{margin:0;font-size:clamp(26px,3vw,34px);line-height:1.05}
+.sh p{margin:2px 0 0;color:var(--soft)}
+.arrows{display:flex;gap:8px}
+.arrows button{width:46px;height:46px;border:2.5px solid var(--edge);border-radius:50%;background:var(--card);font-size:18px;font-weight:900;transition:background .2s,color .2s}
+.arrows button:hover{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 18px;scrollbar-width:none;scroll-padding-left:4px}
+.row::-webkit-scrollbar{display:none}
+.t10{--w:clamp(130px,14vw,170px);--n:clamp(110px,12vw,150px);flex:0 0 auto;display:flex;align-items:flex-start;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left}
+.t10 .num{font-size:var(--n);line-height:.78;margin-top:calc(var(--w)*1.5 - var(--n)*.74);color:var(--bg);-webkit-text-stroke:3px var(--ink);paint-order:stroke;margin-right:-22px;z-index:0;transition:color .3s}
+.t10:hover .num{color:var(--red)}
+.t10 .card{width:var(--w);z-index:1}
+.row .card{flex:0 0 clamp(140px,16vw,180px);scroll-snap-align:start}
+
+/* genre tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{position:relative;aspect-ratio:5/4;border:3px solid var(--edge);overflow:hidden;padding:0;background:#111;text-align:left;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.tile>svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tile .plate{display:none}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}
+.tile span{position:absolute;left:14px;bottom:12px;z-index:1;color:#fff;font-size:clamp(18px,2vw,24px);line-height:1.05}
+.tile small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:700;opacity:.85}
+.tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red)}
+.tile:hover>svg{transform:scale(1.08)}
+
+/* catalog toolbar */
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;flex:1 1 100%}
+.chip{flex:none;height:40px;padding:0 16px;border:2.5px solid var(--edge);border-radius:999px;background:var(--card);font-weight:700;transition:background .2s,color .2s,box-shadow .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip:hover{box-shadow:3px 3px 0 var(--red)}
+.seg{display:inline-flex;border:2.5px solid var(--edge);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;height:40px;padding:0 14px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.sel{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-left:auto}
+.sel select{height:42px;border:2.5px solid var(--edge);border-radius:999px;background:var(--card);padding:0 14px;font-size:16px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,42vw),1fr));gap:26px 18px;margin-top:10px}
+
+/* card */
+.card{background:none;border:0;padding:0;text-align:left;position:relative;display:block}
+.cv{position:relative;aspect-ratio:2/3;border:3px solid var(--edge);overflow:hidden;background:var(--tone);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform:perspective(700px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
+.cv>img,.cv>svg{width:100%;height:100%;object-fit:cover;display:block}
+.cv::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.6),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none;mix-blend-mode:soft-light}
+.card.tilt .cv{transition:transform .08s linear,box-shadow .3s}
+.card:hover .cv::after{opacity:1}
+.card:hover .cv,.card:focus-visible .cv{transform:perspective(700px) translate(-4px,-6px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));box-shadow:8px 10px 0 var(--red)}
+.card:active .cv{transform:perspective(700px) scale(.96);box-shadow:3px 3px 0 var(--red)}
+.card:focus-visible{outline:none}
+.card:focus-visible .cv{outline:3px solid var(--red);outline-offset:3px}
+.card h3{margin:11px 0 2px;font-size:16px;line-height:1.25;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:13px;color:var(--soft)}
+.pill{position:absolute;right:8px;bottom:38px;z-index:2;font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;background:#111;color:#fff;border:1.5px solid #fff}
+.pill.on{background:var(--red)}
+.saved-dot{position:absolute;top:8px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px;border:2px solid #fff}
+.enter{animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.more{display:flex;justify-content:center;margin:30px 0}
+.empty{padding:44px 20px;text-align:center;color:var(--soft);border:2.5px dashed var(--soft);border-radius:14px}
+.skel .cv{animation:shim 1.1s infinite alternate}
+@keyframes shim{to{opacity:.45}}
+.mode{font-size:13px;color:var(--soft);margin:14px 0 0}
+
+/* ads */
+.ad{display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--soft);font-size:13px;min-height:96px;margin:34px 0;border-radius:10px;text-align:center;padding:10px;background:var(--bg2)}
+
+/* detail */
+#detail{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;background:var(--bg);overscroll-behavior:contain}
+#detail.open{display:block}
+.dbg{position:absolute;inset:0;height:540px;overflow:hidden}
+.dbg .burst{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 30% 50%,var(--c1) 0deg 4deg,var(--c2) 4deg 9deg);opacity:.92;animation:burst .9s cubic-bezier(.2,.8,.2,1) backwards,spin 70s .9s linear infinite}
+.dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,var(--bg))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes burst{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+.slashfx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;animation:gone 0s .9s forwards}
+@keyframes gone{to{visibility:hidden}}
+.slashfx i{position:absolute;top:-20%;bottom:-20%;width:38%;left:-70%;transform:skewX(-18deg);animation:slash .62s cubic-bezier(.7,0,.3,1) forwards}
+.slashfx i:nth-child(1){background:var(--red)}
+.slashfx i:nth-child(2){background:#111;animation-delay:.07s;width:22%}
+.slashfx i:nth-child(3){background:var(--red);animation-delay:.12s;width:6%}
+@keyframes slash{to{left:180%}}
+.dtop{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,4vw)}
+.crumb{background:var(--bg);border:2.5px solid var(--edge);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+.crumb button{border:0;background:none;padding:0;font-weight:700;text-decoration:underline}
+.close{width:50px;height:50px;border-radius:50%;border:3px solid var(--edge);background:var(--bg);font-size:22px;font-weight:900;flex:none;transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.close:hover{transform:rotate(90deg)}
+.dbody{position:relative;max-width:1240px;margin:0 auto;padding:6px max(16px,4vw) 70px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(22px,4vw,52px)}
+.dcover{aspect-ratio:2/3;border:4px solid var(--edge);overflow:hidden;box-shadow:12px 12px 0 var(--edge);background:var(--tone);view-transition-name:hero}
+.dcover>*{width:100%;height:100%;object-fit:cover}
+.infot{margin-top:28px;border:2.5px solid var(--edge);background:var(--card);border-collapse:collapse;width:100%;font-size:14px}
+.infot th,.infot td{padding:9px 12px;border-bottom:1.5px solid var(--tone);text-align:left;vertical-align:top}
+.infot th{color:var(--soft);font-weight:700;width:42%}
+.infot tr:last-child th,.infot tr:last-child td{border-bottom:0}
+.dinfo{padding-top:clamp(0px,8vw,120px)}
+.dinfo h1{font-size:clamp(34px,5vw,56px);line-height:1.04;margin:0 0 6px;text-wrap:balance;background:var(--bg);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 10px;border-left:7px solid var(--red)}
+.by{margin:16px 0 0;font-weight:700}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.fact{border:2px solid var(--edge);border-radius:8px;padding:4px 11px;font-size:14px;font-weight:700;background:var(--card);white-space:nowrap}
+.blurb{font-size:18px;max-width:62ch;margin:0 0 22px;line-height:1.6}
+.acts2{display:flex;flex-wrap:wrap;gap:10px}
+.where{margin-top:30px;padding:22px;border:3px solid var(--edge);background:var(--bg2);border-radius:16px}
+.where h2{font-size:24px;margin:0 0 2px}
+.where>p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.plats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.plat{justify-content:space-between;padding:10px 16px;min-height:62px}
+.plat span{display:flex;flex-direction:column;line-height:1.2}
+.plat small{font-weight:500;font-size:12px;opacity:.85}
+.plat em{font-style:normal;font-size:20px}
+.saveb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.disc{font-size:12px;color:var(--soft);margin:12px 0 0}
+.sim{grid-column:1/-1}
+#detail.open .dinfo>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.28s + var(--i,0)*.07s)}
+#detail.open .dinfo h1{animation:wipe .6s .3s cubic-bezier(.7,0,.2,1) both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#detail.open .fact,#detail.open .plat{animation:pop .45s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(.45s + var(--j,0)*.05s)}
+#detail.open .dcover{animation:shadowin .5s .5s ease-out backwards}
+@keyframes shadowin{from{box-shadow:0 0 0 var(--edge)}}
+
+/* view transitions */
+::view-transition-group(hero){animation-duration:.7s;animation-timing-function:cubic-bezier(.3,1.25,.4,1);z-index:5}
+::view-transition-old(hero),::view-transition-new(hero){animation-duration:.7s;height:100%;object-fit:cover}
+::view-transition-old(root){animation:vt-sink .65s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vt-reveal .7s cubic-bezier(.75,0,.2,1) both}
+html.closing::view-transition-old(root){z-index:2;animation:vt-unreveal .6s cubic-bezier(.75,0,.2,1) both}
+html.closing::view-transition-new(root){animation:vt-rise .6s cubic-bezier(.2,.8,.2,1) both}
+html.swap::view-transition-old(root){animation:vt-left .3s ease-in both}
+html.swap::view-transition-new(root){animation:vt-right .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vt-reveal{from{clip-path:circle(0px at var(--rx,50%) var(--ry,50%))}to{clip-path:circle(150vmax at var(--rx,50%) var(--ry,50%))}}
+@keyframes vt-unreveal{from{clip-path:circle(150vmax at var(--rx,50%) var(--ry,50%))}to{clip-path:circle(0px at var(--rx,50%) var(--ry,50%))}}
+@keyframes vt-sink{to{transform:scale(.9);filter:brightness(.45)}}
+@keyframes vt-rise{from{transform:scale(.9);filter:brightness(.45)}}
+@keyframes vt-left{to{opacity:0;transform:translateX(-40px)}}
+@keyframes vt-right{from{opacity:0;transform:translateX(40px)}}
+#detail.fallback{animation:vt-reveal .6s cubic-bezier(.75,0,.2,1)}
+
+/* dialogs, footer, top button */
+dialog{border:3px solid var(--edge);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(560px,calc(100vw - 32px));padding:26px 28px;box-shadow:10px 10px 0 var(--edge)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+dialog h2{margin:0 0 10px;font-size:28px}
+dialog p,dialog li{color:var(--soft)}
+dialog .btn{margin-top:10px}
+footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var(--red)}
+footer .wrap{padding-top:44px;padding-bottom:30px}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:30px}
+footer h4{color:#fff;margin:0 0 10px;font-size:15px}
+footer p{margin:0 0 8px;font-size:14px}
+footer ul{list-style:none;margin:0;padding:0;font-size:14px}
+footer li{margin:0 0 6px}
+footer li button{background:none;border:0;padding:0;color:#cfcdc8;text-align:left}
+footer li button:hover{color:#fff;text-decoration:underline}
+.flogo{display:flex;align-items:center;gap:10px;font-size:24px;color:#fff;margin-bottom:12px}
+.flogo svg{width:34px;height:34px}
+.fbot{border-top:1px solid #2c2c31;margin-top:30px;padding-top:18px;font-size:13px;color:#8d8b87;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#top{position:fixed;right:18px;bottom:18px;z-index:25;width:50px;height:50px;border-radius:50%;border:3px solid var(--edge);background:var(--red);color:#fff;font-size:20px;font-weight:900;opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s cubic-bezier(.2,1.4,.4,1)}
+#top.on{opacity:1;transform:none;pointer-events:auto}
+
+@media(max-width:980px){.fcols{grid-template-columns:1fr 1fr}.navlinks .lbl{display:none}}
+@media(max-width:860px){.spotgrid{grid-template-columns:1fr}.next{flex-direction:row;overflow-x:auto;scrollbar-width:none}.next h3{display:none}.nx{flex:0 0 240px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:10px}
+ .search{order:3;flex-basis:100%;max-width:none}.search kbd{display:none}
+ .navlinks{margin-left:auto}
+ .spot{height:auto;min-height:540px;box-shadow:5px 5px 0 var(--edge)}
+ .spot::before{background:linear-gradient(180deg,rgba(8,8,10,.15) 0%,rgba(8,8,10,.8) 45%,rgba(8,8,10,.96) 100%)}
+ .book{top:22px;right:50%;width:150px;transform:translateX(50%) rotate(4deg)}
+ .book:hover{transform:translateX(50%) rotate(1deg)}
+ @keyframes bookin{from{opacity:0;transform:translate(50%,-30px) rotate(14deg)}}
+ .spot-text{left:18px;right:18px;bottom:20px;width:auto}
+ .sel{margin-left:0}
+ .dbody{grid-template-columns:1fr}
+ .dcover{max-width:220px;margin:0 auto;box-shadow:8px 8px 0 var(--edge)}
+ .dinfo{padding-top:0}
+ .crumb{display:none}
+ .fcols{grid-template-columns:1fr}
+ .where{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#e8381b" stroke="#111" stroke-width="3"/><path d="M11 29V11h6v18zM20 29V11h5q8 0 8 9t-8 9z" fill="#fff"/><path d="M24 16v8q3 0 3-4t-3-4z" fill="#e8381b"/></symbol></defs></svg>
+
+<nav><div class="wrap">
+ <a class="logo d" href="#" id="home" aria-label="Inkdex home"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</a>
+ <div class="search" role="search">
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+  <input id="q" type="search" placeholder="Search manga, e.g. Frieren" autocomplete="off" aria-label="Search manga" aria-controls="sugg" aria-expanded="false" role="combobox" aria-autocomplete="list">
+  <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div>
+ </div>
+ <div class="navlinks"><button id="navBrowse" type="button">Browse</button><button id="navList" type="button" aria-label="My list"><span class="lbl">My list</span><span class="count" id="cnt">0</span></button></div>
+</div></nav>
+<div class="ticker" aria-label="Trending titles"><div class="run" id="ticker"></div></div>
+
+<main class="wrap">
+ <div class="intro">
+  <h1 class="d">Every manga, and <em>where to read it</em> legally</h1>
+  <div class="badges"><span class="badge"><i>✓</i>Official sources only</span><span class="badge"><i>★</i>Save a reading list</span><span class="badge"><i>→</i>No sign-up</span></div>
+ </div>
+
+ <div class="spotgrid">
+  <div class="spot" id="spot" aria-live="polite"></div>
+  <div class="next"><h3 class="d">Up next</h3><div class="next" id="next" style="display:contents"></div></div>
+ </div>
+ <p class="mode" id="mode">Loading the catalog…</p>
+
+ <div class="ad" data-ad="leaderboard">Ad space · 728 × 90 · paste your ad network code here</div>
+
+ <section>
+  <div class="sh"><div><h2 class="d" id="t10Title">Top 10 right now</h2><p id="t10Sub">The series everyone is reading</p></div><div class="arrows"><button type="button" id="prev" aria-label="Scroll left">←</button><button type="button" id="next10" aria-label="Scroll right">→</button></div></div>
+  <div class="row" id="top10" tabindex="0" aria-label="Top 10"></div>
+ </section>
+
+ <section>
+  <div class="sh"><div><h2 class="d">Pick a mood</h2><p>Jump straight into a genre</p></div></div>
+  <div class="tiles" id="tiles"></div>
+ </section>
+
+ <section id="browse">
+  <div class="sh"><div><h2 class="d" id="gridTitle">The catalog</h2><p id="gridSub">Every series, filtered your way</p></div></div>
+  <div class="tools">
+   <div class="chips" id="chips" role="toolbar" aria-label="Genres"></div>
+   <div class="seg" id="seg" role="group" aria-label="Status"><button type="button" data-s="" aria-pressed="true">All</button><button type="button" data-s="Ongoing" aria-pressed="false">Ongoing</button><button type="button" data-s="Finished" aria-pressed="false">Finished</button></div>
+   <label class="sel" for="sort">Sort <select id="sort"><option value="pop">Most popular</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn" type="button" id="moreBtn">Load more manga</button></div>
+ </section>
+
+ <div class="ad" data-ad="footer">Ad space · responsive · paste your ad network code here</div>
+</main>
+
+<footer><div class="wrap">
+ <div class="fcols">
+  <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters: every title links to official apps, publishers and stores, so creators get paid.</p></div>
+  <div><h4>Genres</h4><ul id="fgen"></ul></div>
+  <div><h4>Site</h4><ul><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
+  <div><h4>Affiliate disclosure</h4><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
+ </div>
+ <div class="fbot"><span id="credit">Catalog data from the Kitsu public API. Titles and cover art belong to their creators and publishers.</span><span>© <span id="yr"></span> Inkdex</span></div>
+</div></footer>
+
+<dialog id="dlg-about"><h2 class="d">About Inkdex</h2><p>Inkdex helps you find your next manga and read it the right way. Browse by genre, see what's popular, save a list, and jump to the official app, publisher or store for any series.</p><p>We don't host or link to unofficial scans. Reading through official sources is what keeps your favourite series going.</p><form method="dialog"><button class="btn red">Got it</button></form></dialog>
+<dialog id="dlg-privacy"><h2 class="d">Privacy &amp; cookies</h2><p>Your saved list is stored only in your own browser. We don't run accounts.</p><p>This site shows ads and affiliate links. Ad partners such as Google may use cookies to show relevant ads; you can manage that in your browser or at your ad provider's settings page.</p><p>Store links may carry an affiliate tag so we earn a commission on purchases.</p><form method="dialog"><button class="btn red">Close</button></form></dialog>
+<dialog id="dlg-contact"><h2 class="d">Contact</h2><p>Spotted a wrong link, or want your official platform listed? Get in touch at:</p><p><b>hello@yourdomain.com</b></p><p>Replace this address with your own before launch.</p><form method="dialog"><button class="btn red">Close</button></form></dialog>
+
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
+<button id="top" type="button" aria-label="Back to top">↑</button>
+
+<script>
+{
+/* ===== Settings: put your own IDs here before launch ===== */
+const CONFIG={
+  amazonTag:'YOURTAG-20',      // Amazon Associates tracking ID
+  bookwalkerRef:'',            // BookWalker affiliate parameter, if you join their program
+  apis:['https://kitsu.app/api/edge','https://kitsu.io/api/edge']
+};
+const PLAT={
+  shueisha:[['MANGA Plus','Free official chapters','https://mangaplus.shueisha.co.jp/updates'],['VIZ / Shonen Jump','Read & buy in English',t=>'https://www.viz.com/search?search='+enc(t)]],
+  shogakukan:[['VIZ Media','English editions',t=>'https://www.viz.com/search?search='+enc(t)]],
+  kodansha:[['K MANGA','Official Kodansha app','https://kmanga.kodansha.com/'],['Kodansha US','English editions',t=>'https://kodansha.us/?s='+enc(t)]],
+  square:[['Square Enix Manga','Official app & books','https://squareenixmangaandbooks.square-enix-games.com/']],
+  hakusensha:[['Yen Press / Dark Horse','English editions',t=>'https://yenpress.com/search?q='+enc(t)]],
+  kadokawa:[['Yen Press','English editions',t=>'https://yenpress.com/search?q='+enc(t)]],
+  webtoon:[['WEBTOON','Free official episodes',t=>'https://www.webtoons.com/en/search?keyword='+enc(t)]],
+  tapas:[['Tapas','Official episodes',t=>'https://tapas.io/search?q='+enc(t)]]
+};
+const PUBNAME={shueisha:'Shueisha',shogakukan:'Shogakukan',kodansha:'Kodansha',square:'Square Enix',hakusensha:'Hakusensha',kadokawa:'Kadokawa',webtoon:'WEBTOON',tapas:'Tapas'};
+const enc=s=>encodeURIComponent(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Built-in sample catalog (used when the live API can't be reached) ===== */
+const S=(t,a,y,p,g,st,v,b)=>({title:t,author:a,year:y,pub:p,genres:g.split(','),status:st,vols:v,blurb:b});
+const OFF=[
+S('One Piece','Eiichiro Oda',1997,'shueisha','Adventure,Action,Comedy','Ongoing',0,'A rubber-limbed pirate and his found-family crew sail a world of islands, chasing the greatest treasure ever hidden.'),
+S('Frieren: Beyond Journey\'s End','Kanehito Yamada, Tsukasa Abe',2020,'shogakukan','Fantasy,Adventure,Drama','Ongoing',0,'After the hero\'s party saves the world, the elf mage who outlives them all sets out to understand the people she lost.'),
+S('Berserk','Kentaro Miura',1989,'hakusensha','Fantasy,Action,Horror','Ongoing',0,'A mercenary with an iron sword and a branded neck fights through a medieval world overrun by demons, and his own fury.'),
+S('Attack on Titan','Hajime Isayama',2009,'kodansha','Action,Fantasy,Drama','Finished',34,'Humanity lives behind enormous walls to hide from man-eating giants, until the day the wall breaks.'),
+S('Chainsaw Man','Tatsuki Fujimoto',2018,'shueisha','Action,Horror,Comedy','',0,'A broke teen merges with his chainsaw dog-devil and gets hired to hunt devils for a government agency with secrets.'),
+S('Fullmetal Alchemist','Hiromu Arakawa',2001,'square','Adventure,Fantasy,Action','Finished',27,'Two brothers pay a terrible price for breaking alchemy\'s first law, then hunt the stone that could undo it.'),
+S('Jujutsu Kaisen','Gege Akutami',2018,'shueisha','Action,Supernatural,Horror','Finished',30,'A student swallows a cursed finger and becomes the vessel for the most dangerous curse in history.'),
+S('Vagabond','Takehiko Inoue',1998,'kodansha','Historical,Action,Drama','Hiatus',37,'A brush-and-ink retelling of swordsman Miyamoto Musashi\'s path from violent youth toward something like wisdom.'),
+S('Spy x Family','Tatsuya Endo',2019,'shueisha','Comedy,Action,Slice of life','Ongoing',0,'A spy fakes a family for a mission, not knowing his wife is an assassin and his adopted daughter reads minds.'),
+S('Monster','Naoki Urasawa',1994,'shogakukan','Thriller,Mystery,Drama','Finished',18,'A surgeon saves a boy\'s life, and years later realises the child grew into a charming, untraceable killer.'),
+S('Demon Slayer','Koyoharu Gotouge',2016,'shueisha','Action,Supernatural,Historical','Finished',23,'A kind charcoal seller joins the demon-hunting corps to cure his sister, who has been turned into a demon.'),
+S('Death Note','Tsugumi Ohba, Takeshi Obata',2003,'shueisha','Thriller,Supernatural,Mystery','Finished',12,'A notebook that kills anyone whose name is written in it, and a cat-and-mouse duel between two geniuses.'),
+S('Dandadan','Yukinobu Tatsu',2021,'shueisha','Action,Comedy,Supernatural','Ongoing',0,'A ghost believer and an alien believer each prove the other right, at full speed and full weirdness.'),
+S('Slam Dunk','Takehiko Inoue',1990,'shueisha','Sports,Comedy,Drama','Finished',31,'A hot-headed delinquent joins the basketball team to impress a girl and discovers he might be a genius.'),
+S('Vinland Saga','Makoto Yukimura',2005,'kodansha','Historical,Action,Drama','',0,'A Viking boy raised on revenge slowly searches for a land where no one needs to fight.'),
+S('Haikyu!!','Haruichi Furudate',2012,'shueisha','Sports,Comedy,Drama','Finished',45,'A short kid with an enormous jump and a prickly setter build an unstoppable volleyball duo.'),
+S('Naruto','Masashi Kishimoto',1999,'shueisha','Action,Adventure,Comedy','Finished',72,'An outcast ninja with a fox spirit sealed inside him refuses to stop until his whole village acknowledges him.'),
+S('Dungeon Meshi','Ryoko Kui',2014,'kadokawa','Fantasy,Comedy,Adventure','Finished',14,'Adventurers broke and lost in a dungeon start cooking the monsters, with surprisingly careful recipes.'),
+S('Akira','Katsuhiro Otomo',1982,'kodansha','Sci-fi,Action,Thriller','Finished',6,'Biker gangs, psychic children and a military coup collide in the neon ruins of Neo-Tokyo.'),
+S('Kaguya-sama: Love Is War','Aka Akasaka',2015,'shueisha','Romance,Comedy,School','Finished',28,'Two student council geniuses are in love, and each schemes to make the other confess first.'),
+S('Hunter x Hunter','Yoshihiro Togashi',1998,'shueisha','Adventure,Action,Fantasy','Hiatus',0,'A boy takes the brutal Hunter exam to find his father, and the world beyond it is stranger and darker.'),
+S('Blue Lock','Muneyuki Kaneshiro, Yusuke Nomura',2018,'kodansha','Sports,Drama','Ongoing',0,'Three hundred strikers are locked in a facility until one egotist emerges as the best in the country.'),
+S('Fruits Basket','Natsuki Takaya',1998,'hakusensha','Romance,Drama,Supernatural','Finished',23,'An orphaned girl moves in with a family cursed to turn into zodiac animals when hugged.'),
+S('Oyasumi Punpun','Inio Asano',2007,'shogakukan','Drama,Psychological,Slice of life','Finished',13,'A boy drawn as a cartoon bird grows up in an unflinchingly realistic, painful world.'),
+S('Mob Psycho 100','ONE',2012,'shogakukan','Action,Comedy,Supernatural','Finished',16,'The world\'s strongest psychic is an awkward middle-schooler who just wants to be liked.'),
+S('Solo Leveling','Chugong, DUBU',2018,'tapas','Action,Fantasy','Finished',0,'The weakest monster hunter alive gets a game-like system that lets him level up without limit.'),
+S('Tower of God','SIU',2010,'webtoon','Fantasy,Action,Mystery','Ongoing',0,'A boy enters a vast tower to follow the girl he loves; every floor holds a test and a betrayal.'),
+S('Lore Olympus','Rachel Smythe',2018,'webtoon','Romance,Drama,Fantasy','Finished',0,'A modern, glowing retelling of Hades and Persephone in a pantheon full of gossip and power.'),
+S('Uzumaki','Junji Ito',1998,'shogakukan','Horror,Supernatural','Finished',3,'A small coastal town becomes obsessed with, and consumed by, spirals.'),
+S('Kingdom','Yasuhisa Hara',2006,'shueisha','Historical,Action,Drama','Ongoing',0,'A war orphan dreams of becoming a great general during China\'s Warring States period.'),
+S('Mushishi','Yuki Urushibara',1999,'kodansha','Supernatural,Slice of life,Mystery','Finished',10,'A wandering healer studies the quiet, primal life-forms that cause strange illnesses in rural villages.'),
+S('Yotsuba&!','Kiyohiko Azuma',2003,'kadokawa','Comedy,Slice of life','Ongoing',0,'A boundlessly curious five-year-old discovers air conditioners, swings and everything else, one joy at a time.'),
+S('Kagurabachi','Takeru Hokazono',2023,'shueisha','Action,Supernatural','Ongoing',0,'The son of a legendary swordsmith takes up an enchanted blade to avenge his father.'),
+S('Tokyo Ghoul','Sui Ishida',2011,'shueisha','Horror,Action,Psychological','Finished',14,'A college student becomes half-ghoul and must live between humans and the creatures who eat them.'),
+S('Blue Period','Tsubasa Yamaguchi',2017,'kodansha','Drama,School,Slice of life','Ongoing',0,'A popular but bored student falls for painting and throws everything at Japan\'s hardest art school exam.'),
+S('My Hero Academia','Kohei Horikoshi',2014,'shueisha','Action,School,Comedy','Finished',42,'In a world where most people have powers, a powerless boy inherits the quirk of the greatest hero.'),
+S('Dragon Ball','Akira Toriyama',1984,'shueisha','Action,Adventure,Comedy','Finished',42,'A monkey-tailed boy with super strength hunts magic wishing orbs, and grows into the universe\'s mightiest fighter.'),
+S('Nana','Ai Yazawa',2000,'shueisha','Romance,Drama,Music','Hiatus',21,'Two young women both named Nana share a Tokyo apartment, and their lives tangle through love and punk rock.'),
+S('20th Century Boys','Naoki Urasawa',1999,'shogakukan','Mystery,Sci-fi,Thriller','Finished',22,'A doomsday cult seems to be following a story some childhood friends made up decades ago.'),
+S('One-Punch Man','ONE, Yusuke Murata',2012,'shueisha','Action,Comedy','Ongoing',0,'A hero so strong he wins every fight with one punch, and is bored out of his mind about it.')
+].map((m,i)=>({...m,id:'o'+(i+1),cover:null}));
+
+/* ===== State ===== */
+let live=false,all=[],gridItems=[],offset=0,genre='',status='',sort='pop',query='',view='browse',lastCard=null,lastMore=false,featured=[],spotI=0;
+const $=s=>document.querySelector(s);
+const store={get(){try{return JSON.parse(localStorage.getItem('inkdex.saved')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('inkdex.saved',JSON.stringify(v))}catch(e){}}};
+let saved=store.get();
+const cache=new Map();
+const remember=m=>{cache.set(m.id,m);return m};
+
+/* ===== Original cover illustrations, drawn in code ===== */
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>{let s=seed%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647};
+const f1=n=>(+n).toFixed(1);
+const wave=(y,a,c,ph=0)=>{let d=`M0 ${y}`;for(let x=0,i=ph;x<300;x+=50,i++)d+=` Q${x+25} ${y+(i%2?a:-a)} ${x+50} ${y}`;return `<path d="${d} L300 450 L0 450Z" fill="${c}"/>`};
+const stars=(r,n,c,ym=300)=>Array.from({length:n},()=>`<circle cx="${f1(r()*300)}" cy="${f1(r()*ym)}" r="${f1(r()*1.6+.4)}" fill="${c}"/>`).join('');
+const city=(r,y,c,lo=30,hi=120)=>{let s='',x=-5;while(x<300){const w=16+r()*30,h=lo+r()*(hi-lo);s+=`<rect x="${f1(x)}" y="${f1(y-h)}" width="${f1(w)}" height="${f1(h+300)}" fill="${c}"/>`;x+=w+2}return s};
+const mtn=(r,y,c,h=90)=>{let d=`M0 450L0 ${y}`;for(let x=0;x<=330;x+=35+r()*35)d+=`L${f1(x)} ${f1(y-r()*h)}`;return `<path d="${d}L300 ${y}L300 450Z" fill="${c}"/>`};
+const glow=(id,x,y,rad,op=.8)=>`<circle cx="${x}" cy="${y}" r="${rad}" fill="url(#${id}r)" opacity="${op}"/>`;
+const rays=(x,y,c,op=.25,n=36)=>{let d='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=a+Math.PI/n*.6;d+=`M${x} ${y}L${f1(x+Math.cos(a)*700)} ${f1(y+Math.sin(a)*700)}L${f1(x+Math.cos(b)*700)} ${f1(y+Math.sin(b)*700)}Z`}return `<path d="${d}" fill="${c}" opacity="${op}"/>`};
+const cloud=(x,y,s,c='#fff',op=.9)=>`<g fill="${c}" opacity="${op}"><ellipse cx="${x}" cy="${y}" rx="${36*s}" ry="${14*s}"/><circle cx="${x-12*s}" cy="${y-8*s}" r="${14*s}"/><circle cx="${x+10*s}" cy="${y-12*s}" r="${18*s}"/></g>`;
+function fig(x,y,h,c,pose=''){const u=h/10,sh=y-7.4*u;
+  const arms={'':`M${x-1.4*u} ${sh}L${x-2*u} ${y-4.2*u}M${x+1.4*u} ${sh}L${x+2*u} ${y-4.2*u}`,up:`M${x-1.4*u} ${sh}L${x-2.2*u} ${y-4.4*u}M${x+1.4*u} ${sh}L${x+2.6*u} ${y-10.6*u}`,out:`M${x-1.4*u} ${sh}L${x-4*u} ${y-8.4*u}M${x+1.4*u} ${sh}L${x+3.8*u} ${y-6.6*u}`,both:`M${x-1.4*u} ${sh}L${x-2.8*u} ${y-10.4*u}M${x+1.4*u} ${sh}L${x+2.8*u} ${y-10.4*u}`}[pose];
+  return `<g fill="${c}" stroke="${c}" stroke-linecap="round" stroke-linejoin="round"><circle cx="${f1(x)}" cy="${f1(y-9*u)}" r="${f1(u*1.15)}" stroke="none"/><path d="M${f1(x-1.6*u)} ${f1(sh-.3*u)}L${f1(x+1.6*u)} ${f1(sh-.3*u)}L${f1(x+1.1*u)} ${f1(y-4*u)}L${f1(x-1.1*u)} ${f1(y-4*u)}Z" stroke-width="${f1(u*.5)}"/><path d="M${f1(x-.6*u)} ${f1(y-4.3*u)}L${f1(x-1.3*u)} ${y}M${f1(x+.6*u)} ${f1(y-4.3*u)}L${f1(x+1.3*u)} ${y}" stroke-width="${f1(u*.95)}" fill="none"/><path d="${arms}" stroke-width="${f1(u*.8)}" fill="none"/></g>`}
+const handAt=(x,y,h,pose)=>{const u=h/10;return pose==='up'?[x+2.6*u,y-10.6*u]:pose==='out'?[x+3.8*u,y-6.6*u]:[x+2*u,y-4.2*u]};
+
+function katana(sky,moon,ink,blade,petal){return{sky,draw:(r,id)=>{const[hx,hy]=handAt(130,405,135,'up');let s=`<circle cx="205" cy="175" r="72" fill="${moon}"/>`+glow(id,205,175,120,.35)+mtn(r,350,ink+'99',70)+fig(130,405,135,ink,'up')+`<path d="M${f1(hx)} ${f1(hy)}L${f1(hx+60)} ${f1(hy-78)}" stroke="${blade}" stroke-width="5" stroke-linecap="round"/>`;if(blade!=='#e8eef2')s+=glow(id,hx+30,hy-40,55,.8);s+=`<path d="M0 450L0 405Q150 392 300 408L300 450Z" fill="${ink}"/>`;for(let i=0;i<34;i++){const x=r()*300;s+=`<path d="M${f1(x)} 410l${f1(r()*8-4)} -${f1(14+r()*22)}" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`}if(petal)for(let i=0;i<26;i++)s+=`<ellipse cx="${f1(r()*300)}" cy="${f1(110+r()*300)}" rx="4" ry="2.2" fill="${petal}" transform="rotate(${f1(r()*180)} 150 225)"/>`;return s}}}
+function ball(sky,kind,ink){return{sky,draw:(r,id)=>{let s=rays(150,250,'#fff',.22)+`<path d="M0 330L300 300M0 380L300 360M60 450L120 290M240 450L200 290" stroke="#fff" stroke-width="3" opacity=".45"/>`;for(let i=0;i<7;i++)s+=`<path d="M${f1(230+r()*40)} ${f1(190+i*16)}h${f1(30+r()*40)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  const B={basket:`<circle cx="160" cy="245" r="78" fill="#e8661a" stroke="#111" stroke-width="5"/><path d="M160 167V323M82 245H238M104 190Q160 245 104 300M216 190Q160 245 216 300" stroke="#111" stroke-width="4.5" fill="none"/>`,
+    volley:`<circle cx="160" cy="245" r="78" fill="#fff" stroke="#111" stroke-width="5"/><path d="M160 167Q120 230 160 245Q200 260 230 215M160 245Q150 300 110 310M100 200Q140 220 160 245" stroke="#111" stroke-width="4" fill="none"/><path d="M160 167Q120 230 160 245Q130 230 100 200Q120 175 160 167Z" fill="#2457c5"/><path d="M160 245Q200 260 230 215Q240 270 210 300Q170 290 160 245Z" fill="#ffd23f"/>`,
+    soccer:`<circle cx="160" cy="245" r="78" fill="#fff" stroke="#111" stroke-width="5"/><path d="M160 215l28 20-11 33h-34l-11-33z" fill="#111"/><path d="M160 215V170M188 235l40-14M177 268l26 34M143 268l-26 34M132 235l-40-14" stroke="#111" stroke-width="4"/><path d="M140 170l20-6 20 6-4 -2zM228 221l10 20M203 302l-22 14M117 302l22 14M92 221l-10 20" stroke="#111" stroke-width="9"/>`}[kind];
+  return s+B+`<ellipse cx="160" cy="245" rx="78" ry="78" fill="url(#${id}r)" opacity=".18"/>`+fig(85,430,120,ink,'up')}}}
+
+const MOTIF={
+ship:{sky:['#ff9f43','#ffe6a3'],draw:(r,id)=>`<circle cx="205" cy="205" r="62" fill="#fff4d0"/>`+glow(id,205,205,120,.6)+cloud(70,170,1)+cloud(250,130,.7)+wave(330,10,'#2b6cb0')+`<path d="M152 150V302" stroke="#3a1a0c" stroke-width="7"/><path d="M95 168Q150 152 208 168L202 272Q150 256 101 272Z" fill="#fffaf0" stroke="#3a1a0c" stroke-width="3"/><path d="M98 218Q150 204 205 218" stroke="#e8381b" stroke-width="10" fill="none"/><path d="M155 150L190 139L155 128Z" fill="#111"/><path d="M58 300L246 300L220 346L84 346Z" fill="#5b2a14"/><path d="M58 300L246 300" stroke="#a65a2e" stroke-width="5"/><circle cx="110" cy="320" r="5" fill="#2b1206"/><circle cx="150" cy="320" r="5" fill="#2b1206"/><circle cx="190" cy="320" r="5" fill="#2b1206"/>`+wave(352,12,'#1d4f8f',1)+wave(392,10,'#123a6b')+Array.from({length:18},()=>`<path d="M${f1(r()*300)} ${f1(362+r()*80)}h${f1(8+r()*14)}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`).join('')},
+longship:{sky:['#8ea6ba','#e8eef3'],draw:r=>mtn(r,300,'#6f8496',90)+mtn(r,335,'#4d6274',55)+`<path d="M150 160V320" stroke="#2b1d14" stroke-width="6"/><rect x="100" y="172" width="100" height="112" fill="#f3ead8" stroke="#2b1d14" stroke-width="3"/><rect x="120" y="172" width="20" height="112" fill="#b8282b"/><rect x="160" y="172" width="20" height="112" fill="#b8282b"/><path d="M40 300Q55 330 80 332L222 332Q248 330 262 300L270 268Q276 250 262 246Q258 262 256 300L246 316L54 316L42 296Z" fill="#3b2a20"/>`+[70,100,130,160,190,220].map(x=>`<circle cx="${x}" cy="322" r="9" fill="${x%60?'#c9a227':'#7d1f1f'}" stroke="#2b1d14" stroke-width="2"/>`).join('')+wave(340,8,'#5d7486')+wave(372,9,'#3e5566',1)+wave(408,8,'#2a3d4c')},
+mage:{sky:['#170f40','#5f3f8f'],draw:(r,id)=>stars(r,70,'#fff',280)+`<circle cx="212" cy="150" r="46" fill="#f6efd8"/>`+glow(id,212,150,110,.35)+`<path d="M0 362Q80 322 160 352T300 340L300 450L0 450Z" fill="#2c2160"/>`+Array.from({length:46},()=>`<circle cx="${f1(r()*300)}" cy="${f1(365+r()*80)}" r="${f1(1.5+r()*2.5)}" fill="${r()>.5?'#cbb8ff':'#fff6c9'}"/>`).join('')+`<path d="M106 300L136 300L156 388L86 388Z" fill="#120c2b"/>`+fig(121,388,120,'#120c2b','out')+`<path d="M166 400L176 252" stroke="#120c2b" stroke-width="4.5" stroke-linecap="round"/><circle cx="177" cy="246" r="9" fill="#a8f4ff"/>`+glow(id,177,246,36,.9)},
+eclipse:{sky:['#2a0000','#c62a12'],draw:(r,id)=>glow(id,150,185,120,.3)+`<circle cx="150" cy="185" r="66" fill="#140000" stroke="#ff7a4a" stroke-width="5"/>`+Array.from({length:9},()=>{const x=r()*300,y=100+r()*120,s=4+r()*6;return `<path d="M${f1(x-s)} ${f1(y)}q${f1(s/2)} -${f1(s/2)} ${f1(s)} 0q${f1(s/2)} -${f1(s/2)} ${f1(s)} 0" stroke="#140000" stroke-width="2" fill="none"/>`}).join('')+mtn(r,370,'#1a0202',70)+`<path d="M139 168H161L163 402L150 422L137 402Z" fill="#1b1b1b" stroke="#6b2a1f" stroke-width="2"/><rect x="122" y="156" width="56" height="12" fill="#2a2a2a"/><rect x="145" y="112" width="10" height="44" fill="#2a1a10"/>`+fig(206,430,98,'#0a0000')},
+wall:{sky:['#ff7f3a','#ffd8a0'],draw:r=>{let s=cloud(220,110,.9)+`<g fill="#c98b6b" stroke="#7a4a35" stroke-width="2">`+[64,92,120,148].map((x,i)=>`<rect x="${x}" y="${150+i%2*8}" width="26" height="90" rx="13"/>`).join('')+`<rect x="168" y="196" width="24" height="56" rx="12" transform="rotate(-30 180 220)"/></g><rect y="236" width="300" height="214" fill="#8c7a66"/><rect y="226" width="300" height="14" fill="#6e5e4d"/>`;for(let y=262;y<450;y+=24){s+=`<path d="M0 ${y}H300" stroke="#6e5e4d" stroke-width="2"/>`;for(let x=(y/24%2)*20;x<300;x+=40)s+=`<path d="M${x} ${y-24}v24" stroke="#6e5e4d" stroke-width="2"/>`}return s+fig(236,226,30,'#2b1d12','up')}},
+saw:{sky:['#e8381b','#ff7a45'],draw:r=>{let s=rays(150,230,'#fff',.22);s+=`<g transform="rotate(-28 150 232)"><rect x="34" y="208" width="200" height="46" rx="23" fill="#e3e3e3" stroke="#111" stroke-width="4"/>`;for(let x=46;x<224;x+=16)s+=`<path d="M${x} 208l8 -12l8 12zM${x} 254l8 12l8 -12z" fill="#111"/>`;s+=`<rect x="206" y="188" width="88" height="86" rx="14" fill="#f2a900" stroke="#111" stroke-width="4"/><path d="M226 188q20 -34 50 0" stroke="#111" stroke-width="8" fill="none"/></g>`;for(let i=0;i<16;i++)s+=`<circle cx="${f1(r()*300)}" cy="${f1(120+r()*310)}" r="${f1(2+r()*7)}" fill="#111"/>`;return s}},
+circle:{sky:['#33090b','#7a1d12'],draw:(r,id)=>{const c='#ffd36b';let s=glow(id,150,255,140,.35)+`<g stroke="${c}" fill="none" stroke-width="3"><circle cx="150" cy="255" r="104"/><circle cx="150" cy="255" r="90"/><circle cx="150" cy="255" r="38"/><path d="M150 165L228 300L72 300Z"/><path d="M150 345L72 210L228 210Z"/></g>`;for(let i=0;i<24;i++){const a=i/24*Math.PI*2;s+=`<circle cx="${f1(150+Math.cos(a)*97)}" cy="${f1(255+Math.sin(a)*97)}" r="2.6" fill="${c}"/>`}for(let i=0;i<18;i++)s+=`<path d="M${f1(40+r()*220)} ${f1(150+r()*230)}l${f1(r()*10-5)} ${f1(r()*10-5)}" stroke="#fff3c0" stroke-width="2"/>`;return s+fig(150,440,72,'#140404','both')}},
+curse:{sky:['#120a28','#3d1d6b'],draw:(r,id)=>{let s=glow(id,150,240,150,.25);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;s+=`<path d="M150 240Q${f1(150+Math.cos(a+.6)*90)} ${f1(240+Math.sin(a+.6)*90)} ${f1(150+Math.cos(a)*190)} ${f1(240+Math.sin(a)*190)}" stroke="#07040f" stroke-width="${f1(8+r()*8)}" stroke-linecap="round" fill="none"/>`}return s+`<ellipse cx="150" cy="240" rx="72" ry="36" fill="#f4f2ee" stroke="#07040f" stroke-width="6"/><circle cx="150" cy="240" r="27" fill="#a23cff"/><circle cx="150" cy="240" r="11" fill="#07040f"/><circle cx="141" cy="232" r="5" fill="#fff"/><path d="M110 296l6 18M150 300v20M190 296l-6 18" stroke="#07040f" stroke-width="5" stroke-linecap="round"/>`}},
+katanaV:katana(['#efe6d2','#c9b694'],'#fffaf0','#111','#e8eef2',''),
+katanaD:katana(['#18264a','#5b3f7a'],'#f4e9ff','#0b0f1f','#e8eef2','#c9a4ff'),
+katanaK:katana(['#07090e','#1f2a3a'],'#2a3850','#000','#7fe7ff',''),
+family:{sky:['#fff0d9','#ffc996'],draw:r=>`<path d="M60 300V170L150 100L240 170V300" stroke="#c0623f" stroke-width="7" fill="#ffffff66" stroke-linejoin="round"/><rect x="128" y="200" width="44" height="44" fill="#ffd36b" stroke="#c0623f" stroke-width="5"/><path d="M150 140c-10-16-34-6-24 12l24 22l24-22c10-18-14-28-24-12z" fill="#e8384f"/>`+cloud(250,90,.6)+`<rect y="410" width="300" height="40" fill="#7fb069"/>`+fig(100,412,130,'#2b2b33')+fig(200,412,114,'#7a2d3a')+fig(150,412,72,'#e86a8a','both')},
+shadow:{sky:['#dde1e6','#97a0aa'],draw:r=>{let s='';for(let i=0;i<60;i++){const x=r()*320,y=r()*450;s+=`<path d="M${f1(x)} ${f1(y)}l-6 18" stroke="#6d7680" stroke-width="1.4"/>`}return s+fig(190,372,250,'#00000040','out')+`<rect y="370" width="300" height="80" fill="#59626c"/>`+fig(112,372,62,'#14171b')+`<path d="M112 372L300 395L300 405L112 376Z" fill="#00000055"/>`}},
+notebook:{sky:['#0a0a0c','#2a2a30'],draw:()=>rays(150,250,'#fff',.05)+`<g transform="rotate(-8 150 260)"><rect x="74" y="148" width="156" height="224" rx="6" fill="#151518" stroke="#3a3a42" stroke-width="3"/><rect x="74" y="148" width="14" height="224" fill="#0b0b0d"/><rect x="112" y="196" width="94" height="30" fill="none" stroke="#e9e9e9" stroke-width="2"/><path d="M120 211h78" stroke="#e9e9e9" stroke-width="3"/></g><circle cx="205" cy="350" r="32" fill="#c5121b"/><path d="M188 336a14 14 0 0 1 14-8" stroke="#ff8a8f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M205 318q2-14 10-18" stroke="#3a2010" stroke-width="4" fill="none"/><path d="M211 312q18-12 26 2q-16 8-26-2z" fill="#3e8e3a"/>`},
+ufo:{sky:['#170838','#6b2fa0'],draw:(r,id)=>stars(r,60,'#fff',260)+`<path d="M110 200L190 200L250 420L50 420Z" fill="#c6ff7a" opacity=".3"/><path d="M0 420Q150 390 300 420V450H0Z" fill="#1b0f2e"/><path d="M118 186a32 26 0 0 1 64 0" fill="#9ff2ff" stroke="#111" stroke-width="3"/><ellipse cx="150" cy="194" rx="92" ry="22" fill="#cfd8e3" stroke="#111" stroke-width="4"/>`+[96,124,150,176,204].map(x=>`<circle cx="${x}" cy="198" r="4.5" fill="#ffe25a"/>`).join('')+`<path d="M122 360a28 30 0 0 1 56 0V400l-9-8-10 8-9-8-10 8-9-8-9 8Z" fill="#f6f6ff"/><circle cx="140" cy="360" r="4" fill="#111"/><circle cx="160" cy="360" r="4" fill="#111"/>`+glow(id,150,370,60,.4)},
+basket:ball(['#ff7a1a','#ffc46b'],'basket','#3a1a08'),
+volley:ball(['#ff9f1c','#ffe08a'],'volley','#1b2a55'),
+soccer:ball(['#0f4c81','#3a9be0'],'soccer','#061a2e'),
+ninja:{sky:['#ff8c1a','#ffd27a'],draw:r=>{let s=`<circle cx="150" cy="190" r="70" fill="#fff1c9"/>`+`<path d="M0 360L60 330L120 360L180 325L240 360L300 330V450H0Z" fill="#5a2a10"/><path d="M0 395L80 370L160 398L240 368L300 392V450H0Z" fill="#3a1a08"/>`+`<g transform="rotate(-18 150 270)">`+fig(150,330,110,'#1a1a1a','out')+`</g>`;for(let i=0;i<4;i++){const x=40+r()*220,y=130+r()*170;s+=`<path d="M${f1(x)} ${f1(y-11)}L${f1(x+3)} ${f1(y-3)}L${f1(x+11)} ${f1(y)}L${f1(x+3)} ${f1(y+3)}L${f1(x)} ${f1(y+11)}L${f1(x-3)} ${f1(y+3)}L${f1(x-11)} ${f1(y)}L${f1(x-3)} ${f1(y-3)}Z" fill="#222"/>`}for(let i=0;i<10;i++)s+=`<ellipse cx="${f1(r()*300)}" cy="${f1(120+r()*220)}" rx="7" ry="3" fill="#4c9a2a" transform="rotate(${f1(r()*180)} 150 230)"/>`;return s}},
+pot:{sky:['#262a34','#4a3f35'],draw:(r,id)=>`<path d="M30 450V230A120 120 0 0 1 270 230V450H232V236A82 82 0 0 0 68 236V450Z" fill="#5c5550" stroke="#3a3430" stroke-width="3"/>`+[0,1,2,3,4,5,6].map(i=>{const a=Math.PI*(1-i/6);return `<path d="M${f1(150+Math.cos(a)*82)} ${f1(236-Math.sin(a)*82)}L${f1(150+Math.cos(a)*120)} ${f1(230-Math.sin(a)*120)}" stroke="#3a3430" stroke-width="3"/>`}).join('')+glow(id,150,400,90,.5)+`<path d="M118 420l12-34 10 22 10-30 10 30 10-22 12 34Z" fill="#ff8a1a"/><path d="M92 312h116l-10 70q-48 22-96 0Z" fill="#1c1c1c"/><rect x="84" y="302" width="132" height="14" rx="7" fill="#2e2e2e"/><path d="M120 290q-14-24 6-44M150 288q-12-30 8-56M180 290q-14-22 4-42" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/><path d="M226 412a20 16 0 0 1 40 0Z" fill="#e8384f"/><rect x="241" y="410" width="10" height="20" fill="#f3e3c3"/><circle cx="240" cy="402" r="3" fill="#fff"/><circle cx="254" cy="400" r="3" fill="#fff"/><path d="M40 430q0-30 26-30t26 30Z" fill="#7be08a" opacity=".85"/>`},
+neon:{sky:['#120006','#4a0010'],draw:(r,id)=>glow(id,150,320,200,.6)+`<circle cx="150" cy="330" r="118" fill="#fff6f0"/>`+city(r,420,'#0a0003',40,170)+`<path d="M-10 440Q120 380 320 400" stroke="#ff2a2a" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M-10 440Q120 380 320 400" stroke="#ffd0d0" stroke-width="3" fill="none"/>`},
+heart:{sky:['#ffd6e0','#ff8fab'],draw:r=>`<path d="M150 200c-26-42-92-18-66 34l66 62l66-62c26-52-40-76-66-34z" fill="#e8384f" stroke="#7a1028" stroke-width="4"/><path d="M150 200l-10 26l16 16l-12 22l6 32" stroke="#7a1028" stroke-width="4" fill="none"/>`+fig(70,420,140,'#3a1f2b','out')+`<g transform="translate(300 0) scale(-1 1)">`+fig(70,420,140,'#3a1f2b','out')+`</g>`+Array.from({length:12},()=>{const x=r()*300,y=120+r()*200;return `<path d="M${f1(x)} ${f1(y-6)}l2 4l4 2l-4 2l-2 4l-2-4l-4-2l4-2z" fill="#fff"/>`}).join('')},
+zodiac:{sky:['#fde2e4','#cddafd'],draw:r=>{const c=['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff'];let s='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2-Math.PI/2;s+=`<circle cx="${f1(150+Math.cos(a)*100)}" cy="${f1(262+Math.sin(a)*100)}" r="15" fill="${c[i%8]}" stroke="#5a4a6a" stroke-width="3"/>`}s+=`<path d="M150 210Q190 280 196 300Q150 318 104 300Q110 280 150 210Z" fill="#fff" stroke="#5a4a6a" stroke-width="4" stroke-linejoin="round"/><rect x="128" y="278" width="44" height="30" fill="#1f2a2a"/>`;for(let i=0;i<20;i++)s+=`<ellipse cx="${f1(r()*300)}" cy="${f1(130+r()*310)}" rx="5" ry="3" fill="#ffb3c6" transform="rotate(${f1(r()*180)} 150 260)"/>`;return s}},
+guitar:{sky:['#0d0d0f','#3a0a14'],draw:r=>`<path d="M60 0L150 450L10 450Z" fill="#fff" opacity=".07"/><path d="M240 0L290 450L150 450Z" fill="#fff" opacity=".07"/>`+stars(r,30,'#ffffffaa',440)+`<g transform="rotate(-30 150 280)"><rect x="143" y="110" width="14" height="150" fill="#1a1a1a"/><rect x="138" y="96" width="24" height="26" rx="4" fill="#1a1a1a"/><circle cx="150" cy="300" r="52" fill="#c8102e"/><circle cx="150" cy="248" r="38" fill="#c8102e"/><circle cx="150" cy="298" r="14" fill="#1a1a1a"/><path d="M146 120V330M150 120V330M154 120V330" stroke="#ddd" stroke-width="1"/></g><path d="M212 390q14-18 28 0q-4 22-14 26q-10-4-14-26z" fill="#e8384f"/><path d="M218 384l8-8l8 8" stroke="#3e8e3a" stroke-width="4" fill="none"/>`},
+pomegranate:{sky:['#ff9ecf','#7b3fa0'],draw:r=>{let s=`<path d="M150 170l-14-24l10 6l4-14l4 14l10-6z" fill="#7a0f2a"/><circle cx="150" cy="260" r="88" fill="#b0123a"/><path d="M98 220a70 60 0 0 0 0 100" stroke="#ff6b8f" stroke-width="6" fill="none" opacity=".5"/><ellipse cx="160" cy="270" rx="52" ry="58" fill="#f7d0d8"/>`;for(let i=0;i<46;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*46;s+=`<circle cx="${f1(160+Math.cos(a)*d)}" cy="${f1(270+Math.sin(a)*d*1.1)}" r="5" fill="#d1143f" stroke="#7a0f2a" stroke-width="1"/>`}return s+`<path d="M210 160q30-30 60-10q-30 20-60 10z" fill="#3e8e3a"/>`}},
+spiral:{sky:['#ece8dc','#b6ae98'],draw:()=>{let d='M150 240';for(let t=0;t<34;t+=.2){const rr=4.2*t;d+=`L${f1(150+Math.cos(t)*rr)} ${f1(240+Math.sin(t)*rr)}`}return `<path d="${d}" stroke="#1a1a1a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 410Q150 395 300 410V450H0Z" fill="#1a1a1a"/><path d="M236 410l6-62h12l6 62z" fill="#1a1a1a"/><rect x="238" y="336" width="20" height="14" fill="#f2c94c"/>`}},
+tower:{sky:['#7fbfff','#f2f7ff'],draw:(r,id)=>{let s=cloud(60,150,1)+cloud(240,220,.8)+glow(id,150,110,80,.9);for(let y=110;y<450;y+=34){const w=34+(y-110)*.28;s+=`<rect x="${f1(150-w)}" y="${y}" width="${f1(w*2)}" height="30" fill="#3b4a66"/><rect x="${f1(150-w)}" y="${y}" width="${f1(w*2)}" height="5" fill="#8fa3c7"/>`;for(let x=150-w+10;x<150+w-8;x+=18)s+=`<rect x="${f1(x)}" y="${y+12}" width="6" height="10" fill="#ffe28a"/>`}return s+cloud(150,330,1.4,'#fff',.85)+fig(54,440,40,'#0d1b2a','up')}},
+gate:{sky:['#040713','#13204a'],draw:(r,id)=>glow(id,150,240,150,.5)+`<ellipse cx="150" cy="240" rx="86" ry="122" fill="#1b2a7a" stroke="#8b6cff" stroke-width="10"/><ellipse cx="150" cy="240" rx="60" ry="96" fill="#5ba8ff" opacity=".5"/>`+fig(70,400,90,'#5a3fbf66')+fig(230,400,95,'#5a3fbf66')+fig(110,380,70,'#5a3fbf44')+fig(190,380,70,'#5a3fbf44')+fig(150,432,128,'#000')+`<circle cx="146" cy="318" r="2.2" fill="#7fd3ff"/><circle cx="154" cy="318" r="2.2" fill="#7fd3ff"/>`},
+aura:{sky:['#bfe6ff','#ffffff'],draw:r=>{const c=['#ff8fab','#ffd166','#06d6a0','#4cc9f0','#7209b7'];let s='';for(let i=4;i>=0;i--){const R=48+i*26;let d='';for(let a=0;a<=Math.PI*2+.01;a+=.2){const w=R+Math.sin(a*7+i)*5;d+=(a?'L':'M')+f1(150+Math.cos(a)*w)+' '+f1(285+Math.sin(a)*w)}s+=`<path d="${d}Z" fill="${c[i]}" opacity=".35"/>`}for(let i=0;i<9;i++){const x=20+r()*260,y=130+r()*120;s+=`<path d="M${f1(x)} ${f1(y)}l12 -6l10 8l-4 12l-14 2z" fill="#7a6a5a"/>`}return s+fig(150,345,96,'#1b1b1b')}},
+fist:{sky:['#ffd400','#fff08a'],draw:()=>rays(150,250,'#fff',.6,28)+`<path d="M150 250m-120 0l40-20l-36-28l46 0l-14-44l40 26l12-46l22 42l30-36l2 46l44-18l-24 40l44 10l-42 22l30 34l-44-6l6 44l-34-28l-20 40l-12-42l-38 26l10-44l-44 4z" fill="#fff" stroke="#111" stroke-width="3"/><rect x="92" y="200" width="118" height="100" rx="26" fill="#ffe0bd" stroke="#111" stroke-width="5"/><path d="M122 200v40M152 200v40M182 200v40" stroke="#111" stroke-width="4"/><path d="M92 262q30 -12 60 4" stroke="#111" stroke-width="5" fill="none"/><rect x="200" y="214" width="70" height="72" fill="#e8384f" stroke="#111" stroke-width="5"/>`},
+bird:{sky:['#d2d5d9','#8a9097'],draw:r=>city(r,450,'#6b7179',60,200)+`<path d="M-10 228Q150 268 310 222" stroke="#2a2a2a" stroke-width="2.5" fill="none"/><circle cx="150" cy="222" r="24" fill="#fff" stroke="#111" stroke-width="3"/><path d="M172 218l14 4l-14 4z" fill="#ffd166" stroke="#111" stroke-width="2"/><circle cx="160" cy="216" r="2.6" fill="#111"/><path d="M144 244v14M154 244v14" stroke="#111" stroke-width="2.5"/>`},
+spores:{sky:['#0c2a1e','#1f5a3c'],draw:(r,id)=>{let s='';for(let i=0;i<7;i++){const x=r()*300,w=10+r()*22;s+=`<path d="M${f1(x-w)} 450L${f1(x-w*.5)} 0H${f1(x+w*.5)}L${f1(x+w)} 450Z" fill="#06150e" opacity="${f1(.5+r()*.5)}"/>`}for(let i=0;i<34;i++){const x=r()*300,y=120+r()*290,q=1.5+r()*3;s+=glow(id,f1(x),f1(y),f1(q*5),.7)+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="#e6ffb8"/>`}return s+`<path d="M0 420Q150 400 300 420V450H0Z" fill="#06150e"/>`+fig(120,424,84,'#030a07')+`<rect x="98" y="358" width="18" height="30" fill="#030a07"/>`}},
+clover:{sky:['#79cfff','#e8f8ff'],draw:()=>`<circle cx="245" cy="140" r="34" fill="#fff3a6"/>`+cloud(70,150,.9)+cloud(200,210,.6)+`<path d="M0 380Q150 330 300 370V450H0Z" fill="#6cc24a"/><path d="M190 290q4 60 -10 100" stroke="#2f7d32" stroke-width="7" fill="none" stroke-linecap="round"/>`+[[0,-34],[34,0],[0,34],[-34,0]].map(([dx,dy])=>`<circle cx="${190+dx}" cy="${255+dy}" r="30" fill="#3fa34d" stroke="#2f7d32" stroke-width="3"/>`).join('')+fig(84,402,74,'#2b2b2b','both')},
+mask:{sky:['#f4f2ee','#cfcac2'],draw:r=>{let s=`<path d="M150 120a90 112 0 1 0 0.1 0Z" fill="#e9e3da" stroke="#111" stroke-width="4"/><path d="M150 120a90 112 0 0 1 0 224Z" fill="#141414"/><path d="M156 280h70M166 270v20M182 270v20M198 270v20M214 270v20" stroke="#e9e3da" stroke-width="3"/><circle cx="196" cy="210" r="17" fill="#d1141b"/><circle cx="196" cy="210" r="6" fill="#fff"/><path d="M90 208q14-10 30 0" stroke="#111" stroke-width="4" fill="none"/>`;for(let i=0;i<14;i++)s+=`<path d="M${f1(r()*300)} ${f1(360+r()*80)}q6-10 12 0q-6 4-12 0z" fill="#d1141b"/>`;return s}},
+paint:{sky:['#0f3fbf','#2d6cff'],draw:()=>`<path d="M100 420L140 160M200 420L160 160M150 150V420" stroke="#6b4423" stroke-width="7"/><rect x="88" y="150" width="124" height="150" fill="#f6f1e7" transform="rotate(-4 150 225)"/><path d="M104 260q30-70 60-30t40-40" stroke="#2d6cff" stroke-width="16" fill="none" stroke-linecap="round" transform="rotate(-4 150 225)"/><path d="M40 360q0-40 60-40q40 0 50 20q-24 6-10 22q14 16 -20 24q-80 10 -80 -26z" fill="#f2e6d0" stroke="#3a2a1a" stroke-width="3"/><circle cx="72" cy="346" r="9" fill="#e8384f"/><circle cx="98" cy="334" r="9" fill="#ffd166"/><circle cx="124" cy="338" r="9" fill="#06d6a0"/><circle cx="80" cy="372" r="9" fill="#111"/><path d="M190 400l70-90" stroke="#3a2a1a" stroke-width="6" stroke-linecap="round"/><path d="M254 318l14-18" stroke="#2d6cff" stroke-width="9" stroke-linecap="round"/>`},
+cape:{sky:['#1e6bff','#8fd0ff'],draw:r=>city(r,450,'#0e2a66',60,190)+`<path d="M138 300L162 300L230 430L80 420Z" fill="#e8384f"/>`+fig(150,410,140,'#0e1a3a','up')+[[50,140],[240,170],[70,250]].map(([x,y])=>`<path d="M${x} ${y}l18 0l-10 22l16 0l-30 40l8 -30l-14 0z" fill="#ffd400" stroke="#111" stroke-width="2"/>`).join('')},
+energy:{sky:['#ff9a3c','#ffd98a'],draw:(r,id)=>mtn(r,380,'#b85c1e',120)+cloud(60,140,1)+cloud(250,190,.8)+glow(id,150,320,110,.8)+`<path d="M150 180Q120 230 104 210Q100 270 90 300Q110 300 100 400H200Q190 300 210 300Q200 270 196 210Q180 230 150 180Z" fill="#ffe14d" opacity=".85"/>`+fig(150,400,110,'#1a1a1a','both')},
+banner:{sky:['#efc98e','#b5793b'],draw:r=>{let s='';for(let i=0;i<22;i++){const x=8+i*13.5,y=230+r()*40;s+=`<path d="M${f1(x)} 450V${f1(y)}" stroke="#2a1a0e" stroke-width="3"/><path d="M${f1(x-4)} ${f1(y)}l4 -14l4 14z" fill="#2a1a0e"/>`}[[50,200],[150,180],[240,210]].forEach(([x,y])=>s+=`<path d="M${x} 450V${y}" stroke="#2a1a0e" stroke-width="4"/><path d="M${x} ${y+4}h44v70l-22-12l-22 12z" fill="#b8282b"/><circle cx="${x+22}" cy="${y+32}" r="10" fill="#f3e3c3"/>`);return s+`<path d="M0 400Q150 380 300 400V450H0Z" fill="#3a2414"/>`+fig(150,420,120,'#1a0f06','up')}},
+rod:{sky:['#a9e7ff','#f2fbff'],draw:()=>cloud(220,130,1)+`<path d="M0 330Q150 316 300 330V450H0Z" fill="#3a8fd6"/><path d="M0 330H120Q130 360 118 450H0Z" fill="#3e7a3a"/><path d="M0 330H120" stroke="#6cc24a" stroke-width="8"/>`+fig(84,330,82,'#13321e','out')+`<path d="M115 280Q190 230 230 300" stroke="#13321e" stroke-width="2" fill="none"/><path d="M115 280L150 252" stroke="#13321e" stroke-width="4"/><circle cx="230" cy="334" r="6" fill="#e8384f"/><path d="M200 340q30 8 60 0" stroke="#fff" stroke-width="2" fill="none"/>`},
+flag:{sky:['#ff7e5f','#feb47b'],draw:()=>`<circle cx="210" cy="300" r="70" fill="#ffd8a8" opacity=".8"/><path d="M0 360Q150 340 300 360V450H0Z" fill="#2f4a1e"/><path d="M60 364L110 290L160 364Z" fill="#4a6b2a" stroke="#2f4a1e" stroke-width="3"/><path d="M110 290V180" stroke="#2a1a0e" stroke-width="5"/><path d="M112 184h66l-12 22l12 22h-66z" fill="#fff"/><circle cx="140" cy="206" r="10" fill="#111"/>`+fig(190,400,58,'#1a140e','both')+fig(225,400,62,'#1a140e')+fig(255,400,52,'#1a140e')}
+};
+const MOTIF_LIST=['ship','mage','eclipse','wall','saw','circle','curse','katanaV','family','shadow','katanaD','notebook','ufo','basket','longship','volley','ninja','pot','neon','heart','rod','soccer','zodiac','bird','aura','gate','tower','pomegranate','spiral','banner','spores','clover','katanaK','mask','paint','cape','energy','guitar','flag','fist'];
+const GENRE_MOTIF={Action:'katanaK',Adventure:'ship',Comedy:'aura',Drama:'bird',Fantasy:'mage',Romance:'heart',Horror:'spiral',Mystery:'shadow',Sports:'basket','Sci-fi':'ufo','Slice of life':'clover',Supernatural:'spores',Historical:'banner',Thriller:'notebook',Psychological:'mask',School:'paint',Music:'guitar'};
+const motifOf=m=>MOTIF[m.motif]||MOTIF[GENRE_MOTIF[m.genres&&m.genres.find(g=>GENRE_MOTIF[g])]]||MOTIF[MOTIF_LIST[hash(m.title)%MOTIF_LIST.length]];
+function art(m){
+  const mo=motifOf(m),r=rng(hash(m.title)),id='c'+hash(m.id+'|'+m.title).toString(36);
+  const words=m.title.split(/\s+/),lines=[];let cur='';
+  for(const w of words){if((cur+' '+w).trim().length>13&&cur){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()}
+  if(cur)lines.push(cur);const L=lines.slice(0,3);const fs=Math.max(17,Math.min(36,330/Math.max(...L.map(l=>l.length))));
+  const ph=L.length*fs*1.08+18;
+  return `<svg viewBox="0 0 300 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration for ${esc(m.title)}"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mo.sky[0]}"/><stop offset="1" stop-color="${mo.sky[1]}"/></linearGradient><pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#000" opacity=".2"/></pattern><radialGradient id="${id}r"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="300" height="450" fill="url(#${id}g)"/>${mo.draw(r,id)}<rect y="300" width="300" height="150" fill="url(#${id}h)"/><g class="plate" transform="rotate(-2 150 60)"><rect x="14" y="16" width="${f1(Math.min(272,Math.max(...L.map(l=>l.length))*fs*.72+30))}" height="${f1(ph)}" fill="#fff" stroke="#111" stroke-width="3"/><g font-family="Dela Gothic One,Arial Black,sans-serif" font-size="${f1(fs)}" fill="#111">${L.map((l,i)=>`<text x="28" y="${f1(16+9+fs*.92+i*fs*1.08)}">${esc(l)}</text>`).join('')}</g></g><g class="plate"><rect y="420" width="300" height="30" fill="#111"/><text x="16" y="440" font-family="Zen Kaku Gothic New,sans-serif" font-weight="700" font-size="13" fill="#fff">${esc((m.author||'Inkdex').slice(0,36))}</text></g><rect x="1.5" y="1.5" width="297" height="447" fill="none" stroke="#111" stroke-width="3"/></svg>`;
+}
+const skyOf=m=>motifOf(m).sky;
+
+OFF.forEach((m,i)=>m.motif=MOTIF_LIST[i]);
+
+const coverHTML=m=>m.cover?`<img src="${esc(m.cover)}" alt="${esc(m.title)} cover" loading="lazy" data-fid="${esc(m.id)}">`:art(m);
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.fid){const m=cache.get(im.dataset.fid);if(m){m.cover=null;im.outerHTML=art(m)}}},true);
+
+/* ===== Live catalog (Kitsu public API) ===== */
+const FIELDS='fields[manga]=canonicalTitle,titles,synopsis,posterImage,averageRating,startDate,status,volumeCount,chapterCount,serialization,subtype,categories&include=categories&fields[categories]=title';
+function norm(json){
+  const cats=new Map((json.included||[]).filter(x=>x.type==='categories').map(x=>[x.id,x.attributes.title]));
+  const arr=Array.isArray(json.data)?json.data:[json.data];
+  return arr.filter(Boolean).map(d=>{const a=d.attributes;const ser=(a.serialization||'').toLowerCase();
+    const pub=/jump|shueisha|ribon|margaret/.test(ser)?'shueisha':/magazine|kodansha|afternoon|morning/.test(ser)?'kodansha':/sunday|shogakukan|big comic|ciao/.test(ser)?'shogakukan':/gangan|square/.test(ser)?'square':/hana to yume|young animal|lala|hakusensha/.test(ser)?'hakusensha':/comic beam|kadokawa|dengeki|comp ace|harta/.test(ser)?'kadokawa':/webtoon|naver/.test(ser)?'webtoon':a.subtype==='manhwa'?'webtoon':'';
+    return remember({id:'k'+d.id,title:a.canonicalTitle||(a.titles&&(a.titles.en||a.titles.en_jp))||'Untitled',author:'',serial:a.serialization||'',year:a.startDate?+a.startDate.slice(0,4):'',status:a.status==='finished'?'Finished':a.status==='current'?'Ongoing':a.status==='hiatus'?'Hiatus':'',vols:a.volumeCount||0,chapters:a.chapterCount||0,rating:a.averageRating?Math.round(+a.averageRating):null,pub,type:a.subtype||'manga',genres:((d.relationships&&d.relationships.categories&&d.relationships.categories.data)||[]).map(c=>cats.get(c.id)).filter(Boolean).slice(0,5),blurb:(a.synopsis||'').split('\n')[0].slice(0,600),cover:a.posterImage&&(a.posterImage.large||a.posterImage.medium||a.posterImage.original)||null})});
+}
+let apiBase=null;
+async function api1(base,path){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),7000);try{const r=await fetch(base+path,{signal:ctl.signal,headers:{Accept:'application/vnd.api+json'}});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function api(path){if(apiBase)return api1(apiBase,path);let err;for(const b of CONFIG.apis){try{const j=await api1(b,path);apiBase=b;return j}catch(e){err=e}}throw err}
+
+const GENRES=['Action','Adventure','Comedy','Drama','Fantasy','Romance','Horror','Mystery','Sports','Sci-fi','Slice of life','Supernatural','Historical','Thriller','Psychological','School'];
+const TILES=[['Action','katanaK','Blades, battles, rivals'],['Fantasy','mage','Magic and far-off worlds'],['Romance','heart','Crushes and confessions'],['Horror','spiral','Read with the lights on'],['Sports','basket','Teams, tournaments, glory'],['Sci-fi','ufo','Aliens, mechs and futures'],['Mystery','shadow','Clues and killers'],['Slice of life','clover','Cosy, funny, everyday']];
+const slug=g=>g.toLowerCase().replace(/\s+/g,'-').replace('sci-fi','science-fiction');
+const SORTS={pop:'-userCount',new:'-startDate',old:'startDate',az:'slug'};
+
+async function fetchGrid(reset){
+  if(reset){offset=0;gridItems=[]}
+  if(live){
+    let p=`/manga?page[limit]=20&page[offset]=${offset}&${FIELDS}`;
+    if(query)p+='&filter[text]='+enc(query);else p+='&sort='+SORTS[sort];
+    if(genre)p+='&filter[categories]='+enc(slug(genre));
+    if(status)p+='&filter[status]='+(status==='Ongoing'?'current':'finished');
+    try{const items=norm(await api(p));gridItems=gridItems.concat(items);offset+=20;return lastMore=items.length===20}catch(e){return lastMore=false}
+  }
+  const q=query.toLowerCase();
+  let f=OFF.filter(m=>(!genre||m.genres.includes(genre))&&(!status||m.status===status)&&(!q||(m.title+' '+m.author).toLowerCase().includes(q)));
+  if(sort==='new')f=[...f].sort((a,b)=>b.year-a.year);else if(sort==='old')f=[...f].sort((a,b)=>a.year-b.year);else if(sort==='az')f=[...f].sort((a,b)=>a.title.localeCompare(b.title));
+  gridItems=f;return lastMore=false;
+}
+
+/* ===== Rendering ===== */
+function card(m,i){
+  const st=m.status==='Ongoing'?'<span class="pill on">Ongoing</span>':m.status==='Finished'?'<span class="pill">Complete</span>':'';
+  return `<button class="card enter" type="button" data-id="${esc(m.id)}" style="animation-delay:${Math.min(i,12)*35}ms"><div class="cv">${coverHTML(m)}${st}${saved.includes(m.id)?'<span class="saved-dot" aria-label="Saved">★</span>':''}</div><h3>${esc(m.title)}</h3><div class="meta">${[m.year,m.genres[0]].filter(Boolean).map(esc).join(' · ')}</div></button>`;
+}
+function renderSpot(i,restart=true){
+  if(!featured.length)return;spotI=(i+featured.length)%featured.length;const m=featured[spotI];
+  const sp=$('#spot');sp.classList.remove('in');void sp.offsetWidth;
+  sp.innerHTML=`<div class="spot-bg">${coverHTML(m)}</div><button class="book" type="button" data-id="${esc(m.id)}" aria-label="Open ${esc(m.title)}">${coverHTML(m)}</button><div class="spot-text"><span class="kicker">Featured · ${spotI+1} of ${featured.length}</span><h2 class="d">${esc(m.title)}</h2><div class="meta">${[m.genres.slice(0,2).join(' / '),m.year&&('Since '+m.year),m.status].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${esc(m.blurb)}</p><div class="acts"><button class="btn red" type="button" data-open="${esc(m.id)}">Where to read →</button><button class="btn ghost" type="button" data-save="${esc(m.id)}">${saved.includes(m.id)?'★ Saved':'☆ Save'}</button></div></div>`;
+  sp.classList.add('in');
+  $('#next').innerHTML=featured.map((x,j)=>`<button class="nx${j===spotI?' on':''}" type="button" data-spot="${j}"><span class="mini">${coverHTML(x)}</span><span><b>${esc(x.title)}</b><small>${esc([x.genres[0],x.year].filter(Boolean).join(' · '))}</small></span><span class="bar"></span></button>`).join('');
+  const bar=$('#next .nx.on .bar');if(bar&&!reduce)bar.addEventListener('animationend',()=>{if(!document.hidden&&!$('#detail').classList.contains('open'))renderSpot(spotI+1)},{once:true});
+}
+function renderTop10(list){
+  $('#top10').innerHTML=list.slice(0,10).map((m,i)=>`<div class="t10"><span class="num d" aria-hidden="true">${i+1}</span>${card(m,i)}</div>`).join('');
+}
+function renderTicker(list){const items=list.slice(0,12).map(m=>`<button type="button" data-id="${esc(m.id)}">${esc(m.title)}</button>`).join('');$('#ticker').innerHTML=`<span style="display:inline-flex;gap:28px">Trending now ✦ ${items}</span><span style="display:inline-flex;gap:28px" aria-hidden="true">Trending now ✦ ${items}</span>`}
+function renderTiles(){
+  $('#tiles').innerHTML=TILES.map(([g,mo,sub])=>`<button class="tile" type="button" data-g="${esc(g)}">${art({id:'g'+g,title:g+' tile',motif:mo,genres:[g],author:''})}<span class="d">${esc(g)}<small>${esc(sub)}</small></span></button>`).join('');
+  $('#fgen').innerHTML=TILES.slice(0,6).map(([g])=>`<li><button type="button" data-g="${esc(g)}">${esc(g)} manga</button></li>`).join('');
+}
+function renderChips(){
+  $('#chips').innerHTML=['All',...GENRES].map(g=>`<button class="chip" type="button" data-g="${esc(g==='All'?'':g)}" aria-pressed="${(g==='All'?'':g)===genre}">${esc(g)}</button>`).join('');
+}
+async function renderGrid(reset=true,prefetched=false){
+  const g=$('#grid');
+  if(reset&&!prefetched)g.innerHTML=Array.from({length:12},()=>'<div class="card skel"><div class="cv"></div></div>').join('');
+  const hasMore=view==='list'?false:prefetched?lastMore:await fetchGrid(reset);
+  const items=view==='list'?saved.map(id=>cache.get(id)).filter(Boolean):gridItems;
+  $('#gridTitle').textContent=view==='list'?'My list':query?`Results for “${query}”`:genre?genre+' manga':'The catalog';
+  $('#gridSub').textContent=view==='list'?'Saved on this device':`${items.length}${hasMore?'+':''} series${live?'':' in the preview catalog'}`;
+  g.innerHTML=items.length?items.map((m,i)=>card(m,i)).join(''):`<div class="empty" style="grid-column:1/-1">${view==='list'?'Nothing saved yet. Open any manga and tap “Save to my list”.':'No manga match that. Try another title, genre or status.'}</div>`;
+  $('#moreBtn').parentElement.style.display=hasMore?'flex':'none';
+  document.querySelector('.tools').style.display=view==='list'?'none':'flex';
+}
+async function swapGrid(){await fetchGrid(true);const keep=gridItems;await transition(async()=>{gridItems=keep;await renderGrid(true,true)},'swap')}
+function updateCount(){const c=$('#cnt');c.textContent=saved.length;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+function toggleSave(id){const i=saved.indexOf(id);if(i<0)saved.push(id);else saved.splice(i,1);store.set(saved);updateCount();return saved.includes(id)}
+
+/* ===== Detail view ===== */
+function platforms(m){
+  const out=(PLAT[m.pub]||[]).map(([n,s,u])=>({n,s,u:typeof u==='function'?u(m.title):u,cls:'red',rel:'noopener'}));
+  if(!PLAT[m.pub])out.push({n:'Find official sources',s:'Legal reading options',u:`https://www.google.com/search?q=${enc('where to read '+m.title+' manga legally official')}`,cls:'red',rel:'noopener'});
+  out.push({n:'Amazon',s:'Buy print & Kindle volumes',u:`https://www.amazon.com/s?k=${enc(m.title+' manga')}&tag=${enc(CONFIG.amazonTag)}`,cls:'',rel:'sponsored noopener'});
+  out.push({n:'BOOK☆WALKER',s:'Digital volumes',u:`https://global.bookwalker.jp/search/?word=${enc(m.title)}${CONFIG.bookwalkerRef?'&'+CONFIG.bookwalkerRef:''}`,cls:'',rel:'sponsored noopener'});
+  return out;
+}
+function detailHTML(m){
+  const [c1,c2]=m.cover?['#111','#2a2a2e']:skyOf(m);
+  const pool=(live?gridItems.concat(all,featured):OFF);
+  const sim=pool.filter((x,i,a)=>x.id!==m.id&&a.findIndex(y=>y.id===x.id)===i&&x.genres.some(g=>m.genres.includes(g))).sort((a,b)=>b.genres.filter(g=>m.genres.includes(g)).length-a.genres.filter(g=>m.genres.includes(g)).length).slice(0,10);
+  const isSaved=saved.includes(m.id);
+  const rows=[['Type',m.type?m.type[0].toUpperCase()+m.type.slice(1):'Manga'],['Status',m.status],['First published',m.year],['Volumes',m.vols||''],['Chapters',m.chapters||''],['Publisher',PUBNAME[m.pub]||''],['Serialized in',m.serial||''],['Community score',m.rating?m.rating+'%':'']].filter(r=>r[1]);
+  return `<div class="slashfx" aria-hidden="true"><i></i><i></i><i></i></div><div class="dbg" style="--c1:${c1};--c2:${c2}"><div class="burst"></div></div>
+  <div class="dtop"><span class="crumb"><button type="button" id="crumbHome">Inkdex</button> / ${esc(m.genres[0]||'Manga')} / ${esc(m.title)}</span><span></span><button class="close" type="button" id="close" aria-label="Close">✕</button></div>
+  <div class="dbody">
+   <div><div class="dcover">${coverHTML(m)}</div><table class="infot"><tbody>${rows.map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="dinfo">
+    <h1 class="d" id="dTitle">${esc(m.title)}</h1>
+    ${m.author?`<p class="by">By ${esc(m.author)}</p>`:''}
+    <div class="facts">${m.genres.map((f,j)=>`<span class="fact" style="--j:${j}">${esc(f)}</span>`).join('')}</div>
+    <p class="blurb">${esc(m.blurb||'No summary yet.')}</p>
+    <div class="acts2"><button class="btn saveb" type="button" id="saveB" aria-pressed="${isSaved}">${isSaved?'★ Saved to my list':'☆ Save to my list'}</button><button class="btn" type="button" id="copyB">Copy link</button></div>
+    <div class="where"><h2 class="d">Where to read</h2><p>Official apps, publishers and stores. Reading here supports the creator.</p>
+     <div class="plats">${platforms(m).map((p,j)=>`<a style="--j:${j+3}" class="btn plat ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><em aria-hidden="true">↗</em></a>`).join('')}</div>
+     <p class="disc">Store links may be affiliate links.</p></div>
+    <div class="ad" data-ad="detail">Ad space · 300 × 250 or responsive</div>
+   </div>
+   ${sim.length?`<section class="sim"><div class="sh"><div><h2 class="d">If you like ${esc(m.title)}</h2><p>Series that share its genres</p></div></div><div class="row">${sim.map((x,i)=>card(x,i)).join('')}</div></section>`:''}
+  </div>`;
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=document.documentElement;
+function origin(el){if(!el){R.style.setProperty('--rx','50%');R.style.setProperty('--ry','50%');return}const b=el.getBoundingClientRect();R.style.setProperty('--rx',Math.round(b.left+b.width/2)+'px');R.style.setProperty('--ry',Math.round(b.top+b.height/2)+'px')}
+function transition(update,cls){
+  if(document.startViewTransition&&!reduce){if(cls)R.classList.add(cls);const t=document.startViewTransition(update);return t.finished.catch(()=>{}).then(()=>{if(cls)R.classList.remove(cls)})}
+  return Promise.resolve(update());
+}
+let curId=null;
+async function openDetail(id,fromEl){
+  let m=cache.get(id);
+  if(!m&&id.startsWith('k')){try{m=norm(await api(`/manga/${id.slice(1)}?${FIELDS}`))[0]}catch(e){}}
+  if(!m)return;curId=id;
+  const d=$('#detail');const cv=fromEl&&(fromEl.querySelector('.cv,.mini')||(fromEl.classList.contains('book')?fromEl:null));
+  if(d.classList.contains('open'))d.scrollTo(0,0);
+  lastCard=cv;origin(cv||fromEl);
+  if(cv)cv.style.viewTransitionName='hero';
+  await transition(()=>{if(cv)cv.style.viewTransitionName='';d.innerHTML=detailHTML(m);d.querySelectorAll('.dinfo>*').forEach((el,i)=>el.style.setProperty('--i',i));d.classList.add('open');if(!document.startViewTransition||reduce)d.classList.add('fallback');document.body.style.overflow='hidden';if(location.hash!=='#m-'+id)history.replaceState(null,'','#m-'+id)});
+  setTimeout(()=>d.classList.remove('fallback'),700);$('#close')&&$('#close').focus({preventScroll:true});
+}
+async function closeDetail(){
+  const d=$('#detail');if(!d.classList.contains('open'))return;
+  const target=lastCard&&document.body.contains(lastCard)&&!d.contains(lastCard)?lastCard:null;
+  origin(target);
+  await transition(()=>{d.classList.remove('open');d.innerHTML='';document.body.style.overflow='';if(target)target.style.viewTransitionName='hero';history.replaceState(null,'',location.pathname+location.search);refreshSaved()},'closing');
+  if(target){target.style.viewTransitionName='';(target.closest('button')||target).focus({preventScroll:true})}
+  curId=null;
+}
+function refreshSaved(){document.querySelectorAll('.card[data-id]').forEach(c=>{const on=saved.includes(c.dataset.id),dot=c.querySelector('.saved-dot');if(on&&!dot)c.querySelector('.cv').insertAdjacentHTML('beforeend','<span class="saved-dot" aria-label="Saved">★</span>');if(!on&&dot)dot.remove()})}
+function goGenre(g){closeDetail();view='browse';genre=g;query='';$('#q').value='';renderChips();swapGrid();$('#browse').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+
+/* ===== Search suggestions ===== */
+let sgList=[],sgI=-1,qt;
+async function suggest(q){
+  const box=$('#sugg');if(!q){box.classList.remove('on');$('#q').setAttribute('aria-expanded','false');return}
+  let list;
+  if(live){try{list=norm(await api(`/manga?page[limit]=6&filter[text]=${enc(q)}&${FIELDS}`))}catch(e){list=[]}}
+  else{const l=q.toLowerCase();list=OFF.filter(m=>(m.title+' '+m.author).toLowerCase().includes(l)).slice(0,6)}
+  if($('#q').value.trim()!==q)return;
+  sgList=list;sgI=-1;
+  box.innerHTML=(list.length?list.map((m,i)=>`<button class="sg" type="button" role="option" id="sg${i}" data-id="${esc(m.id)}" aria-selected="false"><span class="mini">${coverHTML(m)}</span><span><b>${esc(m.title)}</b><small>${esc([m.year,m.genres[0],m.status].filter(Boolean).join(' · '))}</small></span></button>`).join(''):`<div class="empty" style="padding:16px;border:0">No matches for “${esc(q)}”</div>`)+`<button class="sgall" type="button" id="sgall">See all results for “${esc(q)}” →</button>`;
+  box.classList.add('on');$('#q').setAttribute('aria-expanded','true');
+}
+function runSearch(){query=$('#q').value.trim();view='browse';$('#sugg').classList.remove('on');swapGrid();$('#browse').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+$('#q').addEventListener('input',e=>{clearTimeout(qt);const v=e.target.value.trim();qt=setTimeout(()=>suggest(v),live?280:120);if(!v&&query){query='';swapGrid()}});
+$('#q').addEventListener('keydown',e=>{const opts=[...document.querySelectorAll('#sugg .sg')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!opts.length)return;e.preventDefault();sgI=(sgI+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.setAttribute('aria-selected',i===sgI));$('#q').setAttribute('aria-activedescendant','sg'+sgI)}
+  else if(e.key==='Enter'){e.preventDefault();if(sgI>=0&&opts[sgI]){$('#sugg').classList.remove('on');openDetail(opts[sgI].dataset.id,opts[sgI])}else runSearch()}
+  else if(e.key==='Escape'){$('#sugg').classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&!$('#detail').classList.contains('open')){e.preventDefault();$('#q').focus()}if(e.key==='Escape')closeDetail()});
+
+/* ===== Events ===== */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search'))$('#sugg').classList.remove('on');
+  const b=e.target.closest('.btn');
+  if(b&&!reduce){const r=b.getBoundingClientRect(),sp=document.createElement('span'),z=Math.max(r.width,r.height);sp.className='splash';sp.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),650)}
+  if(e.target.closest('#sgall')){runSearch();return}
+  const sg=e.target.closest('.sg');if(sg){$('#sugg').classList.remove('on');openDetail(sg.dataset.id,sg);return}
+  const op=e.target.closest('[data-open]');if(op){openDetail(op.dataset.open,$('#spot .book'));return}
+  const sv=e.target.closest('[data-save]');if(sv){const on=toggleSave(sv.dataset.save);sv.textContent=on?'★ Saved':'☆ Save';refreshSaved();return}
+  const nx=e.target.closest('[data-spot]');if(nx){renderSpot(+nx.dataset.spot);return}
+  const c=e.target.closest('.card[data-id],.book[data-id],.ticker [data-id]');
+  if(c){openDetail(c.dataset.id,c);return}
+  if(e.target.closest('#close')||e.target.closest('#crumbHome')){closeDetail();return}
+  const g=e.target.closest('.tile,[data-g]');
+  if(g&&g.dataset.g!==undefined){if(g.classList.contains('chip')){genre=g.dataset.g;view='browse';renderChips();swapGrid()}else goGenre(g.dataset.g);return}
+  const st=e.target.closest('#seg button');if(st){status=st.dataset.s;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===st));swapGrid();return}
+  if(e.target.closest('#saveB')){const on=toggleSave(curId);const sb=$('#saveB');sb.setAttribute('aria-pressed',on);sb.textContent=on?'★ Saved to my list':'☆ Save to my list';return}
+  if(e.target.closest('#copyB')){const cb=$('#copyB');const done=t=>{cb.textContent=t;setTimeout(()=>cb.textContent='Copy link',1600)};try{navigator.clipboard.writeText(location.href).then(()=>done('✓ Link copied'),()=>done('Copy blocked'))}catch(err){done('Copy blocked')}return}
+  const dl=e.target.closest('[data-dlg]');if(dl){const d=$('#dlg-'+dl.dataset.dlg);try{d.showModal()}catch(err){d.setAttribute('open','')}return}
+});
+$('#sort').addEventListener('change',e=>{sort=e.target.value;swapGrid()});
+$('#moreBtn').addEventListener('click',async()=>{const b=$('#moreBtn');b.textContent='Loading…';const more=await fetchGrid(false);const g=$('#grid');const start=g.querySelectorAll('.card').length;g.insertAdjacentHTML('beforeend',gridItems.slice(start).map((m,i)=>card(m,i)).join(''));b.textContent='Load more manga';b.parentElement.style.display=more?'flex':'none';$('#gridSub').textContent=`${gridItems.length}${more?'+':''} series`});
+const showList=()=>{closeDetail();view='list';renderGrid();$('#browse').scrollIntoView({behavior:reduce?'auto':'smooth'})};
+$('#navList').addEventListener('click',showList);$('#fList').addEventListener('click',showList);
+$('#navBrowse').addEventListener('click',()=>{closeDetail();view='browse';renderGrid();$('#browse').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+$('#home').addEventListener('click',e=>{e.preventDefault();closeDetail();view='browse';query='';genre='';status='';$('#q').value='';renderChips();renderGrid();scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+const row=$('#top10');const step=()=>row.clientWidth*.8;
+$('#prev').addEventListener('click',()=>row.scrollBy({left:-step(),behavior:'smooth'}));
+$('#next10').addEventListener('click',()=>row.scrollBy({left:step(),behavior:'smooth'}));
+row.addEventListener('keydown',e=>{if(e.key==='ArrowRight')row.scrollBy({left:step(),behavior:'smooth'});if(e.key==='ArrowLeft')row.scrollBy({left:-step(),behavior:'smooth'})});
+addEventListener('hashchange',()=>{const h=location.hash;if(h.startsWith('#m-'))openDetail(h.slice(3));else closeDetail()});
+const topB=$('#top');addEventListener('scroll',()=>topB.classList.toggle('on',scrollY>900),{passive:true});topB.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
+  document.addEventListener('pointermove',e=>{const c=e.target.closest('.card[data-id]');const cv=c&&c.querySelector('.cv');if(!cv)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;c.classList.add('tilt');cv.style.setProperty('--ty',((x-.5)*16).toFixed(1)+'deg');cv.style.setProperty('--tx',((.5-y)*16).toFixed(1)+'deg');cv.style.setProperty('--gx',(x*100).toFixed(0)+'%');cv.style.setProperty('--gy',(y*100).toFixed(0)+'%')});
+  document.addEventListener('pointerout',e=>{const c=e.target.closest('.card[data-id]');if(c&&!c.contains(e.relatedTarget)){c.classList.remove('tilt');const cv=c.querySelector('.cv');if(cv){cv.style.removeProperty('--tx');cv.style.removeProperty('--ty')}}});
+}
+$('#yr').textContent=new Date().getFullYear();
+
+/* ===== Boot ===== */
+async function boot(){
+  OFF.forEach(remember);renderChips();renderTiles();updateCount();$('#cnt').classList.remove('bump');
+  try{
+    const [t,p]=await Promise.all([api(`/trending/manga?limit=12&${FIELDS}`).catch(()=>null),api(`/manga?page[limit]=20&sort=-userCount&${FIELDS}`)]);
+    const pop=norm(p);if(!pop.length)throw 0;
+    live=true;all=pop;const trend=t?norm(t):pop.slice(0,12);
+    featured=(trend.length>=5?trend:pop).slice(0,5);
+    renderTop10(pop);renderTicker(trend.length?trend:pop);
+    $('#t10Title').textContent='Top 10 of all time';$('#t10Sub').textContent='Ranked by how many readers follow them';
+    $('#mode').textContent='Live catalog: tens of thousands of series, updated continuously.';
+  }catch(e){
+    live=false;all=OFF;
+    featured=[1,0,4,12,3].map(i=>OFF[i]);
+    renderTop10(OFF);renderTicker(OFF.slice(5).concat(OFF.slice(0,5)));
+    $('#t10Title').textContent='Top 10 picks';$('#t10Sub').textContent='Ten great places to start';
+    $('#mode').textContent='Preview mode: 40 sample series with original illustrated covers. On a real host the full live catalog loads automatically.';
+    $('#credit').textContent='Preview catalog and cover illustrations made for Inkdex. Series titles belong to their creators and publishers.';
+  }
+  renderSpot(0);
+  await renderGrid();
+  if(location.hash.startsWith('#m-'))openDetail(location.hash.slice(3));
+}
+boot();
+}
+</script>
+</body>
+</html>
