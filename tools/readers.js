@@ -14,12 +14,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => (s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 
 async function get(url, tries = 4) {
+  let last = 0;
   for (let i = 0; i < tries; i++) {
     const r = await fetch(url, { headers: { 'User-Agent': 'inkdex-readers' } });
     if (r.ok) return r.json();
+    last = r.status;
     await sleep(r.status === 429 ? 4000 : 1500);
   }
-  throw new Error('failed ' + url);
+  throw new Error('HTTP ' + last);
 }
 
 function pick(m, list) {
@@ -33,22 +35,37 @@ function pick(m, list) {
     || null;
 }
 
+// Fallback source: Kitsu's count of users with the series in their library.
+async function kitsu(m) {
+  const q = encodeURIComponent(m.title.split(':')[0]);
+  const j = await get(`https://kitsu.io/api/edge/manga?filter[text]=${q}&page[limit]=5`, 2);
+  const want = norm(m.title.split(':')[0]);
+  const hit = (j.data || []).find(x => [x.attributes.canonicalTitle, ...Object.values(x.attributes.titles || {})].some(t => norm(t).startsWith(want)));
+  return hit && hit.attributes.userCount ? { readers: hit.attributes.userCount, src: 'kitsu', kitsu: hit.attributes.slug } : null;
+}
+
 (async () => {
-  const res = {};
+  const res = {}, log = [];
   for (const m of OFF) {
+    let got = null, note = '';
     try {
       const q = encodeURIComponent(m.title.split(':')[0]);
       const data = await get(`https://api.jikan.moe/v4/manga?q=${q}&limit=10&order_by=members&sort=desc`);
       const hit = pick(m, data.data || []);
-      if (hit && hit.members) res[m.title] = { readers: hit.members, mal: hit.mal_id };
-      else if (prev[m.title]) res[m.title] = prev[m.title];
-      console.log(m.title, '->', hit ? `${hit.title} (${hit.members})` : 'no match');
-    } catch (e) {
-      console.log(m.title, 'error', e.message);
-      if (prev[m.title]) res[m.title] = prev[m.title];
+      if (hit && hit.members) got = { readers: hit.members, mal: hit.mal_id };
+      note = hit ? `mal: ${hit.title}` : `mal: no match in ${(data.data || []).length} results`;
+    } catch (e) { note = 'mal error: ' + e.message; }
+    if (!got) {
+      try { got = await kitsu(m); note += got ? ' | kitsu ok' : ' | kitsu: no match'; }
+      catch (e) { note += ' | kitsu error: ' + e.message; }
     }
+    if (!got && prev[m.title]) { got = prev[m.title]; note += ' | kept previous'; }
+    if (got) res[m.title] = got;
+    log.push(`${m.title}: ${got ? got.readers : '-'} (${note})`);
+    console.log(log[log.length - 1]);
     await sleep(1300); // Jikan allows about 1 request per second
   }
+  fs.writeFileSync(path.join(root, 'data', 'readers-log.txt'), new Date().toISOString() + '\n' + log.join('\n') + '\n');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(res, null, 1) + '\n');
   console.log(`Saved reader counts for ${Object.keys(res).length} of ${OFF.length} series.`);
