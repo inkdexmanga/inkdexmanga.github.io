@@ -96,7 +96,9 @@ async function download(u) {
 // Spending is recorded in community/ledger.json. With no links or key set, posting is free.
 const COINS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'coins-config.json'), 'utf8'));
 const LEDGER_PATH = path.join(root, 'community', 'ledger.json');
-const paidMode = () => !!process.env.STRIPE_KEY && COINS.packs.some(p => p.url);
+// Cash App mode: buyers pay the $cashtag and the owner grants coins with a `/coins` comment.
+const cashMode = () => !!COINS.cashapp;
+const paidMode = () => COINS.packs.some(p => p.url) && (cashMode() || !!process.env.STRIPE_KEY);
 const ownerLogin = () => (repo || '').split('/')[0].toLowerCase();
 const cleanName = s => String(s || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '').toLowerCase();
 
@@ -124,7 +126,7 @@ async function coinStatus(login) {
   const me = ledger[login.toLowerCase()] || { freeUsed: false, spent: 0 };
   if (!paidMode() || login.toLowerCase() === ownerLogin()) return { paid: false, me, ledger, canPublish: true, free: true };
   if (!me.freeUsed) return { paid: true, me, ledger, canPublish: true, free: true };
-  const bought = await purchasedCoins(login);
+  const bought = (me.granted || 0) + (process.env.STRIPE_KEY && !cashMode() ? await purchasedCoins(login) : 0);
   const balance = bought - (me.spent || 0);
   return { paid: true, me, ledger, bought, balance, canPublish: balance >= COINS.publishCost, free: false };
 }
@@ -141,7 +143,7 @@ function coinLine(cs) {
   if (!cs.paid) return null;
   if (cs.free) return { pass: true, text: 'This is your free publish 🎁' };
   if (cs.canPublish) return { pass: true, text: `Coins: you have ${cs.balance}. Publishing this costs ${COINS.publishCost}.` };
-  return { pass: false, text: `Coins: you've used your free publish, and each new series or chapter costs ${COINS.publishCost} coins. You have ${Math.max(0, cs.balance)}.<br>Buy coins: ${buyLinks()}<br>At checkout, type your GitHub username **${issue.user.login}** so the coins reach you. Then edit this post (or add a comment) to re-check.` };
+  return { pass: false, text: `Coins: you've used your free publish, and each new series or chapter costs ${COINS.publishCost} coins. You have ${Math.max(0, cs.balance)}.<br>Buy coins: ${buyLinks()}<br>${cashMode() ? `Pay on Cash App and write your GitHub username **${issue.user.login}** in the payment note. Then comment **paid** here. The owner checks payments by hand and adds your coins, usually within a day, and this check runs again by itself.` : `At checkout, type your GitHub username **${issue.user.login}** so the coins reach you. Then edit this post (or add a comment) to re-check.`}` };
 }
 
 async function check() {
@@ -257,8 +259,27 @@ async function finish(works, worksPath, c, slug, what) {
   await gh('PATCH', `/issues/${issue.number}`, { state: 'closed', state_reason: 'completed' });
 }
 
+// Owner command: `/coins 100` grants coins to the submission's author, `/coins @name 100` to anyone.
+async function runGrant() {
+  const body = (process.env.COMMENT_BODY || '').trim();
+  const m = body.match(/^\/coins\s+(?:@?([A-Za-z0-9-]+)\s+)?(-?\d{1,5})\b/);
+  if (!m) return;
+  const who = (m[1] || issue.user.login).toLowerCase(), n = parseInt(m[2], 10);
+  const ledger = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+  const me = ledger[who] || { freeUsed: false, spent: 0 };
+  me.granted = (me.granted || 0) + n;
+  ledger[who] = me;
+  fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2) + '\n');
+  const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'inherit' });
+  git('config', 'user.name', 'Inkdex bot'); git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+  git('add', LEDGER_PATH); git('commit', '-q', '-m', `Creator Corner: ${n} coins for ${who} (#${issue.number})`);
+  git('pull', '--rebase', '-q', 'origin', 'main'); git('push', '-q', 'origin', 'HEAD:main');
+  await gh('POST', `/issues/${issue.number}/comments`, { body: `🪙 Added **${n} coins** for @${who}. Balance: ${(me.granted || 0) - (me.spent || 0)} coins. Thanks for supporting Inkdex!` });
+  if (who === issue.user.login.toLowerCase() && issue.state === 'open') await runCheck();
+}
+
 module.exports = { parseForm, field, imageUrls, inspect };
-if (require.main === module) (mode === 'publish' ? runPublish : runCheck)().catch(async e => {
+if (require.main === module) (mode === 'publish' ? runPublish : mode === 'grant' ? runGrant : runCheck)().catch(async e => {
   console.error(e);
   try { await upsertComment(`## Something went wrong on our side ⚠️\n\nThe automatic bot hit an error. A person will take a look.\n\n<sub>${String(e.message).slice(0, 200).replace(/[<>]/g, '')}</sub>`); } catch {}
   process.exit(1);

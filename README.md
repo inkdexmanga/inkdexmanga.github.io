@@ -56,13 +56,21 @@ Readers can post their own original manga at `/creators/`. There is no server: s
 
 Each GitHub account's first Creator Corner publish is free. After that, each new series or chapter costs `publishCost` coins (see `community/coins-config.json`). Coins are spent only when a work goes live. Spending is recorded in `community/ledger.json`. Your own account always posts free.
 
-**Turning it on (free to set up, Stripe takes about 2.9% + 30¢ per sale):**
-1. Create a Stripe account at stripe.com. You need to be 18+. For payouts, use the routing and account numbers from Cash App (Cash App → Money → Account & routing).
-2. In Stripe, create a **Payment Link** for each coin pack ($1.99, $4.99, $9.99). Under options, **add a custom field** (text) labeled "GitHub username" and make it required.
-3. Paste each link's URL into `url` in `community/coins-config.json`. `cents` must equal the price.
-4. In Stripe, go to Developers → API keys → **Create restricted key** with **Checkout Sessions: Read** only. In GitHub, go to repo Settings → Secrets and variables → Actions → New secret named `STRIPE_KEY`, and paste the key.
+**How it works now (Cash App, no extra setup):**
+1. `community/coins-config.json` has `"cashapp": "$ToshiRoshi"` and a Cash App link for each pack ($1.99, $4.99, $9.99).
+2. When a creator runs out of coins, the bot shows them the pay links and asks them to put their GitHub username in the Cash App note, then comment **paid** on their submission.
+3. When the payment shows up in your Cash App, comment on their submission: `/coins 100` (or 300 / 700 to match what they paid). To give coins to someone else, use `/coins @username 100`. To take coins back, use a negative number.
+4. The bot adds the coins, replies with their balance and re-checks the submission right away.
 
-Until both the links and the key are set, posting stays free and the site says so.
+Only the repo owner's `/coins` comments work.
+
+**Switching to Stripe instead (automatic, but more setup; Stripe takes about 2.9% + 30¢ per sale):**
+1. Create a Stripe account at stripe.com (18+). For payouts, use the routing and account numbers from Cash App.
+2. Create a **Payment Link** for each pack with a required custom text field "GitHub username".
+3. Set `"cashapp": ""` and paste the Payment Link URLs into `url` in `community/coins-config.json`.
+4. Create a restricted Stripe key with **Checkout Sessions: Read** only and save it as the `STRIPE_KEY` Actions secret.
+
+If every `url` is empty, posting stays free and the site says so.
 
 ## Reader counts
 

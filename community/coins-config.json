@@ -1,9 +1,22 @@
 {
-  "_help": "Paste your Stripe Payment Link URLs into 'url'. 'cents' must match the price you set in Stripe. While every url is empty, posting stays free for everyone.",
+  "_help": "Coins are paid on Cash App. Each pack's url opens the payment with the price filled in. When someone pays, check the note for their GitHub username, then comment `/coins 100` on their submission (or `/coins @username 100` anywhere on a submission). Set cashapp to \"\" and fill Stripe Payment Link urls instead to use Stripe.",
   "publishCost": 100,
   "packs": [
-    { "coins": 100, "cents": 199, "url": "" },
-    { "coins": 300, "cents": 499, "url": "" },
-    { "coins": 700, "cents": 999, "url": "" }
-  ]
+    {
+      "coins": 100,
+      "cents": 199,
+      "url": "https://cash.app/$ToshiRoshi/1.99"
+    },
+    {
+      "coins": 300,
+      "cents": 499,
+      "url": "https://cash.app/$ToshiRoshi/4.99"
+    },
+    {
+      "coins": 700,
+      "cents": 999,
+      "url": "https://cash.app/$ToshiRoshi/9.99"
+    }
+  ],
+  "cashapp": "$ToshiRoshi"
 }
