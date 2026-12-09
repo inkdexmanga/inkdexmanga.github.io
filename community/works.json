@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "last-drop",
+    "title": "Last Drop",
+    "creator": "Inkdex Studio",
+    "creatorLink": "",
+    "genres": ["Fantasy", "Slice of Life"],
+    "rating": "All ages",
+    "status": "Complete",
+    "blurb": "In a city that ran out of color years ago, an apprentice ink-maker finds one last drop and has to decide what is worth spending it on.",
+    "cover": "cover.svg",
+    "added": "2026-12-09",
+    "chapters": [
+      { "title": "One-shot", "pages": ["1.svg", "2.svg", "3.svg", "4.svg"] }
+    ]
+  }
+]

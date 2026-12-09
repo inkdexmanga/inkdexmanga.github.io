@@ -39,3 +39,20 @@ config into `firebase:` in CONFIG at the top of the script in index.html. Firest
         match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }
       }
     }
+
+## Creator Corner (user-submitted manga)
+
+Readers can post their own original manga at `/creators/`. There is no server: submissions arrive as GitHub issues through the form in `.github/ISSUE_TEMPLATE/submit-manga.yml`.
+
+**To approve a submission:**
+1. Open the issue and check it against the requirements on `/creators/`: original work, no AI art, All ages or Teen rating, at least 4 pages, readable quality.
+2. Add the `approved` label, or close the issue with a short reason if it doesn't qualify.
+
+The weekly update task picks up issues labeled `approved` and publishes them. For each one it:
+1. Downloads the images to `community/<slug>/cover.*` and `community/<slug>/1/1.png`, `2.png`, and so on.
+2. Adds an entry to `community/works.json`.
+3. Runs `node tools/build-pages.js`, comments on the issue with the link, and closes it.
+
+You can also ask Claude to add a submission right away.
+
+**To remove a work:** delete its folder in `community/` and its entry in `works.json`, then rebuild.

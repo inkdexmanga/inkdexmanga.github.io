@@ -1,0 +1,71 @@
+name: Submit your manga to Creator Corner
+description: Share your original manga or comic so readers can find it on Inkdex.
+title: "[Submission] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your work! Every submission is checked by hand before it goes live, usually within a week.
+        Please read the full rules first: https://inkdexmanga.github.io/creators/
+  - type: input
+    id: title
+    attributes:
+      label: Title
+    validations:
+      required: true
+  - type: input
+    id: creator
+    attributes:
+      label: Creator or pen name
+      description: How you want to be credited. Don't use your full real name if you'd rather not.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Your social page or shop (optional)
+      description: One link we can show under your name, so readers can follow or support you.
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Content rating
+      options:
+        - All ages
+        - Teen (13+)
+    validations:
+      required: true
+  - type: input
+    id: genres
+    attributes:
+      label: Genres
+      placeholder: Action, Fantasy
+    validations:
+      required: true
+  - type: textarea
+    id: blurb
+    attributes:
+      label: Short description
+      description: One to three sentences, no spoilers.
+    validations:
+      required: true
+  - type: textarea
+    id: pages
+    attributes:
+      label: Cover and pages
+      description: Drag your cover image first, then the pages of chapter 1 in reading order, into this box. PNG, JPG or WebP, at least 800px wide. At least 4 pages.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Requirements
+      options:
+        - label: The story and the art are 100% my own original work (no fan comics, tracing, reposts or AI-generated art).
+          required: true
+        - label: It fits the rating I picked, with no sexual content, hate, harassment or real people.
+          required: true
+        - label: I am 13 or older, and if I'm under 18 a parent or guardian is OK with me submitting.
+          required: true
+        - label: I keep all rights to my work and give Inkdex permission to show it for free. I can ask for it to be removed at any time.
+          required: true
