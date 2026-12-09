@@ -1,1 +1,232 @@
-{}
+{
+ "One Piece": {
+  "readers": 164343,
+  "src": "kitsu",
+  "kitsu": "one-piece"
+ },
+ "Frieren: Beyond Journey's End": {
+  "readers": 7751,
+  "src": "kitsu",
+  "kitsu": "sousou-no-frieren"
+ },
+ "Berserk": {
+  "readers": 58857,
+  "src": "kitsu",
+  "kitsu": "berserk"
+ },
+ "Attack on Titan": {
+  "readers": 148255,
+  "src": "kitsu",
+  "kitsu": "shingeki-no-kyojin"
+ },
+ "Chainsaw Man": {
+  "readers": 44024,
+  "src": "kitsu",
+  "kitsu": "chainsawman"
+ },
+ "Fullmetal Alchemist": {
+  "readers": 56257,
+  "src": "kitsu",
+  "kitsu": "fullmetal-alchemist"
+ },
+ "Jujutsu Kaisen": {
+  "readers": 68391,
+  "src": "kitsu",
+  "kitsu": "jujutsu-kaisen"
+ },
+ "Vagabond": {
+  "readers": 26089,
+  "src": "kitsu",
+  "kitsu": "vagabond"
+ },
+ "Spy x Family": {
+  "readers": 34007,
+  "src": "kitsu",
+  "kitsu": "spy-x-family"
+ },
+ "Monster": {
+  "readers": 17815,
+  "src": "kitsu",
+  "kitsu": "monster"
+ },
+ "Demon Slayer": {
+  "readers": 104157,
+  "src": "kitsu",
+  "kitsu": "kimetsu-no-yaiba"
+ },
+ "Death Note": {
+  "readers": 108058,
+  "src": "kitsu",
+  "kitsu": "death-note"
+ },
+ "Dandadan": {
+  "readers": 8227,
+  "src": "kitsu",
+  "kitsu": "dandadan"
+ },
+ "Slam Dunk": {
+  "readers": 12643,
+  "src": "kitsu",
+  "kitsu": "slam-dunk"
+ },
+ "Vinland Saga": {
+  "readers": 23632,
+  "src": "kitsu",
+  "kitsu": "vinland-saga"
+ },
+ "Haikyu!!": {
+  "readers": 66154,
+  "src": "kitsu",
+  "kitsu": "haikyuu"
+ },
+ "Naruto": {
+  "readers": 60171,
+  "src": "kitsu",
+  "kitsu": "naruto-dokonjou-ninden"
+ },
+ "Dungeon Meshi": {
+  "readers": 6499,
+  "src": "kitsu",
+  "kitsu": "dungeon-meshi"
+ },
+ "Akira": {
+  "readers": 9593,
+  "src": "kitsu",
+  "kitsu": "akira"
+ },
+ "Kaguya-sama: Love Is War": {
+  "readers": 26641,
+  "src": "kitsu",
+  "kitsu": "kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen"
+ },
+ "Hunter x Hunter": {
+  "readers": 73764,
+  "src": "kitsu",
+  "kitsu": "hunter-x-hunter"
+ },
+ "Blue Lock": {
+  "readers": 11327,
+  "src": "kitsu",
+  "kitsu": "blue-lock"
+ },
+ "Fruits Basket": {
+  "readers": 16476,
+  "src": "kitsu",
+  "kitsu": "fruits-basket"
+ },
+ "Oyasumi Punpun": {
+  "readers": 33381,
+  "src": "kitsu",
+  "kitsu": "oyasumi-punpun"
+ },
+ "Mob Psycho 100": {
+  "readers": 21837,
+  "src": "kitsu",
+  "kitsu": "mob-psycho-100"
+ },
+ "Solo Leveling": {
+  "readers": 57899,
+  "src": "kitsu",
+  "kitsu": "solo-levelling"
+ },
+ "Tower of God": {
+  "readers": 16333,
+  "src": "kitsu",
+  "kitsu": "tower-of-god"
+ },
+ "Lore Olympus": {
+  "readers": 1004,
+  "src": "kitsu",
+  "kitsu": "lore-olympus"
+ },
+ "Uzumaki": {
+  "readers": 15387,
+  "src": "kitsu",
+  "kitsu": "uzumaki"
+ },
+ "Kingdom": {
+  "readers": 12255,
+  "src": "kitsu",
+  "kitsu": "kingdom"
+ },
+ "Mushishi": {
+  "readers": 6749,
+  "src": "kitsu",
+  "kitsu": "mushishi"
+ },
+ "Yotsuba&!": {
+  "readers": 16942,
+  "src": "kitsu",
+  "kitsu": "yotsubato"
+ },
+ "Kagurabachi": {
+  "readers": 3209,
+  "src": "kitsu",
+  "kitsu": "kagurabachi"
+ },
+ "Tokyo Ghoul": {
+  "readers": 174565,
+  "src": "kitsu",
+  "kitsu": "tokyo-ghoul-m"
+ },
+ "Blue Period": {
+  "readers": 8966,
+  "src": "kitsu",
+  "kitsu": "blue-period"
+ },
+ "My Hero Academia": {
+  "readers": 188917,
+  "src": "kitsu",
+  "kitsu": "boku-no-hero-academia"
+ },
+ "Dragon Ball": {
+  "readers": 35606,
+  "src": "kitsu",
+  "kitsu": "dragon-ball"
+ },
+ "Nana": {
+  "readers": 11434,
+  "src": "kitsu",
+  "kitsu": "nana"
+ },
+ "20th Century Boys": {
+  "readers": 18865,
+  "src": "kitsu",
+  "kitsu": "20th-century-boys"
+ },
+ "One-Punch Man": {
+  "readers": 133569,
+  "src": "kitsu",
+  "kitsu": "one-punch-man"
+ },
+ "Ajin: Demi-Human": {
+  "readers": 10813,
+  "src": "kitsu",
+  "kitsu": "ajin"
+ },
+ "Gachiakuta": {
+  "readers": 3833,
+  "src": "kitsu",
+  "kitsu": "gachiakuta"
+ },
+ "Black Clover": {
+  "readers": 16080,
+  "src": "kitsu",
+  "kitsu": "black-clover"
+ },
+ "Blue Box": {
+  "readers": 3643,
+  "src": "kitsu",
+  "kitsu": "ao-no-hako"
+ },
+ "Magic Knight Rayearth": {
+  "readers": 1518,
+  "src": "kitsu",
+  "kitsu": "magic-knight-rayearth"
+ },
+ "From Far Away": {
+  "readers": 1571,
+  "src": "kitsu",
+  "kitsu": "kanata-kara"
+ }
+}
