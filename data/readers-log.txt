@@ -1,4 +1,4 @@
-2026-12-09T03:23:53.069Z
+2026-12-09T03:33:26.898Z
 One Piece: 164343 (mal error: fetch failed | kitsu ok)
 Frieren: Beyond Journey's End: 7751 (mal error: fetch failed | kitsu ok)
 Berserk: 58857 (mal error: fetch failed | kitsu ok)
@@ -15,7 +15,7 @@ Dandadan: 8227 (mal error: fetch failed | kitsu ok)
 Slam Dunk: 12643 (mal error: fetch failed | kitsu ok)
 Vinland Saga: 23632 (mal error: fetch failed | kitsu ok)
 Haikyu!!: 66154 (mal error: fetch failed | kitsu ok)
-Naruto: 60171 (mal error: fetch failed | kitsu ok)
+Naruto: 37655 (mal error: fetch failed | kitsu ok)
 Dungeon Meshi: 6499 (mal error: fetch failed | kitsu ok)
 Akira: 9593 (mal error: fetch failed | kitsu ok)
 Kaguya-sama: Love Is War: 26641 (mal error: fetch failed | kitsu ok)
