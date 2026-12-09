@@ -297,7 +297,7 @@ dialog p,dialog li{color:var(--soft)}
 dialog .btn{margin-top:10px}
 footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var(--red)}
 footer .wrap{padding-top:44px;padding-bottom:30px}
-.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:30px}
+.fcols{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1.4fr;gap:30px}
 footer h4{color:#fff;margin:0 0 10px;font-size:15px}
 footer p{margin:0 0 8px;font-size:14px}
 footer ul{list-style:none;margin:0;padding:0;font-size:14px}
@@ -383,6 +383,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
  .where{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tipbtn{display:inline-flex;align-items:center;gap:6px;background:#00d64f;color:#05140a!important;font-weight:900;padding:10px 16px;border-radius:999px;text-decoration:none;border:2px solid #111;box-shadow:3px 3px 0 #111}.tipbtn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #111}
 </style>
 </head>
 <body>
@@ -452,6 +453,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
 <footer><div class="wrap">
  <div class="fcols">
   <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters of published series: every title links to official apps, publishers and stores, so creators get paid. <a href="creators/">Creator Corner</a> hosts only original work shared by its own creators.</p><p><a href="anime-to-manga/">Anime to manga guides</a> · <a href="gifts/">Gift guide</a> · <a href="new/">New this season</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="takedown/">Copyright</a></p></div>
+  <div><h4>Support Inkdex</h4><p>Inkdex is free, with no sign-ups, and run by one person. If it helped you find something good, a tip keeps it going.</p><p><a class="tipbtn" href="https://cash.app/$ToshiRoshi" rel="noopener" target="_blank">💸 Tip on Cash App</a></p></div>
   <div><h4>Genres</h4><ul id="fgen"></ul></div>
   <div><h4>Site</h4><ul><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
   <div><h4>Affiliate disclosure</h4><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
@@ -487,6 +489,7 @@ const CONFIG={
   goatcounter:'',
   // Ko-fi tip button: put your Ko-fi username here to show a 'Support Inkdex' link.
   kofi:'',
+  cashapp:'https://cash.app/$ToshiRoshi',
   // Crunchyroll affiliate: paste your tracking link prefix here once approved (leave empty for plain links).
   crunchyrollRef:''
 };

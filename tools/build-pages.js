@@ -49,7 +49,7 @@ function platforms(m) {
   return out;
 }
 
-const CSS = `:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--edge:light-dark(#111,#f2f0ec);--card:light-dark(#fff,#18181c);--red:#e8381b}
+const CSS = `.tipbtn{display:inline-flex;align-items:center;gap:6px;background:#00d64f;color:#05140a!important;font-weight:900;padding:8px 14px;border-radius:999px;text-decoration:none;border:2px solid #111;box-shadow:3px 3px 0 #111;margin-left:4px}:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--edge:light-dark(#111,#f2f0ec);--card:light-dark(#fff,#18181c);--red:#e8381b}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}.d{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
@@ -113,6 +113,7 @@ ${body}
 <p><b>Inkdex</b> is a manga discovery guide. We never host chapters of published series: every series links to official apps, publishers and stores, so creators get paid. Creator Corner hosts only original work shared by its own creators.</p>
 <p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
 <p>Cover illustrations are original artwork made for Inkdex. Series titles belong to their creators and publishers.</p>
+<p>Inkdex is free and run by one person. Found something good? <a class="tipbtn" href="${CONFIG.cashapp}" rel="noopener" target="_blank">💸 Tip on Cash App</a></p>
 <p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
 </div></footer>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('${rel}sw.js').catch(()=>{})</script>
