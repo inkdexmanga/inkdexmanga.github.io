@@ -41,3 +41,11 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 - 2026-12-09: Daily guess-the-manga game (/daily/), 4 list pages (completed/short/ongoing/new), manga-like for all 91 series. Ideas: weekly Studio challenge, trending section, more daily game modes.
 
 - 2026-12-09: My Inkdex shelf + badges + share card; weekly Studio challenge; Lighthouse pass (home DOM 12k->2k nodes via cover image files, non-blocking fonts, a11y 100 on all checked pages, darker brand red for contrast); hid empty ad slots; fixed stale "41 sample series" text.
+
+## 2026-12-09: "Do all of that" batch
+- Hero quiz (/hero-quiz/), Higher or Lower (/higher-lower/), daily emoji puzzle (/emoji/), with new My Inkdex badges (Hero, Streaker, Reviewer).
+- Install app button (install.js): browser install prompt, plus Add to Home Screen steps on iPhone. Fixed the home nav overflowing on phones.
+- Star ratings on every series page (saved in inkdex.ratings, shown on My Inkdex) and comments that load only when tapped.
+- Manga of the Month (/vote/): votes are "[Vote] Title" issues counted by .github/workflows/votes.yml + tools/vote.js into data/votes/YYYY-MM.json.
+- Spanish (/es/) and Portuguese (/pt/) home pages and a page for all 168 series, with hreflang links. Text comes from series facts in tools/i18n.js.
+- Ideas next: translate blurbs into es/pt, a home banner for last month's winner, more emoji puzzles.

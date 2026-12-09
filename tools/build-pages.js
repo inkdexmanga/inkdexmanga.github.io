@@ -103,16 +103,16 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 
 const MARK = `<svg aria-hidden="true" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#d93216" stroke="#111" stroke-width="3"/><path d="M11 29V11h6v18zM20 29V11h5q8 0 8 9t-8 9z" fill="#fff"/><path d="M24 16v8q3 0 3-4t-3-4z" fill="#d93216"/></svg>`;
 
-function page({ title, desc, url, rel, body, jsonld, og, bodyAttrs }) {
+function page({ title, desc, url, rel, body, jsonld, og, bodyAttrs, lang, alternates }) {
   const ogImg = og && hasOg(og) ? SITE + 'og/' + og + '.jpg' : SITE + 'og/home.jpg';
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang || 'en'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${alternates ? Object.entries(alternates).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${alternates.en}">` : ''}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Inkdex">
 <meta property="og:image" content="${ogImg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ogImg}">
@@ -134,7 +134,7 @@ ${body}
 <p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
 <p>Cover illustrations are original artwork made for Inkdex. Series titles belong to their creators and publishers.</p>
 <p>Inkdex is free and run by one person. Found something good? <a class="tipbtn" href="${CONFIG.cashapp}" rel="noopener" target="_blank">💸 Tip on Cash App</a></p>
-<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}me/">⭐ My Inkdex</a> · <a href="${rel}daily/">🎯 Daily manga game</a> · <a href="${rel}hero-quiz/">Which manga hero are you?</a> · <a href="${rel}higher-lower/">Higher or Lower</a> · <a href="${rel}emoji/">Emoji manga puzzle</a> · <a href="${rel}vote/">🗳️ Manga of the Month</a> · <a href="#" data-install>📲 Get the app</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}completed-manga/">Completed manga</a> · <a href="${rel}short-manga/">Short manga</a> · <a href="${rel}how-long-to-read/">How long to read</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
+<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}me/">⭐ My Inkdex</a> · <a href="${rel}daily/">🎯 Daily manga game</a> · <a href="${rel}hero-quiz/">Which manga hero are you?</a> · <a href="${rel}higher-lower/">Higher or Lower</a> · <a href="${rel}emoji/">Emoji manga puzzle</a> · <a href="${rel}vote/">🗳️ Manga of the Month</a> · <a href="${rel}es/" hreflang="es">Español</a> · <a href="${rel}pt/" hreflang="pt-BR">Português</a> · <a href="#" data-install>📲 Get the app</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}completed-manga/">Completed manga</a> · <a href="${rel}short-manga/">Short manga</a> · <a href="${rel}how-long-to-read/">How long to read</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
 </div></footer>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('${rel}sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})</script><script src="${rel}install.js" defer></script>
 </body>
@@ -178,6 +178,7 @@ ${ytId(m) ? '' : trailerBlock(m)}
 const paint=()=>{const sh=J('inkdex.shelf')||{},cur=sh[id]&&sh[id].s;w.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===cur));w.querySelector('.shme').hidden=!cur;w.querySelector('.shl').textContent=cur?'On your shelf:':'Add to my shelf:'};
 w.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const sh=J('inkdex.shelf')||{},sv=J('inkdex.saved')||[];if(sh[id]&&sh[id].s===b.dataset.s)delete sh[id];else{sh[id]={s:b.dataset.s,t:Date.now()};if(!sv.includes(id)){sv.push(id);S('inkdex.saved',sv)}}S('inkdex.shelf',sh);paint()};paint()})()</script>
 <div class="rtw" data-id="${m.id}" role="group" aria-label="Your rating for ${esc(m.title)}"><span class="rtl">Your rating:</span>${[1,2,3,4,5].map(n => `<button type="button" data-r="${n}" aria-label="${n} star${n > 1 ? 's' : ''}" aria-pressed="false">★</button>`).join('')}<span class="rtm" aria-live="polite"></span><a class="rtv" href="${rel}vote/?m=${encodeURIComponent(m.title)}">🗳️ Vote Manga of the Month</a></div>
+<p class="lang-sw" style="font-size:14px">🌎 <a href="${rel}es/manga/${m.slug}/" hreflang="es">Español</a> · <a href="${rel}pt/manga/${m.slug}/" hreflang="pt-BR">Português</a></p>
 <script>(()=>{const w=document.querySelector('.rtw'),id=w.dataset.id,K='inkdex.ratings',W=['','Not for me','It was okay','Good','Great','All-time favorite'];let R={};try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 const paint=v=>{const cur=R[id]||0;w.querySelectorAll('[data-r]').forEach(b=>{const n=+b.dataset.r;b.classList.toggle('on',n<=(v||cur));b.setAttribute('aria-pressed',n===cur)});w.querySelector('.rtm').textContent=(v||cur)?W[v||cur]:'Tap a star'};
 w.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const n=+b.dataset.r;if(R[id]===n)delete R[id];else R[id]=n;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}paint()});
@@ -199,7 +200,7 @@ ${seriesComments()}
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Inkdex', SITE], [GENRES.includes(g0) ? g0 : 'All series', GENRES.includes(g0) ? SITE + 'genre/' + slug(g0) + '/' : SITE + 'manga/'], [m.title, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }
   ];
-  return page({ title, desc, url, rel, body, jsonld, og: m.slug });
+  return page({ title, desc, url, rel, body, jsonld, og: m.slug, alternates: { en: url, es: SITE + 'es/manga/' + m.slug + '/', 'pt-BR': SITE + 'pt/manga/' + m.slug + '/' } });
 }
 
 function genrePage(gn) {
@@ -623,6 +624,7 @@ OFF.forEach(m => write(path.join(root, 'covers', m.slug + '.svg'), art(m).replac
 write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SITE, SUBMIT }));
 write(path.join(root, 'my-data', 'index.html'), require('./my-data.js')({ page, SITE, FIREBASE: CONFIG.firebase }));
 write(path.join(root, 'hero-quiz', 'index.html'), require('./hero-quiz.js')({ OFF, page, esc, SITE }));
+const I18N_URLS = require('./i18n.js')({ OFF, page, esc, SITE, PUBNAME, platforms, similar, art, write, path, root, readersOf });
 write(path.join(root, 'vote', 'index.html'), require('./vote-page.js')({ OFF, page, esc, SITE, root }));
 write(path.join(root, 'emoji', 'index.html'), require('./emoji.js')({ OFF, page, esc, SITE }));
 write(path.join(root, 'higher-lower', 'index.html'), require('./higher-lower.js')({ OFF, page, esc, SITE }));
@@ -631,7 +633,7 @@ write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page,
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', ...I18N_URLS, ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 

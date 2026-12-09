@@ -104,3 +104,12 @@ browser, so they drop off on time even without a rebuild.
 `data/trailers.json` maps a series title to a YouTube video ID, e.g. `"Frieren: Beyond Journey's End": "abcdEFGhijk"`.
 Only use videos from official channels (Crunchyroll, Netflix, Aniplex, TOHO, the studio). Series with an ID get an embedded
 player on their page; the rest get a "Watch the official trailer" button that opens a YouTube search.
+
+## Manga of the Month
+Visitors vote at /vote/. A vote opens a GitHub issue titled `[Vote] <series>`; the votes workflow checks the account (14+ days old), records one vote per account per month in `data/votes/YYYY-MM.json`, rebuilds the site and closes the issue.
+
+## Languages
+`tools/i18n.js` builds /es/ and /pt/ versions of the home page and every series page. Add strings there to change the wording.
+
+## Comments
+Series pages and Creator Corner use utterances. Install the free utterances GitHub app on this repo (https://github.com/apps/utterances) so comments can be posted.
