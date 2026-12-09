@@ -12,7 +12,7 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 .me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.me-tabs button{font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:8px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-tabs button.on{background:#d93216;border-color:#d93216;color:#fff}
 .me-tabs small{opacity:.8;font-weight:700}
 .me-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;list-style:none;padding:0;margin:0 0 10px}
-.me-shelf li{position:relative}.me-shelf a{display:block;text-decoration:none;color:inherit}.me-shelf img{width:100%;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge,#111);border-radius:6px;display:block;background:#ddd}
+.me-shelf li{position:relative}.me-shelf a{display:block;text-decoration:none;color:inherit}.me-shelf img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge,#111);border-radius:6px;display:block;background:#ddd}
 .me-shelf b{display:block;font-size:14px;line-height:1.2;margin-top:6px}.me-shelf small{opacity:.7;font-size:12px}
 .me-shelf select{width:100%;margin-top:4px;font:inherit;font-size:13px;padding:4px;border-radius:8px;border:2px solid var(--edge,#111);background:var(--bg,#fff);color:inherit}
 .me-empty{background:var(--bg2,#f3f0ea);border-radius:14px;padding:18px;text-align:center}
@@ -57,10 +57,10 @@ function setStatus(i,s){if(s)shelf[i]={s,t:Date.now()};else{delete shelf[i];cons
 function stats(){const p=prog(),d=J('inkdex.daily')||{},cc=J('inkdex.cc')||{},ids=all();
   const vols=Object.values(p).reduce((a,x)=>a+(+x.v||0),0)+ids.filter(i=>status(i)==='done'&&!p[i]).reduce((a,i)=>a+(BY[i].v||0),0);
   return{n:ids.length,done:ids.filter(i=>status(i)==='done').length,reading:ids.filter(i=>status(i)==='reading').length,vols,eps:Object.values(cc.read||{}).reduce((a,r)=>a+(r.length||0),0),dWon:d.won||0,dBest:d.best||0,dStreak:d.streak||0,subs:Object.keys(cc.subs||{}).length,
-    tier:!!localStorage.getItem('inkdex.tierlist'),studio:!!localStorage.getItem('inkdex.studio.seen'),genres:new Set(ids.map(i=>BY[i].g)).size}}
+    tier:!!localStorage.getItem('inkdex.tierlist'),studio:!!localStorage.getItem('inkdex.studio.seen'),hero:!!localStorage.getItem('inkdex.hero'),hl:(J('inkdex.hl')||{}).best||0,genres:new Set(ids.map(i=>BY[i].g)).size}}
 const BADGES=[['📌','Collector','Put a manga on your shelf',s=>s.n>=1,'#meAdd'],['📚','Shelf builder','10 manga on your shelf',s=>s.n>=10,'#meAdd'],['✅','Finisher','Complete a manga',s=>s.done>=1,'../short-manga/'],['🏁','Binger','Complete 5 manga',s=>s.done>=5,'../completed-manga/'],
   ['📖','Bookworm','50 volumes read',s=>s.vols>=50,''],['🌈','Explorer','Manga from 5 genres',s=>s.genres>=5,'../manga/'],['🎯','Detective','Win a daily game',s=>s.dWon>=1,'../daily/'],['🔥','On fire','3-day daily streak',s=>s.dBest>=3,'../daily/'],['⚡','Unstoppable','7-day daily streak',s=>s.dBest>=7,'../daily/'],['🧠','Manga master','Win 25 daily games',s=>s.dWon>=25,'../daily/'],
-  ['🏆','Critic','Make a tier list',s=>s.tier,'../tier-list/'],['🎨','Artist','Open Inkdex Studio',s=>s.studio,'../studio/'],['💌','Indie fan','Read a Creator Corner episode',s=>s.eps>=1,'../creators/'],['🔔','Supporter','Subscribe to a creator',s=>s.subs>=1,'../creators/']];
+  ['🏆','Critic','Make a tier list',s=>s.tier,'../tier-list/'],['🦸','Hero','Take the manga hero quiz',s=>s.hero,'../hero-quiz/'],['⬆️','Streaker','Score 10 in Higher or Lower',s=>s.hl>=10,'../higher-lower/'],['🎨','Artist','Open Inkdex Studio',s=>s.studio,'../studio/'],['💌','Indie fan','Read a Creator Corner episode',s=>s.eps>=1,'../creators/'],['🔔','Supporter','Subscribe to a creator',s=>s.subs>=1,'../creators/']];
 function draw(){const s=stats();
   $('#meStats').innerHTML=[[s.n,'on my shelf'],[s.reading,'reading now'],[s.done,'completed'],[s.vols,'volumes read'],[s.dStreak+' 🔥','daily streak'],[BADGES.filter(b=>b[3](s)).length+'/'+BADGES.length,'badges']].map(([n,t])=>'<li><b>'+n+'</b><small>'+t+'</small></li>').join('');
   const ids=all();$('#meTabs').innerHTML=Object.entries(ST).map(([k,[e,t]])=>'<button type="button" role="tab" data-t="'+k+'" class="'+(k===tab?'on':'')+'">'+e+' '+t+' <small>'+ids.filter(i=>status(i)===k).length+'</small></button>').join('');
