@@ -1035,7 +1035,13 @@ document.addEventListener('click',e=>{const c=e.target.closest('#quiz .card[data
 
 /* ===== Accounts (Google sign-in through Firebase) ===== */
 let user=null,fb=null,syncT;
-function syncUp(){if(!user||!fb)return;clearTimeout(syncT);syncT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid),{saved,prefs:prefs||null,theme,updated:Date.now()},{merge:true}).catch(err=>console.warn('Sync failed',err))},700)}
+// Everything else Inkdex keeps (reading progress, Creator Corner subs/likes/reads, tier lists) syncs as text too.
+const SKIP_SYNC=['inkdex.saved','inkdex.prefs','inkdex.theme','inkdex.studio.seen'];
+const collectLocal=()=>{const o={};Object.keys(localStorage).filter(k=>/^inkdex[.-]/.test(k)&&!SKIP_SYNC.includes(k)).forEach(k=>o[k]=localStorage.getItem(k));return o};
+const deepMerge=(a,b)=>{if(a==null)return b;if(b==null)return a;if(Array.isArray(a)&&Array.isArray(b)){const s=new Set(a.map(x=>JSON.stringify(x)));return a.concat(b.filter(x=>!s.has(JSON.stringify(x))))}if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={...a};for(const k in b)o[k]=deepMerge(a[k],b[k]);return o}if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);return b};
+const parseJ=v=>{try{return JSON.parse(v)}catch(e){return v}};
+const mergeLocal=r=>{for(const k in r||{}){if(!/^inkdex[.-]/.test(k)||SKIP_SYNC.includes(k))continue;const v=deepMerge(parseJ(localStorage.getItem(k)),parseJ(r[k]));try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}};
+function syncUp(){if(!user||!fb)return;clearTimeout(syncT);syncT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid),{saved,prefs:prefs||null,theme,local:collectLocal(),updated:Date.now()},{merge:true}).catch(err=>console.warn('Sync failed',err))},700)}
 function renderAuth(){const b=$('#navAuth');if(!fb){b.hidden=true;return}b.hidden=false;
   if(user){const n=(user.displayName||'Account').split(' ')[0];b.innerHTML=(user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:'')+`<span class="lbl">${esc(n)}</span>`;b.setAttribute('aria-label','Your account')}
   else{b.innerHTML='<span>Sign in</span>';b.setAttribute('aria-label','Sign in with Google')}}
@@ -1047,7 +1053,7 @@ async function initAuth(){
     const app=App.initializeApp(c);fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app)};renderAuth();
     A.onAuthStateChanged(fb.auth,async u=>{user=u;renderAuth();if(!u)return;
       try{const snap=await F.getDoc(F.doc(fb.db,'users',u.uid));const d=snap.exists()?snap.data():{};
-        saved=[...new Set([...(d.saved||[]),...saved])];store.set(saved);
+        mergeLocal(d.local);saved=[...new Set([...(d.saved||[]),...saved])];store.set(saved);
         if(d.prefs&&d.prefs.genres){prefs=d.prefs;saveJ('inkdex.prefs',prefs)}
         if(d.theme){theme=Object.assign(theme,d.theme);saveJ('inkdex.theme',theme);applyTheme()}
         updateCount();refreshSaved();renderForYou();syncUp();
@@ -1058,6 +1064,7 @@ $('#navAuth').addEventListener('click',async()=>{if(!fb)return;
   if(user){$('#aWho').textContent='Signed in as '+(user.displayName||user.email||'you');openDlg($('#acct'));return}
   try{await fb.A.signInWithPopup(fb.auth,new fb.A.GoogleAuthProvider());toast('Signed in. Your list now syncs across devices.')}
   catch(err){if(err&&err.code!=='auth/popup-closed-by-user')toast('Sign-in was blocked. Allow pop-ups and try again.')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncUp()});
 $('#aOut').addEventListener('click',async()=>{closeDlg($('#acct'));try{await fb.A.signOut(fb.auth);toast('Signed out')}catch(err){}});
 $('#aList').addEventListener('click',()=>{closeDlg($('#acct'));showList()});
 

@@ -70,6 +70,9 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 <h2 class="d">Saved on this device</h2>
 <ul class="md-sum" id="mdSum"><li><b>…</b><small>Loading</small></li></ul>
 
+<div class="md-card" id="mdCloud" hidden><h2 class="d">☁️ Sync with Google</h2><p id="mdCloudText">Sign in once on each device and your list, progress, subscriptions, likes and tier lists stay the same everywhere, automatically.</p>
+<div class="md-btns"><button class="md-btn" id="mdIn" type="button">Sign in with Google</button><button class="md-btn" id="mdSync" type="button" hidden>🔄 Sync now</button><button class="md-btn alt" id="mdOut" type="button" hidden>Sign out</button></div></div>
+
 <div class="md-card"><h2 class="d">⬇️ Back up to a file</h2><p>Download one small file with everything, including your Studio comic. Keep it in your Files app, Google Drive or email it to yourself.</p>
 <div class="md-btns"><button class="md-btn" id="mdDown" type="button">💾 Download backup</button></div></div>
 
@@ -127,6 +130,21 @@ const incoming=async()=>{const m=location.hash.match(/^#d=(.+)$/);if(!m)return;l
   $('#mdInMerge').onclick=async()=>{await apply(d);box.hidden=true;await summary();msg('Done ✅ Your data is on this device now')};$('#mdInNo').onclick=()=>box.hidden=true};incoming();addEventListener('hashchange',incoming);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 summary();
+// Google sync (Firebase). Same account document as the home page: users/{uid}.
+const FB=null;
+if(FB&&FB.apiKey){$('#mdCloud').hidden=false;(async()=>{const B='https://www.gstatic.com/firebasejs/10.12.2/';let A,F,auth,db,user=null;
+  try{const [App,a,f]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);A=a;F=f;const app=App.initializeApp(FB);auth=A.getAuth(app);db=F.getFirestore(app)}catch(e){$('#mdCloudText').textContent='Google sync could not load right now. Try again later.';$('#mdIn').hidden=true;return}
+  const sync=async()=>{if(!user)return;const ref=F.doc(db,'users',user.uid),snap=await F.getDoc(ref),d=snap.exists()?snap.data():{};const local={};
+    for(const k in d.local||{})try{local[k]=JSON.parse(d.local[k])}catch(e){local[k]=d.local[k]}
+    if(d.saved)local['inkdex.saved']=d.saved;if(d.prefs)local['inkdex.prefs']=d.prefs;if(d.theme)local['inkdex.theme']=d.theme;
+    await apply({local});const out={},skip=['inkdex.saved','inkdex.prefs','inkdex.theme','inkdex.studio.seen'];keys().filter(k=>!skip.includes(k)).forEach(k=>out[k]=localStorage.getItem(k));
+    await F.setDoc(ref,{local:out,saved:getJ('inkdex.saved')||[],updated:Date.now()},{merge:true});await summary()};
+  const paint=()=>{$('#mdIn').hidden=!!user;$('#mdSync').hidden=$('#mdOut').hidden=!user;$('#mdCloudText').textContent=user?'Signed in as '+(user.displayName||user.email||'you')+'. Your data syncs to your Google account. Sign in on your other devices to get it there too.':'Sign in once on each device and your list, progress, subscriptions, likes and tier lists stay the same everywhere, automatically.'};
+  A.onAuthStateChanged(auth,async u=>{user=u;paint();if(u)try{await sync();msg('Synced ✅')}catch(e){msg('Sync failed: '+e.message)}});
+  $('#mdIn').onclick=async()=>{try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){if(e.code!=='auth/popup-closed-by-user')msg('Sign-in was blocked. Allow pop-ups and try again.')}};
+  $('#mdSync').onclick=async()=>{try{await sync();msg('Synced ✅')}catch(e){msg('Sync failed: '+e.message)}};
+  $('#mdOut').onclick=async()=>{await A.signOut(auth);msg('Signed out. Your data stays on this device.')};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&user)sync().catch(()=>{})})})()}
 })()</script>
 </main>
 <footer><div class="wrap">

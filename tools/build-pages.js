@@ -520,7 +520,7 @@ write(path.join(root, 'takedown', 'index.html'), policy('takedown', 'Copyright &
 // Standalone cover files (used by the tier list maker and image exports).
 OFF.forEach(m => write(path.join(root, 'covers', m.slug + '.svg'), art(m).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
 write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SITE, SUBMIT }));
-write(path.join(root, 'my-data', 'index.html'), require('./my-data.js')({ page, SITE }));
+write(path.join(root, 'my-data', 'index.html'), require('./my-data.js')({ page, SITE, FIREBASE: CONFIG.firebase }));
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
