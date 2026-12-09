@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://toshiroshi.github.io/inkdex/sitemap.xml
+Sitemap: https://inkdexmanga.github.io/sitemap.xml
