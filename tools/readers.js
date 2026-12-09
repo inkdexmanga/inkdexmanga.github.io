@@ -41,7 +41,6 @@ async function kitsu(m) {
   const slug = m.title.toLowerCase().replace(/&/g, 'and').replace(/['’!]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const direct = await get(`https://kitsu.io/api/edge/manga?filter[slug]=${slug}`, 2).catch(() => null);
   const d = direct && direct.data && direct.data[0];
-  if (d && d.attributes.userCount > 500) return { readers: d.attributes.userCount, src: 'kitsu', kitsu: d.attributes.slug };
   const q = encodeURIComponent(m.title.split(':')[0]);
   const j = await get(`https://kitsu.io/api/edge/manga?filter[text]=${q}&page[limit]=10`, 2);
   const want = norm(m.title.split(':')[0]);
@@ -50,7 +49,9 @@ async function kitsu(m) {
   // Prefer an exact title match, otherwise the most-read candidate (spinoffs have far fewer readers).
   const byReaders = list => list.sort((a, b) => (b.attributes.userCount || 0) - (a.attributes.userCount || 0))[0];
   const hit = byReaders(cands.filter(x => names(x).includes(want))) || byReaders(cands);
-  return hit && hit.attributes.userCount ? { readers: hit.attributes.userCount, src: 'kitsu', kitsu: hit.attributes.slug } : null;
+  // Use whichever of the two lookups has more readers (the main series always beats spinoffs and one-shots).
+  const best = [d, hit].filter(x => x && x.attributes.userCount).sort((a, b) => b.attributes.userCount - a.attributes.userCount)[0];
+  return best ? { readers: best.attributes.userCount, src: 'kitsu', kitsu: best.attributes.slug } : null;
 }
 
 (async () => {
