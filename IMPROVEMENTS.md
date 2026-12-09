@@ -2,6 +2,12 @@
 
 The nightly improvement task reads this first so it doesn't repeat work. Newest entries at the top.
 
+## 2026-12-09 (later)
+- Inkdex Studio at /studio/ (tools/studio.js): in-browser comic maker. Manga page or vertical-strip format, panel layouts, pen with pressure, marker, screentone, fill, eraser, undo/redo, speech/thought/shout bubbles, captions and SFX, pages with thumbnails, autosave in IndexedDB, PNG export (900px wide) and a link to post on Creator Corner.
+- Creator Corner reads like a webcomic app: Episodes with thumbnails, Subscribe and Like (saved in the reader's browser, no fake counts), read marks and Continue button, reading progress bar, hide-on-scroll episode bar, end-of-episode card, and a Your subscriptions row with NEW badges on /creators/.
+- Coins now paid via Cash App; the owner grants them with `/coins 100` comments (tools/submission.js runGrant).
+- Cash App tip button in every footer.
+
 ## 2026-12-09
 - Catalog grew from 46 to 91 series (Bleach, JoJo, Sakamoto Days, Oshi no Ko, Kaiju No. 8, Your Lie in April and more), each with original cover art (23 new motifs, plus COVER_TINT colour overrides for reused ones).
 - Tier list maker at /tier-list/: drag or tap covers into S–D tiers, download a PNG with an Inkdex footer, share a link that rebuilds the list. Trophy icon in the home nav.
@@ -12,6 +18,8 @@ The nightly improvement task reads this first so it doesn't repeat work. Newest 
 Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tracker, continue reading, PWA, link preview images, Creator Corner with auto-checking bot and coins, weekly reader counts from Kitsu, privacy, terms, takedown pages.
 
 ## Idea backlog
+- Studio: image import for tracing your own sketches, text-only "novel" format for writers, page templates.
+- Creator Corner: comments via GitHub Discussions (giscus is free), creator profile pages.
 - "Which manga character are you?" style personality quiz with a shareable result image (original art only).
 - Daily manga pick / random manga button with a shareable result card.
 - Reading order guides (e.g. JoJo parts, Fate-style multi-series), and "how long to read X" (chapters × average minutes).

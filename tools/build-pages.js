@@ -83,7 +83,7 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 
 const MARK = `<svg aria-hidden="true" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#e8381b" stroke="#111" stroke-width="3"/><path d="M11 29V11h6v18zM20 29V11h5q8 0 8 9t-8 9z" fill="#fff"/><path d="M24 16v8q3 0 3-4t-3-4z" fill="#e8381b"/></svg>`;
 
-function page({ title, desc, url, rel, body, jsonld, og }) {
+function page({ title, desc, url, rel, body, jsonld, og, bodyAttrs }) {
   const ogImg = og && hasOg(og) ? SITE + 'og/' + og + '.jpg' : SITE + 'og/home.jpg';
   return `<!DOCTYPE html>
 <html lang="en">
@@ -104,7 +104,7 @@ ${CONFIG.goatcounter ? `<script data-goatcounter="https://${CONFIG.goatcounter}.
 <style>${CSS}</style>
 ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body>
+<body${bodyAttrs || ''}>
 <nav><div class="wrap"><a class="logo d" href="${rel}">${MARK}Inkdex</a><span style="display:flex;gap:8px"><a class="navlink" href="${rel}creators/">Creator Corner</a><a class="navlink" href="${rel}#browse">Browse</a></span></div></nav>
 <main class="wrap">
 ${body}
@@ -223,7 +223,33 @@ const CC_CSS = `.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(1
 .note{font-size:14px;color:var(--soft)}
 .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}.packs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);text-decoration:none;box-shadow:5px 5px 0 var(--edge);transition:transform .15s}
 .packs a:hover{transform:translate(-2px,-2px)}.packs .cn{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:30px}.packs b{margin-top:6px;background:var(--red);color:#fff;border-radius:999px;padding:4px 16px}.packs i{position:absolute;top:-12px;right:10px;background:#ffcc00;color:#111;border:2px solid #111;border-radius:6px;font-style:normal;font-weight:900;font-size:12px;padding:1px 8px}`;
-const ccPage = o => page({ ...o, body: `<style>${CC_CSS}</style>` + o.body });
+// Reader extras, stored only in the visitor's browser: subscriptions, likes, episodes read.
+const CC_X_CSS = `.wbtn{display:inline-flex;align-items:center;gap:6px;font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:9px 18px;background:var(--bg);color:inherit;cursor:pointer;font-size:15px;text-decoration:none}
+.wbtn.on{background:#e8381b;border-color:#e8381b;color:#fff}.wacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eps{list-style:none;padding:0;margin:0;display:grid;gap:8px}.eps a{display:grid;grid-template-columns:88px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--bg2);text-decoration:none;color:inherit}
+.eps img{width:88px;height:62px;object-fit:cover;object-position:top;border-radius:8px;background:#ddd}.eps b{display:block}.eps small{opacity:.7}.eps .rd{font-size:13px;font-weight:700;color:#2bb24c;visibility:hidden}.eps li.read .rd{visibility:visible}.eps li.read a{opacity:.72}
+.epsh{display:flex;justify-content:space-between;align-items:center;gap:10px}.epsh button{background:none;border:0;color:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.rprog{position:fixed;left:0;top:0;height:4px;background:#e8381b;width:0;z-index:60;transition:width .1s}
+.rbar{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#111e;color:#fff;border-radius:999px;padding:6px;z-index:55;transition:transform .25s;box-shadow:0 6px 20px #0006;backdrop-filter:blur(6px)}
+.rbar.hide{transform:translate(-50%,140%)}.rbar a,.rbar button{color:#fff;background:none;border:0;font-weight:900;font-size:15px;padding:9px 14px;border-radius:999px;text-decoration:none;cursor:pointer}.rbar a:hover,.rbar button:hover{background:#fff2}.rbar .on{color:#ff6b6b}.rbar span{font-size:13px;opacity:.8;padding:0 6px}.rbar .off{opacity:.35;pointer-events:none}
+.rend{max-width:820px;margin:26px auto;text-align:center;background:var(--bg2);border-radius:18px;padding:22px}.rend h2{margin:0 0 6px}.rend .wacts{justify-content:center;margin-top:12px}
+.subs[hidden]{display:none}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}`;
+const CC_X_JS = `<script>(()=>{const K='inkdex.cc';const S=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();['subs','liked','read','last'].forEach(k=>S[k]=S[k]||{});const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const d=document.body.dataset,slug=d.ccSlug,total=+d.ccTotal||0,ep=+d.ccEp||0;
+const subB=document.querySelectorAll('[data-sub]'),likeB=document.querySelectorAll('[data-like]');
+const paint=()=>{subB.forEach(b=>{const on=slug in S.subs;b.classList.toggle('on',on);b.innerHTML=on?'✓ Subscribed':'＋ Subscribe'});likeB.forEach(b=>{const on=!!S.liked[slug];b.classList.toggle('on',on);b.innerHTML=(on?'♥':'♡')+(b.dataset.like==='full'?(on?' Liked':' Like'):'')})};
+subB.forEach(b=>b.onclick=()=>{if(slug in S.subs)delete S.subs[slug];else S.subs[slug]=total;save();paint()});
+likeB.forEach(b=>b.onclick=()=>{S.liked[slug]=!S.liked[slug];if(!S.liked[slug])delete S.liked[slug];save();paint()});
+if(slug){paint();if(slug in S.subs)S.subs[slug]=Math.max(S.subs[slug],total);save()}
+// Series page: read marks, continue button, sort.
+const eps=document.querySelector('.eps');if(eps){const rd=S.read[slug]||[];eps.querySelectorAll('li').forEach(li=>{if(rd.includes(+li.dataset.ep))li.classList.add('read')});const last=S.last[slug];const c=document.querySelector('[data-continue]');if(c&&last&&last<=total){const nxt=rd.includes(last)&&last<total?last+1:last;c.href=nxt+'/';c.textContent='Continue: Episode '+nxt+' →'}
+  const sb=document.querySelector('[data-sort]');if(sb)sb.onclick=()=>{[...eps.children].reverse().forEach(li=>eps.appendChild(li));sb.textContent=sb.textContent.includes('Newest')?'Oldest first':'Newest first'}}
+// Reader: progress, hide-on-scroll bar, mark as read.
+if(ep){S.last[slug]=ep;save();const bar=document.querySelector('.rbar'),pr=document.querySelector('.rprog');let ly=scrollY;const tick=()=>{const h=document.documentElement.scrollHeight-innerHeight,f=h>0?scrollY/h:1;pr.style.width=f*100+'%';if(bar){const dn=scrollY>ly+4,up=scrollY<ly-4,ft=document.querySelector('footer'),inFoot=ft&&ft.getBoundingClientRect().top<innerHeight-40;if(inFoot||dn&&scrollY>200)bar.classList.add('hide');else if(up)bar.classList.remove('hide')}ly=scrollY;if(f>.9){const r=S.read[slug]=S.read[slug]||[];if(!r.includes(ep)){r.push(ep);save()}}};addEventListener('scroll',tick,{passive:true});tick()}
+// Creator Corner home: subscriptions row with NEW badges.
+const sw=document.querySelector('.subs');if(sw){const W=JSON.parse(sw.dataset.works);const mine=W.filter(w=>w.slug in S.subs);if(mine.length){sw.hidden=false;sw.querySelector('ul').innerHTML=mine.map(w=>'<li>'+(w.n>S.subs[w.slug]?'<span class="newb">NEW</span>':'')+'<a href="../community/'+w.slug+'/"><img src="../community/'+w.slug+'/'+w.cover+'" alt="" loading="lazy" width="600" height="900"><b>'+w.title.replace(/[<&]/g,'')+'</b><small>'+w.n+' episode'+(w.n>1?'s':'')+'</small></a></li>').join('')}}
+})()</script>`;
+const ccPage = o => page({ ...o, body: `<style>${CC_CSS}${CC_X_CSS}</style>` + o.body + CC_X_JS });
 const workCard = (w, rel) => `<li><a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
 const credit = w => w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
 
@@ -243,6 +269,7 @@ function creatorsPage() {
 <h1 class="d">Creator <span>Corner</span></h1>
 <p class="lede">Original manga and comics by independent creators, free to read right here on Inkdex. Made something? Share it with readers.</p>
 <p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a> <a class="cta" href="${rel}studio/" style="background:#111">🎨 No art app? Draw it in Inkdex Studio</a></p>
+<section class="subs" hidden data-works="${esc(JSON.stringify(WORKS.map(w => ({ slug: w.slug, title: w.title, cover: w.cover, n: w.chapters.length }))))}"><h2 class="d">Your subscriptions</h2><ul class="wk"></ul></section>
 <h2 class="d">Read now</h2>
 <ul class="wk">${WORKS.map(w => workCard(w, rel)).join('')}</ul>
 <h2 class="d" id="rules">Requirements</h2>
@@ -277,22 +304,25 @@ function workPage(w) {
 <h1 class="d">${esc(w.title)}<span class="tag">${esc(w.rating)}</span></h1>
 <ul class="facts"><li>By ${credit(w)}</li>${w.genres.map(g => `<li>${esc(g)}</li>`).join('')}<li>${esc(w.status || 'Ongoing')}</li></ul>
 <p class="lede">${esc(w.blurb)}</p>
-<p><a class="cta" href="1/">Start reading →</a></p></div></section>
-<h2 class="d">Chapters</h2>
-<ul class="chap">${w.chapters.map((c, i) => `<li><a href="${i + 1}/"><span>Chapter ${i + 1}: ${esc(c.title)}</span><span>${c.pages.length} pages →</span></a></li>`).join('')}</ul>
+<div class="wacts"><a class="cta" href="1/" data-continue>Start reading: Episode 1 →</a><button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div></div></section>
+<div class="epsh"><h2 class="d">Episodes (${w.chapters.length})</h2>${w.chapters.length > 2 ? '<button type="button" data-sort>Newest first</button>' : ''}</div>
+<ul class="eps">${w.chapters.map((c, i) => `<li data-ep="${i + 1}"><a href="${i + 1}/"><img src="${i + 1}/${c.pages[0]}" alt="" loading="lazy" width="88" height="62"><span><b>Episode ${i + 1}: ${esc(c.title)}</b><small>${c.pages.length} pages</small></span><span class="rd">✓ Read</span></a></li>`).join('')}</ul>
 <p class="note">${esc(w.title)} is shared by its creator on Inkdex Creator Corner. All rights belong to ${esc(w.creator)}.</p>`;
-  return ccPage({ title: `Read ${w.title} by ${w.creator} free | Inkdex Creator Corner`, desc: `${w.blurb} Read it free on Inkdex Creator Corner.`, url, rel, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'ComicSeries', name: w.title, author: { '@type': 'Person', name: w.creator }, description: w.blurb, genre: w.genres, url, isAccessibleForFree: true }] });
+  return ccPage({ title: `Read ${w.title} by ${w.creator} free | Inkdex Creator Corner`, desc: `${w.blurb} Read it free on Inkdex Creator Corner.`, url, rel, body, bodyAttrs: ` data-cc-slug="${esc(w.slug)}" data-cc-total="${w.chapters.length}"`, jsonld: [{ '@context': 'https://schema.org', '@type': 'ComicSeries', name: w.title, author: { '@type': 'Person', name: w.creator }, description: w.blurb, genre: w.genres, url, isAccessibleForFree: true }] });
 }
 
 function readerPage(w, i) {
   const c = w.chapters[i], n = i + 1, rel = '../../../', url = SITE + `community/${w.slug}/${n}/`;
-  const nav = `<nav class="rnav" aria-label="Chapter navigation">${i > 0 ? `<a href="../${n - 1}/">← Chapter ${n - 1}</a>` : `<a href="../">← ${esc(w.title)}</a>`}${i < w.chapters.length - 1 ? `<a href="../${n + 1}/">Chapter ${n + 1} →</a>` : `<a href="${rel}creators/">More from Creator Corner →</a>`}</nav>`;
-  const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / <a href="../">${esc(w.title)}</a> / Chapter ${n}</p>
+  const nav = `<nav class="rnav" aria-label="Episode navigation">${i > 0 ? `<a href="../${n - 1}/">← Episode ${n - 1}</a>` : `<a href="../">← ${esc(w.title)}</a>`}${i < w.chapters.length - 1 ? `<a href="../${n + 1}/">Episode ${n + 1} →</a>` : `<a href="${rel}creators/">More from Creator Corner →</a>`}</nav>`;
+  const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / <a href="../">${esc(w.title)}</a> / Episode ${n}</p>
 <h1 class="d" style="font-size:clamp(24px,3.4vw,34px)">${esc(w.title)}: <span>${esc(c.title)}</span></h1>
 <p class="note">By ${credit(w)} · ${esc(w.rating)} · Scroll down to read</p>
-${nav}<div class="reader">${c.pages.map((p, k) => `<img src="${p}" alt="${esc(w.title)} chapter ${n}, page ${k + 1}" loading="${k < 2 ? 'eager' : 'lazy'}" width="800" height="1200">`).join('')}</div>${nav}
-<p class="note" style="text-align:center">Enjoyed it? ${w.creatorLink ? `Follow ${credit(w)} to support them.` : `Share it with a friend.`}</p>`;
-  return ccPage({ title: `${w.title} Chapter ${n}: ${c.title} | Read free on Inkdex`, desc: `Read ${w.title} chapter ${n} by ${w.creator} free on Inkdex Creator Corner.`, url, rel, body, jsonld: [] });
+<div class="rprog" aria-hidden="true"></div>${nav}<div class="reader">${c.pages.map((p, k) => `<img src="${p}" alt="${esc(w.title)} chapter ${n}, page ${k + 1}" loading="${k < 2 ? 'eager' : 'lazy'}" width="800" height="1200">`).join('')}</div>${nav}
+<div class="rend"><h2 class="d">${i < w.chapters.length - 1 ? `Up next: Episode ${n + 1}` : `You're all caught up!`}</h2><p class="note" style="margin:0">${i < w.chapters.length - 1 ? esc(w.chapters[i + 1].title) : `Subscribe and you'll see a NEW badge on Creator Corner when ${esc(w.title)} gets another episode.`}</p>
+<div class="wacts">${i < w.chapters.length - 1 ? `<a class="cta" href="../${n + 1}/">Read Episode ${n + 1} →</a>` : ''}<button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div>
+<p class="note">${w.creatorLink ? `Enjoyed it? Follow ${credit(w)} to support them.` : `Enjoyed it? Share it with a friend.`}</p></div>
+<nav class="rbar" aria-label="Episode controls">${i > 0 ? `<a href="../${n - 1}/" aria-label="Previous episode">‹ Prev</a>` : `<a href="../" aria-label="All episodes">☰</a>`}<span>Ep. ${n} / ${w.chapters.length}</span><button type="button" data-like aria-label="Like">♡</button>${i < w.chapters.length - 1 ? `<a href="../${n + 1}/" aria-label="Next episode">Next ›</a>` : `<a href="../" aria-label="All episodes">☰ All</a>`}</nav>`;
+  return ccPage({ title: `${w.title} Episode ${n}: ${c.title} | Read free on Inkdex`, desc: `Read ${w.title} episode ${n} by ${w.creator} free on Inkdex Creator Corner.`, url, rel, body, bodyAttrs: ` data-cc-slug="${esc(w.slug)}" data-cc-total="${w.chapters.length}" data-cc-ep="${n}"`, jsonld: [] });
 }
 
 write(path.join(root, 'creators', 'index.html'), creatorsPage());

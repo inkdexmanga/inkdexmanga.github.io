@@ -47,7 +47,7 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 @media(max-width:640px){.navlink{padding:5px 11px;font-size:14px}.hero{grid-template-columns:1fr}.cover{max-width:220px}.rank{grid-template-columns:80px minmax(0,1fr)}}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ComicSeries","name":"Last Drop","author":{"@type":"Person","name":"Inkdex Studio"},"description":"In a city that ran out of color years ago, an apprentice ink-maker finds one last drop and has to decide what is worth spending it on.","genre":["Fantasy","Slice of Life"],"url":"https://inkdexmanga.github.io/community/last-drop/","isAccessibleForFree":true}</script>
 </head>
-<body>
+<body data-cc-slug="last-drop" data-cc-total="1">
 <nav><div class="wrap"><a class="logo d" href="../../"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="#e8381b" stroke="#111" stroke-width="3"/><path d="M11 29V11h6v18zM20 29V11h5q8 0 8 9t-8 9z" fill="#fff"/><path d="M24 16v8q3 0 3-4t-3-4z" fill="#e8381b"/></svg>Inkdex</a><span style="display:flex;gap:8px"><a class="navlink" href="../../creators/">Creator Corner</a><a class="navlink" href="../../#browse">Browse</a></span></div></nav>
 <main class="wrap">
 <style>.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 16px;margin:0;padding:0;list-style:none}
@@ -63,15 +63,38 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 .rnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:820px;margin:20px auto}.rnav a{font-weight:900;border:3px solid var(--edge);border-radius:999px;padding:8px 18px;text-decoration:none}
 .note{font-size:14px;color:var(--soft)}
 .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}.packs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);text-decoration:none;box-shadow:5px 5px 0 var(--edge);transition:transform .15s}
-.packs a:hover{transform:translate(-2px,-2px)}.packs .cn{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:30px}.packs b{margin-top:6px;background:var(--red);color:#fff;border-radius:999px;padding:4px 16px}.packs i{position:absolute;top:-12px;right:10px;background:#ffcc00;color:#111;border:2px solid #111;border-radius:6px;font-style:normal;font-weight:900;font-size:12px;padding:1px 8px}</style><p class="crumb"><a href="../../">Inkdex</a> / <a href="../../creators/">Creator Corner</a> / Last Drop</p>
+.packs a:hover{transform:translate(-2px,-2px)}.packs .cn{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:30px}.packs b{margin-top:6px;background:var(--red);color:#fff;border-radius:999px;padding:4px 16px}.packs i{position:absolute;top:-12px;right:10px;background:#ffcc00;color:#111;border:2px solid #111;border-radius:6px;font-style:normal;font-weight:900;font-size:12px;padding:1px 8px}.wbtn{display:inline-flex;align-items:center;gap:6px;font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:9px 18px;background:var(--bg);color:inherit;cursor:pointer;font-size:15px;text-decoration:none}
+.wbtn.on{background:#e8381b;border-color:#e8381b;color:#fff}.wacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eps{list-style:none;padding:0;margin:0;display:grid;gap:8px}.eps a{display:grid;grid-template-columns:88px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--bg2);text-decoration:none;color:inherit}
+.eps img{width:88px;height:62px;object-fit:cover;object-position:top;border-radius:8px;background:#ddd}.eps b{display:block}.eps small{opacity:.7}.eps .rd{font-size:13px;font-weight:700;color:#2bb24c;visibility:hidden}.eps li.read .rd{visibility:visible}.eps li.read a{opacity:.72}
+.epsh{display:flex;justify-content:space-between;align-items:center;gap:10px}.epsh button{background:none;border:0;color:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.rprog{position:fixed;left:0;top:0;height:4px;background:#e8381b;width:0;z-index:60;transition:width .1s}
+.rbar{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#111e;color:#fff;border-radius:999px;padding:6px;z-index:55;transition:transform .25s;box-shadow:0 6px 20px #0006;backdrop-filter:blur(6px)}
+.rbar.hide{transform:translate(-50%,140%)}.rbar a,.rbar button{color:#fff;background:none;border:0;font-weight:900;font-size:15px;padding:9px 14px;border-radius:999px;text-decoration:none;cursor:pointer}.rbar a:hover,.rbar button:hover{background:#fff2}.rbar .on{color:#ff6b6b}.rbar span{font-size:13px;opacity:.8;padding:0 6px}.rbar .off{opacity:.35;pointer-events:none}
+.rend{max-width:820px;margin:26px auto;text-align:center;background:var(--bg2);border-radius:18px;padding:22px}.rend h2{margin:0 0 6px}.rend .wacts{justify-content:center;margin-top:12px}
+.subs[hidden]{display:none}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}</style><p class="crumb"><a href="../../">Inkdex</a> / <a href="../../creators/">Creator Corner</a> / Last Drop</p>
 <section class="hero"><div class="cover"><img src="cover.svg" alt="Last Drop cover" width="600" height="900" style="width:100%;height:100%;object-fit:cover;display:block"></div><div>
 <h1 class="d">Last Drop<span class="tag">All ages</span></h1>
 <ul class="facts"><li>By Inkdex Studio</li><li>Fantasy</li><li>Slice of Life</li><li>Complete</li></ul>
 <p class="lede">In a city that ran out of color years ago, an apprentice ink-maker finds one last drop and has to decide what is worth spending it on.</p>
-<p><a class="cta" href="1/">Start reading →</a></p></div></section>
-<h2 class="d">Chapters</h2>
-<ul class="chap"><li><a href="1/"><span>Chapter 1: One-shot</span><span>4 pages →</span></a></li></ul>
-<p class="note">Last Drop is shared by its creator on Inkdex Creator Corner. All rights belong to Inkdex Studio.</p>
+<div class="wacts"><a class="cta" href="1/" data-continue>Start reading: Episode 1 →</a><button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div></div></section>
+<div class="epsh"><h2 class="d">Episodes (1)</h2></div>
+<ul class="eps"><li data-ep="1"><a href="1/"><img src="1/1.svg" alt="" loading="lazy" width="88" height="62"><span><b>Episode 1: One-shot</b><small>4 pages</small></span><span class="rd">✓ Read</span></a></li></ul>
+<p class="note">Last Drop is shared by its creator on Inkdex Creator Corner. All rights belong to Inkdex Studio.</p><script>(()=>{const K='inkdex.cc';const S=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();['subs','liked','read','last'].forEach(k=>S[k]=S[k]||{});const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const d=document.body.dataset,slug=d.ccSlug,total=+d.ccTotal||0,ep=+d.ccEp||0;
+const subB=document.querySelectorAll('[data-sub]'),likeB=document.querySelectorAll('[data-like]');
+const paint=()=>{subB.forEach(b=>{const on=slug in S.subs;b.classList.toggle('on',on);b.innerHTML=on?'✓ Subscribed':'＋ Subscribe'});likeB.forEach(b=>{const on=!!S.liked[slug];b.classList.toggle('on',on);b.innerHTML=(on?'♥':'♡')+(b.dataset.like==='full'?(on?' Liked':' Like'):'')})};
+subB.forEach(b=>b.onclick=()=>{if(slug in S.subs)delete S.subs[slug];else S.subs[slug]=total;save();paint()});
+likeB.forEach(b=>b.onclick=()=>{S.liked[slug]=!S.liked[slug];if(!S.liked[slug])delete S.liked[slug];save();paint()});
+if(slug){paint();if(slug in S.subs)S.subs[slug]=Math.max(S.subs[slug],total);save()}
+// Series page: read marks, continue button, sort.
+const eps=document.querySelector('.eps');if(eps){const rd=S.read[slug]||[];eps.querySelectorAll('li').forEach(li=>{if(rd.includes(+li.dataset.ep))li.classList.add('read')});const last=S.last[slug];const c=document.querySelector('[data-continue]');if(c&&last&&last<=total){const nxt=rd.includes(last)&&last<total?last+1:last;c.href=nxt+'/';c.textContent='Continue: Episode '+nxt+' →'}
+  const sb=document.querySelector('[data-sort]');if(sb)sb.onclick=()=>{[...eps.children].reverse().forEach(li=>eps.appendChild(li));sb.textContent=sb.textContent.includes('Newest')?'Oldest first':'Newest first'}}
+// Reader: progress, hide-on-scroll bar, mark as read.
+if(ep){S.last[slug]=ep;save();const bar=document.querySelector('.rbar'),pr=document.querySelector('.rprog');let ly=scrollY;const tick=()=>{const h=document.documentElement.scrollHeight-innerHeight,f=h>0?scrollY/h:1;pr.style.width=f*100+'%';if(bar){const dn=scrollY>ly+4,up=scrollY<ly-4,ft=document.querySelector('footer'),inFoot=ft&&ft.getBoundingClientRect().top<innerHeight-40;if(inFoot||dn&&scrollY>200)bar.classList.add('hide');else if(up)bar.classList.remove('hide')}ly=scrollY;if(f>.9){const r=S.read[slug]=S.read[slug]||[];if(!r.includes(ep)){r.push(ep);save()}}};addEventListener('scroll',tick,{passive:true});tick()}
+// Creator Corner home: subscriptions row with NEW badges.
+const sw=document.querySelector('.subs');if(sw){const W=JSON.parse(sw.dataset.works);const mine=W.filter(w=>w.slug in S.subs);if(mine.length){sw.hidden=false;sw.querySelector('ul').innerHTML=mine.map(w=>'<li>'+(w.n>S.subs[w.slug]?'<span class="newb">NEW</span>':'')+'<a href="../community/'+w.slug+'/"><img src="../community/'+w.slug+'/'+w.cover+'" alt="" loading="lazy" width="600" height="900"><b>'+w.title.replace(/[<&]/g,'')+'</b><small>'+w.n+' episode'+(w.n>1?'s':'')+'</small></a></li>').join('')}}
+})()</script>
 </main>
 <footer><div class="wrap">
 <p><b>Inkdex</b> is a manga discovery guide. We never host chapters of published series: every series links to official apps, publishers and stores, so creators get paid. Creator Corner hosts only original work shared by its own creators.</p>
