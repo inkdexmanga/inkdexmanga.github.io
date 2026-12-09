@@ -2,7 +2,7 @@
   "_help": "Where each anime stops in the manga. 'start' is the chapter to read next. Keep 'checked' current; the Monday task updates this when new seasons air.",
   "checked": "2026-12-09",
   "guides": [
-    { "title": "Chainsaw Man", "anime": "Season 1 (2022) and Chainsaw Man – The Movie: Reze Arc (2025)", "ends": "chapter 52", "start": 53, "complete": false,
+    { "title": "Chainsaw Man", "anime": "Season 1 (2022) and Chainsaw Man – The Movie: Reze Arc (2025)", "ends": "chapter 52", "start": 53, "complete": true, "lastChapter": 232,
       "note": "Season 1 adapts chapters 1–38 and the Reze Arc movie adapts the Bomb Girl arc up to chapter 52. Chapter 53 begins the International Assassins arc, which hasn't been animated yet." },
     { "title": "Demon Slayer", "anime": "Demon Slayer: Infinity Castle – Part 1 (2025)", "ends": "about chapter 157", "start": 158, "volume": 18, "complete": true, "lastChapter": 205,
       "note": "The first Infinity Castle movie stops around chapter 157. Start at chapter 158 (end of volume 18). If you want the whole final arc from the beginning, the Infinity Castle arc starts at chapter 140 in volume 16. The manga is complete at chapter 205 (volume 23)." },

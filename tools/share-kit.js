@@ -52,7 +52,7 @@ body{background:linear-gradient(160deg,${a},${b})}
 .sub{font-size:36px;font-weight:700;color:#cfcdc8}</style></head><body><div class="ht"></div>
 <div class="top"><div class="logo d"><i>ID</i>Inkdex</div><h1 class="d hook">Finished the ${esc(m.title)} anime?</h1></div>
 <div class="cv">${art(m)}</div>
-<div class="box"><div class="k">Start the manga at</div><div class="big d">Chapter <span>${g.start}</span></div><div class="sub">${g.volume ? `That's volume ${g.volume}. ` : ''}It picks up right where the anime stops.</div></div>
+<div class="box"><div class="k">Start the manga at</div><div class="big d">Chapter <span>${g.start}</span></div><div class="sub">${g.volume ? `That's volume ${g.volume}. ` : ''}${g.lastChapter ? `That's ${g.lastChapter - g.start + 1} chapters the anime hasn't covered, and the manga is complete at ${g.lastChapter}.` : 'It picks up right where the anime stops.'}</div></div>
 <div class="foot">Full guide: inkdexmanga.github.io</div></body></html>`;
 };
 
@@ -83,7 +83,7 @@ const SITE = 'https://inkdexmanga.github.io/';
 GUIDE.guides.filter(g => !g.full && byTitle(g.title)).forEach(g => {
   const m = byTitle(g.title), s = slug(m.title);
   jobs.push({ file: `start-${s}.jpg`, w: 1080, h: 1920, doc: guideSlide(g), group: 'Where to start the manga (TikTok, Reels, Stories)',
-    caption: `Finished the ${m.title} anime? Start the manga at chapter ${g.start}${g.volume ? ` (volume ${g.volume})` : ''} 📖 Full guide and legal places to read: ${SITE}anime-to-manga/${s}/ ${tag(m.title)} ${tag(m.title + 'manga')} #manga #anime #animetomanga #mangarecommendations #booktok` });
+    caption: `Finished the ${m.title} anime? Start the manga at chapter ${g.start}${g.volume ? ` (volume ${g.volume})` : ''}${g.lastChapter ? `. ${g.lastChapter - g.start + 1} chapters the anime hasn't touched, and the manga is finished at ${g.lastChapter}` : ''} 📖 Full guide and legal places to read: ${SITE}anime-to-manga/${s}/ ${tag(m.title)} ${tag(m.title + 'manga')} #manga #anime #animetomanga #mangarecommendations #booktok` });
 });
 OFF.filter(m => readersOf(m) >= 9000).sort((a, b) => readersOf(b) - readersOf(a)).slice(0, 10).forEach(m => {
   const picks = likeOf(m), s = slug(m.title);
