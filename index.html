@@ -362,7 +362,9 @@ footer li button:hover{color:#fff;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:22px;z-index:80;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);max-width:calc(100vw - 32px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:700px){.quizcta{grid-template-columns:1fr;box-shadow:5px 5px 0 var(--edge)}.qbody{padding:16px}.qfoot{padding:12px 16px}}
-@media(max-width:980px){.fcols{grid-template-columns:1fr 1fr}.navlinks .lbl{display:none}}
+@media(max-width:980px){.fcols{grid-template-columns:1fr 1fr}.navlinks .lbl{display:none}
+@media(max-width:440px){.navlinks a,.navlinks button{padding:0 7px}.navlinks{gap:0}}
+@media(max-width:360px){.navlinks .navtl{display:none}}}
 @media(max-width:860px){.spotgrid{grid-template-columns:1fr}.next{flex-direction:row;overflow-x:auto;scrollbar-width:none}.next h3{display:none}.nx{flex:0 0 240px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
  nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:10px}
@@ -455,7 +457,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
   <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters of published series: every title links to official apps, publishers and stores, so creators get paid. <a href="creators/">Creator Corner</a> hosts only original work shared by its own creators.</p><p><a href="anime-to-manga/">Anime to manga guides</a> · <a href="gifts/">Gift guide</a> · <a href="new/">New this season</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="takedown/">Copyright</a></p></div>
   <div><h2 class="fh">Support Inkdex</h2><p>Inkdex is free, with no sign-ups, and run by one person. If it helped you find something good, a tip keeps it going.</p><p><a class="tipbtn" href="https://cash.app/$ToshiRoshi" rel="noopener" target="_blank">💸 Tip on Cash App</a></p></div>
   <div><h2 class="fh">Genres</h2><ul id="fgen"></ul></div>
-  <div><h2 class="fh">Site</h2><ul><li><a href="my-data/">💾 Save my data</a></li><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
+  <div><h2 class="fh">Site</h2><ul><li><a href="#" data-install>📲 Get the app</a></li><li><a href="my-data/">💾 Save my data</a></li><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
   <div><h2 class="fh">Affiliate disclosure</h2><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
  </div>
  <div class="fbot"><span id="credit">Catalog data from the Kitsu public API. Titles and cover art belong to their creators and publishers.</span><span>© <span id="yr"></span> Inkdex</span></div>
@@ -1169,7 +1171,7 @@ async function boot(){
   renderSpot(0);
   applyTheme();renderForYou();renderContinue();initAuth();
   if(CONFIG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.goatcounter}.goatcounter.com/count`;document.head.appendChild(g)}
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});{const i=document.createElement('script');i.src='install.js';i.defer=true;document.body.appendChild(i)}
   await renderGrid();
   if(location.hash.startsWith('#m-'))openDetail(location.hash.slice(3));
 }
