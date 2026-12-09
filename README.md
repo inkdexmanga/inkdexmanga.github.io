@@ -99,3 +99,8 @@ Creator Corner, their profile and the home page with a 🚀 Boosted badge for 24
 creator per day, free. The owner can boost anything with no limit. Stored as `boostedAt` in
 `community/works.json` and `lastBoost` in `community/ledger.json`. Pages hide expired boosts in the
 browser, so they drop off on time even without a rebuild.
+
+## Trailers
+`data/trailers.json` maps a series title to a YouTube video ID, e.g. `"Frieren: Beyond Journey's End": "abcdEFGhijk"`.
+Only use videos from official channels (Crunchyroll, Netflix, Aniplex, TOHO, the studio). Series with an ID get an embedded
+player on their page; the rest get a "Watch the official trailer" button that opens a YouTube search.

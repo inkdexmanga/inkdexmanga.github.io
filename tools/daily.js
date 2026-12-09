@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write }) => {
+module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write, NO_ANIME = new Set(), TRAILERS = {} }) => {
   const rel = '../', url = SITE + 'daily/';
   const h = s => crypto.createHash('sha1').update('inkdex-daily|' + s).digest('hex').slice(0, 10);
   // Cover with the title hidden; file names are hashed so they don't give the answer away.
@@ -17,7 +17,7 @@ module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write }) => {
     const words = m.title.split(/[\s:]+/).filter(w => w.length > 3).map(w => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
     let blurb = m.blurb;
     words.forEach(w => { blurb = blurb.replace(new RegExp(w, 'gi'), '▇▇▇'); });
-    return { t: m.title, s: m.slug, a: m.author, y: m.year, g: m.genres, st: m.status || 'Unknown', v: m.vols || 0, p: PUBNAME[m.pub] || 'Other', b: blurb, f };
+    return { t: m.title, s: m.slug, a: m.author, y: m.year, g: m.genres, st: m.status || 'Unknown', v: m.vols || 0, p: PUBNAME[m.pub] || 'Other', b: blurb, f, an: NO_ANIME.has(m.title) ? 0 : 1, yt: /^[\w-]{11}$/.test(TRAILERS[m.title] || '') ? TRAILERS[m.title] : '' };
   });
   const enc = Buffer.from(JSON.stringify(data)).toString('base64');
   const body = `<style>
@@ -34,7 +34,12 @@ module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write }) => {
 .dguesses .nm{font-weight:900;display:block;margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ccc;color:#111}
 .chip.y{background:#2bb24c;color:#fff}.chip.m{background:#f5b400;color:#111}.chip.n{background:#9aa0a6;color:#fff}
 .dend{text-align:center;border:3px solid var(--edge,#111);border-radius:18px;padding:18px;margin:16px 0;background:var(--card,#fff);box-shadow:5px 5px 0 var(--edge,#111)}.dend[hidden]{display:none}
-.dend img{width:130px;border:3px solid #111;border-radius:6px}.dend h2{margin:6px 0}.dbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.flip{width:130px;height:195px;margin:0 auto;perspective:800px}.flip>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:dflip 1s .3s ease-in-out forwards}
+.flip img{position:absolute;inset:0;width:100%;height:100%;border:3px solid #111;border-radius:6px;backface-visibility:hidden;box-sizing:border-box}.flip .bk{transform:rotateY(180deg)}
+@keyframes dflip{to{transform:rotateY(180deg)}}.dshake{animation:dshake .45s}@keyframes dshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.dconf{position:fixed;top:-12px;width:10px;height:14px;z-index:90;pointer-events:none;animation:dfall linear forwards}@keyframes dfall{to{transform:translateY(105vh) rotate(720deg)}}
+.dbtn.yt{background:#ff0033}
+@media(prefers-reduced-motion:reduce){.flip>div{animation:none;transform:rotateY(180deg)}.dshake,.dconf{animation:none;display:none}}.dend h2{margin:6px 0}.dbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .dstats{display:flex;justify-content:center;gap:18px;margin:12px 0}.dstats div{text-align:center}.dstats b{display:block;font-size:26px;font-family:"Dela Gothic One","Arial Black",sans-serif}.dstats small{opacity:.75}
 .dtries{text-align:center;font-weight:700;margin:6px 0 10px}.dmode{text-align:center;font-weight:900;color:#e8381b}
 </style>
@@ -82,11 +87,12 @@ function render(){const shown=G.done?CLUES.length:Math.min(CLUES.length,G.g.leng
 function grid(){return G.g.map(t=>t===ans.t?'🟩':t==='—'?'⬛':(()=>{const g=D.find(x=>x.t===t);return g&&chips(g).some(c=>c[0]!=='n')?'🟨':'🟥'})()).join('')}
 function endHTML(){const st=practice?'':'<div class="dstats"><div><b>'+(S.played||0)+'</b><small>Played</small></div><div><b>'+(S.played?Math.round(100*(S.won||0)/S.played):0)+'%</b><small>Won</small></div><div><b>'+(S.streak||0)+'</b><small>Streak 🔥</small></div><div><b>'+(S.best||0)+'</b><small>Best</small></div></div>';
   const nx=new Date();nx.setHours(24,0,0,0);const hrs=Math.max(0,Math.ceil((nx-Date.now())/36e5));
-  return'<img src="a/'+ans.f+'" alt="" width="130" height="195"><h2 class="d">'+(G.won?'You got it! 🎉':'The answer was')+'</h2><p style="font-size:20px;font-weight:900;margin:0">'+E(ans.t)+'</p><p style="margin:4px 0">'+E(ans.a)+' · '+ans.y+'</p>'+st+'<p style="font-size:24px;margin:6px 0">'+grid()+'</p>'+
-  '<div class="dbtns">'+(practice?'':'<button class="dbtn" id="dShare" type="button">📤 Share result</button>')+'<a class="dbtn alt" href="../manga/'+ans.s+'/">Where to read it →</a><button class="dbtn alt" id="dPrac" type="button">🎲 Practice round</button></div>'+(practice?'':'<p class="note" style="margin-top:12px">Next mystery manga in about '+hrs+' hour'+(hrs===1?'':'s')+'. Come back to keep your streak!</p>')}
-function finish(won){G.done=true;G.won=won;if(!practice){S.played=(S.played||0)+1;if(won){S.won=(S.won||0)+1;S.dist[G.g.length]=(S.dist[G.g.length]||0)+1;S.streak=S.lastWin===N-1?(S.streak||0)+1:1;S.lastWin=N;S.best=Math.max(S.best||0,S.streak)}else{S.streak=0;S.dist[0]++}save()}render()}
+  return'<div class="flip"><div><img src="a/'+ans.f+'" alt="" width="130" height="195"><img class="bk" src="../covers/'+ans.s+'.svg" alt="'+E(ans.t)+' cover" width="130" height="195"></div></div><h2 class="d">'+(G.won?'You got it! 🎉':'The answer was')+'</h2><p style="font-size:20px;font-weight:900;margin:0">'+E(ans.t)+'</p><p style="margin:4px 0">'+E(ans.a)+' · '+ans.y+'</p>'+st+'<p style="font-size:24px;margin:6px 0">'+grid()+'</p>'+
+  '<div class="dbtns">'+(practice?'':'<button class="dbtn" id="dShare" type="button">📤 Share result</button>')+''+(ans.an?'<a class="dbtn yt" href="'+(ans.yt?'https://www.youtube.com/watch?v='+ans.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent(ans.t+' anime official trailer'))+'" target="_blank" rel="noopener">▶ Watch the trailer</a>':'')+'<a class="dbtn alt" href="../manga/'+ans.s+'/">Where to read it →</a><button class="dbtn alt" id="dPrac" type="button">🎲 Practice round</button></div>'+(practice?'':'<p class="note" style="margin-top:12px">Next mystery manga in about '+hrs+' hour'+(hrs===1?'':'s')+'. Come back to keep your streak!</p>')}
+function confetti(){const C=['#e8381b','#ffcc00','#2bb24c','#3a86ff','#9b5de5','#ff7a00'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='dconf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%C.length];d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';d.style.borderRadius=i%3?'2px':'50%';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+function finish(won){G.done=true;G.won=won;if(won)setTimeout(confetti,250);if(!practice){S.played=(S.played||0)+1;if(won){S.won=(S.won||0)+1;S.dist[G.g.length]=(S.dist[G.g.length]||0)+1;S.streak=S.lastWin===N-1?(S.streak||0)+1:1;S.lastWin=N;S.best=Math.max(S.best||0,S.streak)}else{S.streak=0;S.dist[0]++}save()}render()}
 function guess(t){if(G.done)return;if(t!=='—'){const g=D.find(x=>x.t.toLowerCase()===t.toLowerCase());if(!g){toast('Pick a title from the list');return}if(G.g.includes(g.t)){toast('You already guessed that');return}t=g.t}
-  G.g.push(t);$('#dIn').value='';$('#dSug').hidden=true;if(!practice)save();if(t===ans.t)finish(true);else if(G.g.length>=MAX)finish(false);else render()}
+  G.g.push(t);$('#dIn').value='';$('#dSug').hidden=true;if(!practice)save();if(t===ans.t)finish(true);else if(G.g.length>=MAX)finish(false);else{render();const li=$('#dGuesses li');if(li){li.classList.add('dshake')}}}
 function toast(t){const p=$('#dTries'),o=p.textContent;p.textContent=t;setTimeout(()=>{if(p.textContent===t)p.textContent=o},1600)}
 // Autocomplete
 const inp=$('#dIn'),sug=$('#dSug');let hi=0,list=[];

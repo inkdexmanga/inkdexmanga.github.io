@@ -25,6 +25,16 @@ const READERS = fs.existsSync(path.join(root, 'data', 'readers.json')) ? JSON.pa
 const readersOf = m => (READERS[m.title] || {}).readers || 0;
 const readJSON = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const GUIDE = readJSON('data/anime-guide.json');
+// Official trailers (YouTube IDs from official channels only). Series without one get a YouTube search button.
+const TRAILERS = readJSON('data/trailers.json');
+const ytId = m => /^[\w-]{11}$/.test(TRAILERS[m.title] || '') ? TRAILERS[m.title] : '';
+const ytSearch = m => 'https://www.youtube.com/results?search_query=' + enc(m.title + ' anime official trailer');
+const trailerBlock = m => {
+  if (NO_ANIME.has(m.title)) return '';
+  const id = ytId(m);
+  if (!id) return `<p><a class="trl" href="${ytSearch(m)}" target="_blank" rel="noopener">▶ Watch the official ${esc(m.title)} anime trailer</a></p>`;
+  return `<div class="box yt"><h2 class="d" style="margin-top:0">▶ ${esc(m.title)} official trailer</h2><button type="button" class="ytf" data-yt="${id}" aria-label="Play the ${esc(m.title)} trailer"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span>▶</span></button></div><script>document.querySelectorAll('.ytf').forEach(b=>b.onclick=()=>{b.outerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+b.dataset.yt+'?autoplay=1&rel=0" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>'})</script>`;
+};
 const NEWS = readJSON('data/new.json');
 const guideOf = m => GUIDE.guides.find(x => x.title === m.title);
 const amazon = q => `https://www.amazon.com/s?k=${enc(q)}&tag=${enc(CONFIG.amazonTag)}`;
@@ -58,7 +68,15 @@ nav{border-bottom:3px solid var(--edge)}nav .wrap{display:flex;align-items:cente
 .navlink{white-space:nowrap;font-weight:700;text-decoration:none;border:2.5px solid var(--edge);border-radius:999px;padding:6px 16px}
 .crumb{font-size:14px;color:var(--soft);margin:22px 0 10px}.crumb a{color:var(--soft)}
 .hero{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-bottom:30px}
-.cover{aspect-ratio:2/3;border:4px solid var(--edge);box-shadow:10px 10px 0 var(--edge);overflow:hidden}.cover svg{width:100%;height:100%;display:block}
+.cover{aspect-ratio:2/3;border:4px solid var(--edge);box-shadow:10px 10px 0 var(--edge);overflow:hidden;position:relative}
+.trl{display:inline-flex;align-items:center;gap:8px;font-weight:900;background:#ff0033;color:#fff!important;text-decoration:none;border:3px solid var(--edge);border-radius:999px;padding:10px 18px;box-shadow:4px 4px 0 var(--edge);transition:transform .15s}.trl:hover{transform:translate(-2px,-2px)}
+.yt{margin-top:22px}.ytf{position:relative;display:block;width:100%;max-width:720px;aspect-ratio:16/9;padding:0;border:3px solid var(--edge);border-radius:12px;overflow:hidden;cursor:pointer;background:#000}.ytf img{width:100%;height:100%;object-fit:cover;display:block}.ytf span{position:absolute;inset:0;margin:auto;width:84px;height:58px;border-radius:16px;background:#ff0033;color:#fff;font-size:28px;display:grid;place-items:center}
+.yt iframe{width:100%;max-width:720px;aspect-ratio:16/9;border:3px solid var(--edge);border-radius:12px;display:block}
+@media(prefers-reduced-motion:no-preference){
+.hero .cover{animation:cvfloat 6s ease-in-out infinite}.hero .cover svg{animation:cvzoom 14s ease-in-out infinite alternate}
+.hero .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:cvshine 5s ease-in-out 1s infinite;pointer-events:none}
+.grid a:hover .cv svg,.rank .cv:hover svg{transform:scale(1.07)}.grid .cv svg,.rank .cv svg{transition:transform .4s}
+@keyframes cvfloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-1deg)}}@keyframes cvzoom{from{transform:scale(1)}to{transform:scale(1.08)}}@keyframes cvshine{0%,60%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}}.cover svg{width:100%;height:100%;display:block}
 h1{font-size:clamp(30px,4.6vw,48px);line-height:1.06;margin:0 0 14px;text-wrap:balance}h1 span{color:var(--red)}
 h2{font-size:clamp(22px,2.6vw,28px);line-height:1.1;margin:38px 0 12px}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}.facts li{border:2px solid var(--edge);border-radius:8px;padding:3px 11px;font-size:14px;font-weight:700;background:var(--card)}
@@ -151,7 +169,9 @@ function seriesPage(m) {
 <ul class="facts">${[m.author && 'By ' + m.author, m.year && 'Since ' + m.year, m.status, m.vols ? m.vols + (m.vols === 1 ? ' volume' : ' volumes') : '', pub, readersOf(m) ? readersOf(m).toLocaleString('en-US') + ' readers' : ''].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
 <p class="lede">${esc(m.blurb)}</p>
 <p>${esc(intro)}</p>
+${ytId(m) ? '' : trailerBlock(m)}
 </div></div>
+${ytId(m) ? trailerBlock(m) : ''}
 <div class="box"><h2 class="d" style="margin-top:0">Official ways to read</h2><ul class="plats">${plats.map(p => `<li><a class="btn ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><span aria-hidden="true">↗</span></a></li>`).join('')}</ul><p class="disc">Store links may be affiliate links. Reading through official sources supports the creator.</p></div>
 ${guideOf(m) ? `<div class="box" style="margin-top:22px"><h2 class="d" style="margin-top:0">Watched the anime?</h2><p class="lede" style="margin:0 0 10px">${guideOf(m).full ? `The anime covers the whole manga. <b>Read from chapter 1</b> for the original version.` : `The anime ends at ${esc(guideOf(m).ends)}. <b>Start the manga at chapter ${guideOf(m).start}</b>${guideOf(m).volume ? ` (volume ${guideOf(m).volume})` : ''}.`}</p><p style="margin:0"><a href="${rel}anime-to-manga/${m.slug}/"><b>Full anime-to-manga guide →</b></a></p></div>` : ''}
 <div class="ad">Ad space</div>
@@ -560,7 +580,7 @@ write(path.join(root, 'takedown', 'index.html'), policy('takedown', 'Copyright &
 OFF.forEach(m => write(path.join(root, 'covers', m.slug + '.svg'), art(m).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
 write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SITE, SUBMIT }));
 write(path.join(root, 'my-data', 'index.html'), require('./my-data.js')({ page, SITE, FIREBASE: CONFIG.firebase }));
-write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page, esc, SITE, art, PUBNAME, root, write }));
+write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page, esc, SITE, art, PUBNAME, root, write, NO_ANIME, TRAILERS }));
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
