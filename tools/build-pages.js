@@ -209,6 +209,13 @@ write(path.join(root, 'manga', 'index.html'), indexPage());
 // ===== Creator Corner: original works posted by their creators =====
 const SUBMIT = 'https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new?template=submit-manga.yml';
 const WORKS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'works.json'), 'utf8'));
+// Boosts: a creator's `/boost` puts a series on top of every feed for 24 hours. Pages also
+// re-check expiry in the browser, so a boost drops off on time even between rebuilds.
+const BOOST_MS = 24 * 3600 * 1000, NOW = Date.now();
+const boostEnd = w => w.boostedAt ? Date.parse(w.boostedAt) + BOOST_MS : 0;
+const boosted = w => boostEnd(w) > NOW;
+const feed = ws => ws.map((w, i) => [w, i]).sort(([a, ia], [b, ib]) => (boosted(b) - boosted(a)) || (boosted(a) ? boostEnd(b) - boostEnd(a) : 0) || ib - ia).map(([w]) => w);
+const FEED = feed(WORKS);
 const CC_CSS = `.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 16px;margin:0;padding:0;list-style:none}
 .wk a{text-decoration:none;display:block}.wk img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge);display:block;transition:transform .25s,box-shadow .25s;background:var(--bg2)}
 .wk a:hover img{transform:translate(-3px,-4px);box-shadow:6px 6px 0 var(--red)}.wk b{display:block;margin-top:8px;line-height:1.25}.wk small{color:var(--soft)}
@@ -234,7 +241,7 @@ const CC_X_CSS = `.wbtn{display:inline-flex;align-items:center;gap:6px;font-weig
 .rbar{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#111e;color:#fff;border-radius:999px;padding:6px;z-index:55;transition:transform .25s;box-shadow:0 6px 20px #0006;backdrop-filter:blur(6px)}
 .rbar.hide{transform:translate(-50%,140%)}.rbar a,.rbar button{color:#fff;background:none;border:0;font-weight:900;font-size:15px;padding:9px 14px;border-radius:999px;text-decoration:none;cursor:pointer}.rbar a:hover,.rbar button:hover{background:#fff2}.rbar .on{color:#ff6b6b}.rbar span{font-size:13px;opacity:.8;padding:0 6px}.rbar .off{opacity:.35;pointer-events:none}
 .rend{max-width:820px;margin:26px auto;text-align:center;background:var(--bg2);border-radius:18px;padding:22px}.rend h2{margin:0 0 6px}.rend .wacts{justify-content:center;margin-top:12px}
-.subs[hidden]{display:none}.aitag{display:inline-block;font:700 13px system-ui,sans-serif;background:#9b5de5;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}.aib{position:absolute;top:8px;right:8px;background:#9b5de5;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}.cmts{max-width:820px;margin:30px auto 0}.prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0 20px}.prof img{width:96px;height:96px;border-radius:50%;border:4px solid var(--edge,#111);background:var(--bg2)}.prof h1{margin:0}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}`;
+.bstb{display:none;position:absolute;top:8px;left:8px;background:#ff7a00;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2;box-shadow:0 2px 6px #0004}.wk li.boosted .bstb,.ccw li.boosted .bstb{display:block}.wk li.boosted>a img{outline:4px solid #ff7a00;outline-offset:-4px}.btag{display:inline-block;font:700 13px system-ui,sans-serif;background:#ff7a00;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}.btag[hidden]{display:none}.subs[hidden]{display:none}.aitag{display:inline-block;font:700 13px system-ui,sans-serif;background:#9b5de5;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}.aib{position:absolute;top:8px;right:8px;background:#9b5de5;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}.cmts{max-width:820px;margin:30px auto 0}.prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0 20px}.prof img{width:96px;height:96px;border-radius:50%;border:4px solid var(--edge,#111);background:var(--bg2)}.prof h1{margin:0}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}`;
 const CC_X_JS = `<script>(()=>{const K='inkdex.cc';const S=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();['subs','liked','read','last'].forEach(k=>S[k]=S[k]||{});const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const d=document.body.dataset,slug=d.ccSlug,total=+d.ccTotal||0,ep=+d.ccEp||0;
 const subB=document.querySelectorAll('[data-sub]'),likeB=document.querySelectorAll('[data-like]');
@@ -247,11 +254,14 @@ const eps=document.querySelector('.eps');if(eps){const rd=S.read[slug]||[];eps.q
   const sb=document.querySelector('[data-sort]');if(sb)sb.onclick=()=>{[...eps.children].reverse().forEach(li=>eps.appendChild(li));sb.textContent=sb.textContent.includes('Newest')?'Oldest first':'Newest first'}}
 // Reader: progress, hide-on-scroll bar, mark as read.
 if(ep){S.last[slug]=ep;save();const bar=document.querySelector('.rbar'),pr=document.querySelector('.rprog');let ly=scrollY;const tick=()=>{const h=document.documentElement.scrollHeight-innerHeight,f=h>0?scrollY/h:1;pr.style.width=f*100+'%';if(bar){const dn=scrollY>ly+4,up=scrollY<ly-4,ft=document.querySelector('footer'),inFoot=ft&&ft.getBoundingClientRect().top<innerHeight-40;if(inFoot||dn&&scrollY>200)bar.classList.add('hide');else if(up)bar.classList.remove('hide')}ly=scrollY;if(f>.9){const r=S.read[slug]=S.read[slug]||[];if(!r.includes(ep)){r.push(ep);save()}}};addEventListener('scroll',tick,{passive:true});tick()}
+// Boosts: drop expired ones and keep active ones on top.
+document.querySelectorAll('[data-feed]').forEach(ul=>{const t=Date.now(),li=[...ul.children],on=l=>+(l.dataset.boost||0)>t;li.forEach(l=>l.classList.toggle('boosted',on(l)));li.map((l,i)=>[l,i]).sort((a,b)=>(on(b[0])-on(a[0]))||(on(a[0])?b[0].dataset.boost-a[0].dataset.boost:0)||a[1]-b[1]).forEach(([l])=>ul.appendChild(l))});
+document.querySelectorAll('.btag[data-boost]').forEach(b=>b.hidden=+b.dataset.boost<=Date.now());
 // Creator Corner home: subscriptions row with NEW badges.
 const sw=document.querySelector('.subs');if(sw){const W=JSON.parse(sw.dataset.works);const mine=W.filter(w=>w.slug in S.subs);if(mine.length){sw.hidden=false;sw.querySelector('ul').innerHTML=mine.map(w=>'<li>'+(w.n>S.subs[w.slug]?'<span class="newb">NEW</span>':'')+'<a href="../community/'+w.slug+'/"><img src="../community/'+w.slug+'/'+w.cover+'" alt="" loading="lazy" width="600" height="900"><b>'+w.title.replace(/[<&]/g,'')+'</b><small>'+w.n+' episode'+(w.n>1?'s':'')+'</small></a></li>').join('')}}
 })()</script>`;
 const ccPage = o => page({ ...o, body: `<style>${CC_CSS}${CC_X_CSS}</style>` + o.body + CC_X_JS });
-const workCard = (w, rel) => `<li>${w.ai ? '<span class="aib">✨ AI</span>' : ''}<a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
+const workCard = (w, rel) => `<li${w.boostedAt ? ` data-boost="${boostEnd(w)}"${boosted(w) ? ' class="boosted"' : ''}` : ''}><span class="bstb">🚀 Boosted</span>${w.ai ? '<span class="aib">✨ AI</span>' : ''}<a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
 const profSlug = w => w.submitter ? w.submitter.toLowerCase() : '';
 // Links the creator's name to their Inkdex profile page when we know who submitted it.
 const credit = (w, rel = '') => w.submitter && rel ? `<a href="${rel}creators/${profSlug(w)}/">${esc(w.creator)}</a>` : w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
@@ -278,7 +288,7 @@ function creatorsPage() {
 <p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a> <a class="cta" href="${rel}studio/" style="background:#111">🎨 No art app? Draw it in Inkdex Studio</a></p>
 <section class="subs" hidden data-works="${esc(JSON.stringify(WORKS.map(w => ({ slug: w.slug, title: w.title, cover: w.cover, n: w.chapters.length }))))}"><h2 class="d">Your subscriptions</h2><ul class="wk"></ul></section>
 <h2 class="d">Read now</h2>
-<ul class="wk">${WORKS.map(w => workCard(w, rel)).join('')}</ul>
+<ul class="wk" data-feed>${FEED.map(w => workCard(w, rel)).join('')}</ul>
 <h2 class="d" id="rules">Requirements</h2>
 <p>Every submission is checked by hand before it goes live. To be accepted, your work must meet all of these:</p>
 <ol class="rules">
@@ -290,6 +300,8 @@ function creatorsPage() {
 <li><b>You are 13 or older</b>If you're under 18, a parent or guardian needs to be OK with you submitting.</li>
 <li><b>You keep your rights</b>Your work stays yours. Submitting just gives Inkdex permission to show it for free with your name on it. You can ask for it to be taken down at any time, and it will be.</li>
 </ol>
+<h2 class="d" id="boost">🚀 Boost your series</h2>
+<div class="howbuy"><b>Get seen first, free, once a day.</b><ol><li>Open your submission on GitHub (the link is in your "Published 🎉" message).</li><li>Comment <b>/boost</b>.</li><li>Your series jumps to the top of Creator Corner and the Inkdex home page with a 🚀 Boosted badge for 24 hours.</li></ol>Each creator gets <b>one boost per day</b>. Come back tomorrow to boost again.</div>
 ${coinsSection()}
 <h2 class="d">How to submit</h2>
 <ol>
@@ -308,12 +320,13 @@ function workPage(w) {
   const rel = '../../', url = SITE + `community/${w.slug}/`;
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / ${esc(w.title)}</p>
 <section class="hero"><div class="cover"><img src="${w.cover}" alt="${esc(w.title)} cover" width="600" height="900" style="width:100%;height:100%;object-fit:cover;display:block"></div><div>
-<h1 class="d">${esc(w.title)}<span class="tag">${esc(w.rating)}</span>${aiTag(w)}</h1>
+<h1 class="d">${esc(w.title)}<span class="tag">${esc(w.rating)}</span>${aiTag(w)}${w.boostedAt ? `<span class="btag" data-boost="${boostEnd(w)}"${boosted(w) ? '' : ' hidden'}>🚀 Boosted</span>` : ''}</h1>
 <ul class="facts"><li>By ${credit(w, rel)}</li>${w.genres.map(g => `<li>${esc(g)}</li>`).join('')}<li>${esc(w.status || 'Ongoing')}</li></ul>
 <p class="lede">${esc(w.blurb)}</p>
 <div class="wacts"><a class="cta" href="1/" data-continue>Start reading: Episode 1 →</a><button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div></div></section>
 <div class="epsh"><h2 class="d">Episodes (${w.chapters.length})</h2>${w.chapters.length > 2 ? '<button type="button" data-sort>Newest first</button>' : ''}</div>
 <ul class="eps">${w.chapters.map((c, i) => `<li data-ep="${i + 1}"><a href="${i + 1}/"><img src="${i + 1}/${c.pages[0]}" alt="" loading="lazy" width="88" height="62"><span><b>Episode ${i + 1}: ${esc(c.title)}</b><small>${c.pages.length} pages</small></span><span class="rd">✓ Read</span></a></li>`).join('')}</ul>
+${w.issue ? `<p class="note">Made ${esc(w.title)}? <a href="https://github.com/inkdexmanga/inkdexmanga.github.io/issues/${w.issue}" rel="noopener" target="_blank">Comment <b>/boost</b> on your submission</a> once a day to put it at the top of Creator Corner. <a href="${rel}creators/#boost">How boosts work</a></p>` : ''}
 <p class="note">${esc(w.title)} is shared by its creator on Inkdex Creator Corner. All rights belong to ${esc(w.creator)}.</p>
 ${comments()}`;
   return ccPage({ title: `Read ${w.title} by ${w.creator} free | Inkdex Creator Corner`, desc: `${w.blurb} Read it free on Inkdex Creator Corner.`, url, rel, body, bodyAttrs: ` data-cc-slug="${esc(w.slug)}" data-cc-total="${w.chapters.length}"`, jsonld: [{ '@context': 'https://schema.org', '@type': 'ComicSeries', name: w.title, author: { '@type': 'Person', name: w.creator }, description: w.blurb, genre: w.genres, url, isAccessibleForFree: true }] });
@@ -344,7 +357,7 @@ function profilePage(login, ws) {
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / ${esc(w0.creator)}</p>
 <div class="prof"><img src="https://github.com/${encodeURIComponent(login)}.png?size=192" alt="" width="96" height="96" loading="lazy"><div><h1 class="d">${esc(w0.creator)}</h1><p class="note" style="margin:4px 0">${ws.length} series · ${eps} episode${eps === 1 ? '' : 's'} on Inkdex</p>${link ? `<p style="margin:6px 0 0"><a class="wbtn" href="${esc(link)}" rel="noopener ugc" target="_blank">Follow ${esc(w0.creator)} ↗</a></p>` : ''}</div></div>
 ${about ? `<p class="lede">${esc(about)}</p>` : ''}
-<h2 class="d">Series</h2><ul class="wk">${ws.map(w => workCard(w, rel)).join('')}</ul>
+<h2 class="d">Series</h2><ul class="wk" data-feed>${feed(ws).map(w => workCard(w, rel)).join('')}</ul>
 <p class="note">Want your own page like this? <a href="${rel}studio/">Make a comic</a> and post it on <a href="${rel}creators/">Creator Corner</a>.</p>`;
   return ccPage({ title: `${w0.creator}: Comics on Inkdex Creator Corner`, desc: `Read ${list(ws.map(w => w.title))} by ${w0.creator}, free on Inkdex Creator Corner.${about ? ' ' + about : ''}`.slice(0, 300), url, rel, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: w0.creator, url } }] });
 }
@@ -520,7 +533,7 @@ const links = `<!--seo-links-->${guideChips}<section class="seo" aria-label="All
 let home = html.replace(/\s*<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
 home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, v.mal ? { readers: v.readers, mal: v.mal } : { readers: v.readers, kitsu: v.kitsu }]))).replace(/</g, '\\u003c') + '/*/readers*/');
 home = home.replace(/\s*<!--cc-->[\s\S]*?<!--\/cc-->/, '');
-const ccBlock = `<!--cc--><section class="ccb" aria-label="Creator Corner"><div><h2 class="d">Creator Corner</h2><p>Original manga by independent creators, free to read right here. Made your own? Post it for readers to find.</p><div class="btns"><a href="creators/">Read now</a><a href="creators/#rules">Post your manga</a></div></div><ul class="ccw">${WORKS.slice(-2).map(w => `<li><a href="community/${w.slug}/"><img src="community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"></a></li>`).join('')}<li class="add"><a href="creators/#rules"><span>+ Your manga here</span></a></li></ul></section><!--/cc-->`;
+const ccBlock = `<!--cc--><section class="ccb" aria-label="Creator Corner"><div><h2 class="d">Creator Corner</h2><p>Original manga by independent creators, free to read right here. Made your own? Post it for readers to find.</p><div class="btns"><a href="creators/">Read now</a><a href="creators/#rules">Post your manga</a></div></div><ul class="ccw">${FEED.slice(0, 2).map(w => `<li style="position:relative">${boosted(w) ? `<span data-boost="${boostEnd(w)}" style="position:absolute;top:-8px;left:-6px;z-index:2;background:#ff7a00;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;border:2px solid #111">🚀 Boosted</span>` : ''}<a href="community/${w.slug}/"><img src="community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"></a></li>`).join('')}<li class="add"><a href="creators/#rules"><span>+ Your manga here</span></a></li></ul><script>document.querySelectorAll('.ccw [data-boost]').forEach(b=>{if(+b.dataset.boost<=Date.now())b.remove()})</script></section><!--/cc-->`;
 home = home.replace('<div class="ad" data-ad="footer">', ccBlock + '\n ' + links + '\n <div class="ad" data-ad="footer">');
 fs.writeFileSync(path.join(root, 'index.html'), home);
 console.log(`Built ${OFF.length} series pages, ${GENRES.length} genre pages, an A-Z index and a sitemap of ${urls.length} URLs.`);

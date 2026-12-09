@@ -2,6 +2,8 @@
 // Creator Corner bot, run by GitHub Actions.
 //   node tools/submission.js check    -> checks a new or edited submission and replies with a checklist
 //   node tools/submission.js publish  -> publishes an approved submission to the site
+//   node tools/submission.js grant    -> owner's `/coins N` comment adds coins
+//   node tools/submission.js boost    -> creator's `/boost` comment puts their series at the top of the feeds for 24 hours
 // Reads the issue from GITHUB_EVENT_PATH and talks to GitHub with GITHUB_TOKEN. No dependencies.
 const fs = require('fs');
 const path = require('path');
@@ -260,7 +262,7 @@ async function finish(works, worksPath, c, slug, what) {
   git('add', '-A'); git('commit', '-q', '-m', `Creator Corner: publish ${what}${c.form.title} (#${issue.number})`);
   git('pull', '--rebase', '-q', 'origin', 'main'); git('push', '-q', 'origin', 'HEAD:main');
   const live = `${SITE}community/${slug}/`;
-  await upsertComment(`## Published 🎉\n\n${what ? what[0].toUpperCase() + what.slice(1) : ''}**${c.form.title}** is now live on Inkdex Creator Corner:\n${live}\n\nIt can take a couple of minutes to appear. Share the link with your readers! To add the next chapter, submit it from this same GitHub account with the exact same title (the cover image can be the same). To have your work taken down at any time, open a new issue and ask.`);
+  await upsertComment(`## Published 🎉\n\n${what ? what[0].toUpperCase() + what.slice(1) : ''}**${c.form.title}** is now live on Inkdex Creator Corner:\n${live}\n\nIt can take a couple of minutes to appear. Share the link with your readers! 🚀 **Boost it:** comment `/boost` on this issue once a day to put your series at the top of Creator Corner for 24 hours. To add the next chapter, submit it from this same GitHub account with the exact same title (the cover image can be the same). To have your work taken down at any time, open a new issue and ask.`);
   await setLabel('published', ['checks-passed']);
   await gh('PATCH', `/issues/${issue.number}`, { state: 'closed', state_reason: 'completed' });
 }
@@ -284,8 +286,42 @@ async function runGrant() {
   if (who === issue.user.login.toLowerCase() && issue.state === 'open') await runCheck();
 }
 
+// Creator command: `/boost` on your own submission puts that series at the top of every
+// Creator Corner feed for 24 hours. Each creator gets one boost per day, free.
+const BOOST_MS = 24 * 3600 * 1000;
+async function runBoost() {
+  const who = ((event.comment && event.comment.user && event.comment.user.login) || '').toLowerCase();
+  const author = issue.user.login.toLowerCase();
+  const say = body => gh('POST', `/issues/${issue.number}/comments`, { body });
+  if (who !== author && who !== ownerLogin()) return say(`Only @${issue.user.login}, who submitted this series, can boost it.`);
+  const worksPath = path.join(root, 'community', 'works.json');
+  const works = JSON.parse(fs.readFileSync(worksPath, 'utf8'));
+  const title = (field(parseForm(issue.body || ''), 'title') || '').trim().toLowerCase();
+  const w = works.find(x => x.issue === issue.number) || works.find(x => (x.submitter || '').toLowerCase() === author && x.title.toLowerCase() === title);
+  if (!w) return say(`🚀 Boosts are for published series. Once **this** submission is approved and live, comment \`/boost\` here.`);
+  const ledger = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+  const me = ledger[author] || { freeUsed: false, spent: 0 };
+  const now = Date.now(), wait = me.lastBoost ? Date.parse(me.lastBoost) + BOOST_MS - now : 0;
+  if (wait > 0 && who !== ownerLogin()) {
+    const mins = Math.ceil(wait / 60000), h = Math.floor(mins / 60), m = mins % 60;
+    return say(`⏳ You already used today's boost. You can boost again in **${h ? h + 'h ' : ''}${m}m**. (One boost per creator per day.)`);
+  }
+  w.boostedAt = new Date(now).toISOString();
+  w.boosts = (w.boosts || 0) + 1;
+  me.lastBoost = w.boostedAt;
+  ledger[author] = me;
+  fs.writeFileSync(worksPath, JSON.stringify(works, null, 2) + '\n');
+  fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2) + '\n');
+  execFileSync('node', ['tools/build-pages.js'], { cwd: root, stdio: 'inherit' });
+  const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'inherit' });
+  git('config', 'user.name', 'Inkdex bot'); git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+  git('add', '-A'); git('commit', '-q', '-m', `Creator Corner: boost ${w.title} (#${issue.number})`);
+  git('pull', '--rebase', '-q', 'origin', 'main'); git('push', '-q', 'origin', 'HEAD:main');
+  await say(`🚀 **${w.title}** is boosted! For the next 24 hours it shows at the top of Creator Corner and the Inkdex home page, with a Boosted badge.\n\n${SITE}creators/\n\nIt can take a couple of minutes to appear. Come back tomorrow and comment \`/boost\` again to keep it on top.`);
+}
+
 module.exports = { parseForm, field, imageUrls, inspect };
-if (require.main === module) (mode === 'publish' ? runPublish : mode === 'grant' ? runGrant : runCheck)().catch(async e => {
+if (require.main === module) (mode === 'publish' ? runPublish : mode === 'grant' ? runGrant : mode === 'boost' ? runBoost : runCheck)().catch(async e => {
   console.error(e);
   try { await upsertComment(`## Something went wrong on our side ⚠️\n\nThe automatic bot hit an error. A person will take a look.\n\n<sub>${String(e.message).slice(0, 200).replace(/[<>]/g, '')}</sub>`); } catch {}
   process.exit(1);

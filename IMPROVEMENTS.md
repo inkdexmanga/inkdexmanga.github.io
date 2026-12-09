@@ -33,3 +33,5 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 - Manhwa hub page (Solo Leveling, Tower of God, ORV, Lookism…).
 - Compare page: "X vs Y" for popular pairs.
 - Tier list templates (e.g. "Shonen Jump only", "2020s hits") selectable from the maker.
+
+- 2026-12-09: Daily `/boost` for creators (top of feeds for 24h, one per day). Idea: sell extra boosts for coins later.

@@ -19,7 +19,7 @@ jobs:
       github.event.issue.state == 'open' &&
       github.event.issue.pull_request == null &&
       startsWith(github.event.issue.title, '[Submission]') &&
-      (github.event_name == 'issues' || (github.event.comment.user.login == github.event.issue.user.login && !startsWith(github.event.comment.body, '/coins')))
+      (github.event_name == 'issues' || (github.event.comment.user.login == github.event.issue.user.login && !startsWith(github.event.comment.body, '/coins') && !startsWith(github.event.comment.body, '/boost')))
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -80,3 +80,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMENT_BODY: ${{ github.event.comment.body }}
+
+  boost:
+    # A creator comments `/boost` on their own submission (open or closed) to top the feeds for 24 hours, once a day.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      startsWith(github.event.comment.body, '/boost') &&
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.issue.title, '[Submission]') &&
+      (github.event.comment.user.login == github.event.issue.user.login || github.event.comment.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: site-writes
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/submission.js boost
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
