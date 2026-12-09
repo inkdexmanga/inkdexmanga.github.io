@@ -193,6 +193,12 @@ section{margin:46px 0}
 .skel .cv{animation:shim 1.1s infinite alternate}
 @keyframes shim{to{opacity:.45}}
 .mode{font-size:13px;color:var(--soft);margin:14px 0 0}
+.azl{columns:4 190px;gap:24px;padding:0;margin:0;list-style:none}
+.azl li{margin:0 0 8px;break-inside:avoid}
+.azl a,.azg a{text-decoration:none;font-weight:700}
+.azl a:hover,.azg a:hover{color:var(--red);text-decoration:underline}
+.azg{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.azg a{border:2px solid var(--edge);border-radius:999px;padding:5px 14px;font-size:14px;background:var(--card)}
 
 /* ads */
 .ad{display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--soft);font-size:13px;min-height:96px;margin:34px 0;border-radius:10px;text-align:center;padding:10px;background:var(--bg2)}
@@ -360,6 +366,9 @@ footer li button:hover{color:#fff;text-decoration:underline}
   <div class="more"><button class="btn" type="button" id="moreBtn">Load more manga</button></div>
  </section>
 
+ 
+ 
+ <!--seo-links--><section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl"><li><a href="manga/20th-century-boys/">20th Century Boys</a></li><li><a href="manga/akira/">Akira</a></li><li><a href="manga/attack-on-titan/">Attack on Titan</a></li><li><a href="manga/berserk/">Berserk</a></li><li><a href="manga/blue-lock/">Blue Lock</a></li><li><a href="manga/blue-period/">Blue Period</a></li><li><a href="manga/chainsaw-man/">Chainsaw Man</a></li><li><a href="manga/dandadan/">Dandadan</a></li><li><a href="manga/death-note/">Death Note</a></li><li><a href="manga/demon-slayer/">Demon Slayer</a></li><li><a href="manga/dragon-ball/">Dragon Ball</a></li><li><a href="manga/dungeon-meshi/">Dungeon Meshi</a></li><li><a href="manga/frieren-beyond-journeys-end/">Frieren: Beyond Journey&#39;s End</a></li><li><a href="manga/fruits-basket/">Fruits Basket</a></li><li><a href="manga/fullmetal-alchemist/">Fullmetal Alchemist</a></li><li><a href="manga/haikyu/">Haikyu!!</a></li><li><a href="manga/hunter-x-hunter/">Hunter x Hunter</a></li><li><a href="manga/jujutsu-kaisen/">Jujutsu Kaisen</a></li><li><a href="manga/kagurabachi/">Kagurabachi</a></li><li><a href="manga/kaguya-sama-love-is-war/">Kaguya-sama: Love Is War</a></li><li><a href="manga/kingdom/">Kingdom</a></li><li><a href="manga/lore-olympus/">Lore Olympus</a></li><li><a href="manga/mob-psycho-100/">Mob Psycho 100</a></li><li><a href="manga/monster/">Monster</a></li><li><a href="manga/mushishi/">Mushishi</a></li><li><a href="manga/my-hero-academia/">My Hero Academia</a></li><li><a href="manga/nana/">Nana</a></li><li><a href="manga/naruto/">Naruto</a></li><li><a href="manga/one-piece/">One Piece</a></li><li><a href="manga/one-punch-man/">One-Punch Man</a></li><li><a href="manga/oyasumi-punpun/">Oyasumi Punpun</a></li><li><a href="manga/slam-dunk/">Slam Dunk</a></li><li><a href="manga/solo-leveling/">Solo Leveling</a></li><li><a href="manga/spy-x-family/">Spy x Family</a></li><li><a href="manga/tokyo-ghoul/">Tokyo Ghoul</a></li><li><a href="manga/tower-of-god/">Tower of God</a></li><li><a href="manga/uzumaki/">Uzumaki</a></li><li><a href="manga/vagabond/">Vagabond</a></li><li><a href="manga/vinland-saga/">Vinland Saga</a></li><li><a href="manga/yotsubaand/">Yotsuba&amp;!</a></li></ul><p class="azg"><a href="genre/action/">Best action manga</a><a href="genre/adventure/">Best adventure manga</a><a href="genre/comedy/">Best comedy manga</a><a href="genre/drama/">Best drama manga</a><a href="genre/fantasy/">Best fantasy manga</a><a href="genre/historical/">Best historical manga</a><a href="genre/horror/">Best horror manga</a><a href="genre/mystery/">Best mystery manga</a><a href="genre/romance/">Best romance manga</a><a href="genre/school/">Best school manga</a><a href="genre/slice-of-life/">Best slice of life manga</a><a href="genre/sports/">Best sports manga</a><a href="genre/supernatural/">Best supernatural manga</a><a href="genre/thriller/">Best thriller manga</a></p></section><!--/seo-links-->
  <div class="ad" data-ad="footer">Ad space · responsive · paste your ad network code here</div>
 </main>
 
@@ -553,6 +562,7 @@ async function api(path){if(apiBase)return api1(apiBase,path);let err;for(const 
 
 const GENRES=['Action','Adventure','Comedy','Drama','Fantasy','Romance','Horror','Mystery','Sports','Sci-fi','Slice of life','Supernatural','Historical','Thriller','Psychological','School'];
 const TILES=[['Action','katanaK','Blades, battles, rivals'],['Fantasy','mage','Magic and far-off worlds'],['Romance','heart','Crushes and confessions'],['Horror','spiral','Read with the lights on'],['Sports','basket','Teams, tournaments, glory'],['Sci-fi','ufo','Aliens, mechs and futures'],['Mystery','shadow','Clues and killers'],['Slice of life','clover','Cosy, funny, everyday']];
+const pageSlug=s=>s.toLowerCase().replace(/&/g,'and').replace(/['’!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const slug=g=>g.toLowerCase().replace(/\s+/g,'-').replace('sci-fi','science-fiction');
 const SORTS={pop:'-userCount',new:'-startDate',old:'startDate',az:'slug'};
 
@@ -633,7 +643,7 @@ function detailHTML(m){
     ${m.author?`<p class="by">By ${esc(m.author)}</p>`:''}
     <div class="facts">${m.genres.map((f,j)=>`<span class="fact" style="--j:${j}">${esc(f)}</span>`).join('')}</div>
     <p class="blurb">${esc(m.blurb||'No summary yet.')}</p>
-    <div class="acts2"><button class="btn saveb" type="button" id="saveB" aria-pressed="${isSaved}">${isSaved?'★ Saved to my list':'☆ Save to my list'}</button><button class="btn" type="button" id="copyB">Copy link</button></div>
+    <div class="acts2"><button class="btn saveb" type="button" id="saveB" aria-pressed="${isSaved}">${isSaved?'★ Saved to my list':'☆ Save to my list'}</button><button class="btn" type="button" id="copyB">Copy link</button>${m.id[0]==='o'?`<a class="btn" href="manga/${pageSlug(m.title)}/">Full reading guide →</a>`:''}</div>
     <div class="where"><h2 class="d">Where to read</h2><p>Official apps, publishers and stores. Reading here supports the creator.</p>
      <div class="plats">${platforms(m).map((p,j)=>`<a style="--j:${j+3}" class="btn plat ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><em aria-hidden="true">↗</em></a>`).join('')}</div>
      <p class="disc">Store links may be affiliate links.</p></div>

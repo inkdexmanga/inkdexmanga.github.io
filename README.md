@@ -23,3 +23,7 @@ Replace the three `<div class="ad">` placeholders with your ad code. Start with 
 - Never host chapters or scans. Link only to official sources.
 - Keep the affiliate disclosure in the footer (required by Amazon and the FTC).
 - Add a privacy policy and cookie consent before you turn on ads (required for AdSense and in the EU).
+
+## Search pages (free traffic)
+`node tools/build-pages.js` rebuilds one page per series (`manga/<name>/`), one page per genre (`genre/<name>/`),
+an A–Z index, `sitemap.xml` and `robots.txt` from the catalog in index.html. Run it after changing the catalog or your Amazon ID.
