@@ -1,0 +1,21 @@
+# Inkdex improvement log
+
+The nightly improvement task reads this first so it doesn't repeat work. Newest entries at the top.
+
+## 2026-12-09
+- Catalog grew from 46 to 91 series (Bleach, JoJo, Sakamoto Days, Oshi no Ko, Kaiju No. 8, Your Lie in April and more), each with original cover art (23 new motifs, plus COVER_TINT colour overrides for reused ones).
+- Tier list maker at /tier-list/: drag or tap covers into S–D tiers, download a PNG with an Inkdex footer, share a link that rebuilds the list. Trophy icon in the home nav.
+- Standalone cover files in covers/<slug>.svg, written by build-pages.js.
+- Share kit at /share/ (noindex, unlinked): 14 "start the manga at chapter X" slides, 10 "if you liked X" slides, 4 Pinterest pins, with captions. Made by tools/share-kit.js.
+
+## Earlier
+Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tracker, continue reading, PWA, link preview images, Creator Corner with auto-checking bot and coins, weekly reader counts from Kitsu, privacy, terms, takedown pages.
+
+## Idea backlog
+- "Which manga character are you?" style personality quiz with a shareable result image (original art only).
+- Daily manga pick / random manga button with a shareable result card.
+- Reading order guides (e.g. JoJo parts, Fate-style multi-series), and "how long to read X" (chapters × average minutes).
+- "Best manga for beginners / under 10 volumes / finished series" list pages.
+- Manhwa hub page (Solo Leveling, Tower of God, ORV, Lookism…).
+- Compare page: "X vs Y" for popular pairs.
+- Tier list templates (e.g. "Shonen Jump only", "2020s hits") selectable from the maker.
