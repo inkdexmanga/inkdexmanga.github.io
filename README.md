@@ -27,3 +27,15 @@ Replace the three `<div class="ad">` placeholders with your ad code. Start with 
 ## Search pages (free traffic)
 `node tools/build-pages.js` rebuilds one page per series (`manga/<name>/`), one page per genre (`genre/<name>/`),
 an A–Z index, `sitemap.xml` and `robots.txt` from the catalog in index.html. Run it after changing the catalog or your Amazon ID.
+
+## Google accounts (optional, free)
+Sign-in uses Firebase. Create a Firebase project, add a Web app, enable Google sign-in and Cloud Firestore,
+add `inkdexmanga.github.io` under Authentication → Settings → Authorized domains, then paste the web app
+config into `firebase:` in CONFIG at the top of the script in index.html. Firestore rules:
+
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{db}/documents {
+        match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+      }
+    }

@@ -9,6 +9,7 @@
 <meta property="og:title" content="Inkdex: find your next manga">
 <meta property="og:description" content="Browse thousands of manga series and see where to read each one legally.">
 <meta name="theme-color" content="#e8381b">
+<script>try{var t=JSON.parse(localStorage.getItem('inkdex.theme')||'null');if(t){if(t.mode&&t.mode!=='auto')document.documentElement.setAttribute('data-theme',t.mode);if(t.acc)document.documentElement.style.setProperty('--red',t.acc)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -22,6 +23,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--line:light-dark(#111,#2c2c31);--card:light-dark(#fff,#18181c);--tone:light-dark(#e8e7e4,#1d1d22);--red:#e8381b;--red2:#c02a10;--edge:light-dark(#111,#f2f0ec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
@@ -294,6 +296,58 @@ footer li button:hover{color:#fff;text-decoration:underline}
 #top{position:fixed;right:18px;bottom:18px;z-index:25;width:50px;height:50px;border-radius:50%;border:3px solid var(--edge);background:var(--red);color:#fff;font-size:20px;font-weight:900;opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s cubic-bezier(.2,1.4,.4,1)}
 #top.on{opacity:1;transform:none;pointer-events:auto}
 
+/* quiz, for-you, theme, account */
+.icon-btn{width:44px;padding:0!important;justify-content:center}
+.icon-btn svg{width:22px;height:22px}
+.authb{border:2.5px solid var(--edge)!important;border-radius:999px!important;padding:0 14px!important;gap:8px}
+.authb img{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge)}
+.quizcta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;margin:40px 0 0;padding:clamp(20px,3vw,30px);background:var(--red);color:#fff;border:3.5px solid var(--edge);box-shadow:8px 8px 0 var(--edge);position:relative;overflow:hidden}
+.quizcta::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 92% 50%,rgba(255,255,255,.12) 0 5deg,transparent 5deg 12deg);pointer-events:none}
+.quizcta>*{position:relative}
+.quizcta h2{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.05}
+.quizcta p{margin:6px 0 0;font-weight:500}
+.quizcta .btn{background:#fff;color:#111}
+.match{position:absolute;left:8px;top:8px;z-index:3;background:var(--red);color:#fff;font-weight:900;font-size:12px;padding:4px 9px;border:2px solid #fff;border-radius:99px;transform:rotate(-4deg)}
+.why{font-size:12px;color:var(--red);font-weight:700;margin-top:2px}
+#quiz{width:min(760px,calc(100vw - 24px));max-width:none;padding:0;overflow:hidden}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:3px solid var(--edge);background:var(--bg2)}
+.qhead b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:18px}
+.qbar{height:6px;background:var(--tone)}
+.qbar i{display:block;height:100%;background:var(--red);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.qbody{padding:22px;max-height:min(62vh,560px);overflow:auto}
+.qbody h2{font-size:clamp(24px,3.4vw,32px);line-height:1.08;margin:0 0 6px;color:var(--ink)}
+.qbody>p{margin:0 0 16px}
+.qstep{animation:qin .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes qin{from{opacity:0;transform:translateX(30px)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{border:2.5px solid var(--edge);border-radius:12px;background:var(--card);padding:12px 14px;text-align:left;font-weight:900;min-height:48px;transition:transform .15s,box-shadow .15s}
+.opt small{display:block;font-weight:500;color:var(--soft);font-size:13px;margin-top:2px}
+.opt:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--edge)}
+.opt[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--edge)}
+.opt[aria-pressed=true] small{color:#fff}
+.opts.big{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.pick{border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:700;line-height:1.2;position:relative}
+.pick .mini{display:block;aspect-ratio:2/3;border:3px solid var(--edge);overflow:hidden;margin-bottom:6px;transition:transform .2s}
+.pick .mini>*{width:100%;height:100%;object-fit:cover}
+.pick .mini .plate{display:none}
+.pick[aria-pressed=true] .mini{outline:4px solid var(--red);outline-offset:2px;transform:scale(.95)}
+.pick[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900;border:2px solid #fff}
+.qfoot{display:flex;justify-content:space-between;gap:10px;padding:14px 22px;border-top:3px solid var(--edge);background:var(--bg2)}
+.qfoot .btn[disabled]{opacity:.45;pointer-events:none}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px}
+#themeDlg{width:min(420px,calc(100vw - 24px))}
+.tl{font-weight:900;margin:14px 0 8px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:46px;height:46px;border-radius:50%;border:3px solid var(--edge);background:var(--c);position:relative}
+.sw button[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px}
+.sw input{width:46px;height:46px;border:3px solid var(--edge);border-radius:50%;padding:0;background:none;cursor:pointer}
+.dlgclose{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:2.5px solid var(--edge);background:var(--card);font-weight:900}
+#acct p{margin:0 0 10px}
+#acct .btn{width:100%;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;z-index:80;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.quizcta{grid-template-columns:1fr;box-shadow:5px 5px 0 var(--edge)}.qbody{padding:16px}.qfoot{padding:12px 16px}}
 @media(max-width:980px){.fcols{grid-template-columns:1fr 1fr}.navlinks .lbl{display:none}}
 @media(max-width:860px){.spotgrid{grid-template-columns:1fr}.next{flex-direction:row;overflow-x:auto;scrollbar-width:none}.next h3{display:none}.nx{flex:0 0 240px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -327,7 +381,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
   <input id="q" type="search" placeholder="Search manga, e.g. Frieren" autocomplete="off" aria-label="Search manga" aria-controls="sugg" aria-expanded="false" role="combobox" aria-autocomplete="list">
   <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div>
  </div>
- <div class="navlinks"><button id="navBrowse" type="button">Browse</button><button id="navList" type="button" aria-label="My list"><span class="lbl">My list</span><span class="count" id="cnt">0</span></button></div>
+ <div class="navlinks"><button id="navQuiz" type="button"><span class="lbl">For you</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l2.6 6.6L21 9.3l-5 4.5 1.5 6.7L12 17l-5.5 3.5L8 13.8 3 9.3l6.4-.7z" fill="currentColor"/></svg></button><button id="navTheme" class="icon-btn" type="button" aria-label="Change colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="7.5" cy="11" r="1.5" fill="currentColor"/><circle cx="10.5" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="7.5" r="1.5" fill="currentColor"/></svg></button><button id="navBrowse" type="button">Browse</button><button id="navList" type="button" aria-label="My list"><span class="lbl">My list</span><span class="count" id="cnt">0</span></button><button id="navAuth" class="authb" type="button" hidden>Sign in</button></div>
 </div></nav>
 <div class="ticker" aria-label="Trending titles"><div class="run" id="ticker"></div></div>
 
@@ -344,6 +398,12 @@ footer li button:hover{color:#fff;text-decoration:underline}
  <p class="mode" id="mode">Loading the catalog…</p>
 
  <div class="ad" data-ad="leaderboard">Ad space · 728 × 90 · paste your ad network code here</div>
+
+ <div class="quizcta" id="quizCta"><div><h2 class="d">Not sure what to read next?</h2><p>Answer 5 quick questions and get manga picked for your taste.</p></div><button class="btn" type="button" data-quiz>Take the quiz →</button></div>
+ <section id="forYou" hidden>
+  <div class="sh"><div><h2 class="d">Picked for you</h2><p id="fySub">Based on your answers</p></div><button class="btn" type="button" data-quiz>Retake quiz</button></div>
+  <div class="row" id="fyRow" tabindex="0" aria-label="Picked for you"></div>
+ </section>
 
  <section>
   <div class="sh"><div><h2 class="d" id="t10Title">Top 10 right now</h2><p id="t10Sub">The series everyone is reading</p></div><div class="arrows"><button type="button" id="prev" aria-label="Scroll left">←</button><button type="button" id="next10" aria-label="Scroll right">→</button></div></div>
@@ -372,6 +432,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
  
  
  
+ 
  <!--seo-links--><section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl"><li><a href="manga/20th-century-boys/">20th Century Boys</a></li><li><a href="manga/ajin-demi-human/">Ajin: Demi-Human</a></li><li><a href="manga/akira/">Akira</a></li><li><a href="manga/attack-on-titan/">Attack on Titan</a></li><li><a href="manga/berserk/">Berserk</a></li><li><a href="manga/blue-lock/">Blue Lock</a></li><li><a href="manga/blue-period/">Blue Period</a></li><li><a href="manga/chainsaw-man/">Chainsaw Man</a></li><li><a href="manga/dandadan/">Dandadan</a></li><li><a href="manga/death-note/">Death Note</a></li><li><a href="manga/demon-slayer/">Demon Slayer</a></li><li><a href="manga/dragon-ball/">Dragon Ball</a></li><li><a href="manga/dungeon-meshi/">Dungeon Meshi</a></li><li><a href="manga/frieren-beyond-journeys-end/">Frieren: Beyond Journey&#39;s End</a></li><li><a href="manga/fruits-basket/">Fruits Basket</a></li><li><a href="manga/fullmetal-alchemist/">Fullmetal Alchemist</a></li><li><a href="manga/haikyu/">Haikyu!!</a></li><li><a href="manga/hunter-x-hunter/">Hunter x Hunter</a></li><li><a href="manga/jujutsu-kaisen/">Jujutsu Kaisen</a></li><li><a href="manga/kagurabachi/">Kagurabachi</a></li><li><a href="manga/kaguya-sama-love-is-war/">Kaguya-sama: Love Is War</a></li><li><a href="manga/kingdom/">Kingdom</a></li><li><a href="manga/lore-olympus/">Lore Olympus</a></li><li><a href="manga/mob-psycho-100/">Mob Psycho 100</a></li><li><a href="manga/monster/">Monster</a></li><li><a href="manga/mushishi/">Mushishi</a></li><li><a href="manga/my-hero-academia/">My Hero Academia</a></li><li><a href="manga/nana/">Nana</a></li><li><a href="manga/naruto/">Naruto</a></li><li><a href="manga/one-piece/">One Piece</a></li><li><a href="manga/one-punch-man/">One-Punch Man</a></li><li><a href="manga/oyasumi-punpun/">Oyasumi Punpun</a></li><li><a href="manga/slam-dunk/">Slam Dunk</a></li><li><a href="manga/solo-leveling/">Solo Leveling</a></li><li><a href="manga/spy-x-family/">Spy x Family</a></li><li><a href="manga/tokyo-ghoul/">Tokyo Ghoul</a></li><li><a href="manga/tower-of-god/">Tower of God</a></li><li><a href="manga/uzumaki/">Uzumaki</a></li><li><a href="manga/vagabond/">Vagabond</a></li><li><a href="manga/vinland-saga/">Vinland Saga</a></li><li><a href="manga/yotsubaand/">Yotsuba&amp;!</a></li></ul><p class="azg"><a href="genre/action/">Best action manga</a><a href="genre/adventure/">Best adventure manga</a><a href="genre/comedy/">Best comedy manga</a><a href="genre/drama/">Best drama manga</a><a href="genre/fantasy/">Best fantasy manga</a><a href="genre/historical/">Best historical manga</a><a href="genre/horror/">Best horror manga</a><a href="genre/mystery/">Best mystery manga</a><a href="genre/romance/">Best romance manga</a><a href="genre/school/">Best school manga</a><a href="genre/slice-of-life/">Best slice of life manga</a><a href="genre/sports/">Best sports manga</a><a href="genre/supernatural/">Best supernatural manga</a><a href="genre/thriller/">Best thriller manga</a></p></section><!--/seo-links-->
  <div class="ad" data-ad="footer">Ad space · responsive · paste your ad network code here</div>
 </main>
@@ -390,6 +451,10 @@ footer li button:hover{color:#fff;text-decoration:underline}
 <dialog id="dlg-privacy"><h2 class="d">Privacy &amp; cookies</h2><p>Your saved list is stored only in your own browser. We don't run accounts.</p><p>This site shows ads and affiliate links. Ad partners such as Google may use cookies to show relevant ads; you can manage that in your browser or at your ad provider's settings page.</p><p>Store links may carry an affiliate tag so we earn a commission on purchases.</p><form method="dialog"><button class="btn red">Close</button></form></dialog>
 <dialog id="dlg-contact"><h2 class="d">Contact</h2><p>Spotted a wrong link, want a series added, or want your official platform listed?</p><p><a class="btn red" href="https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new" target="_blank" rel="noopener">Send us a message ↗</a></p><p>It opens a short form on GitHub (a free account is needed). We usually reply within a few days.</p><form method="dialog"><button class="btn red">Close</button></form></dialog>
 
+<dialog id="quiz" aria-labelledby="qTitle"><div class="qhead"><b id="qTitle">Find your next manga</b><button class="dlgclose" style="position:static" type="button" data-close aria-label="Close">✕</button></div><div class="qbar"><i id="qbar" style="width:20%"></i></div><div class="qbody" id="qbody"></div><div class="qfoot"><button class="btn" type="button" id="qBack">← Back</button><button class="btn red" type="button" id="qNext">Next →</button></div></dialog>
+<dialog id="themeDlg" aria-labelledby="tTitle"><button class="dlgclose" type="button" data-close aria-label="Close">✕</button><h2 class="d" id="tTitle">Your colors</h2><p>Pick how Inkdex looks for you. It's remembered on this device, and synced if you sign in.</p><div class="tl">Mode</div><div class="seg" id="tMode" role="group" aria-label="Mode"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div><div class="tl">Accent color</div><div class="sw" id="tAcc"></div><button class="btn" type="button" id="tReset" style="margin-top:18px">Reset to default</button></dialog>
+<dialog id="acct" aria-labelledby="aTitle"><button class="dlgclose" type="button" data-close aria-label="Close">✕</button><h2 class="d" id="aTitle">Your account</h2><p id="aWho"></p><p>Your list, quiz answers and colors are saved to your account, so they follow you to any device.</p><button class="btn" type="button" id="aList">My list</button><button class="btn" type="button" data-quiz>Retake the quiz</button><button class="btn red" type="button" id="aOut">Sign out</button></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
 <button id="top" type="button" aria-label="Back to top">↑</button>
 
@@ -399,7 +464,9 @@ footer li button:hover{color:#fff;text-decoration:underline}
 const CONFIG={
   amazonTag:'inkdex-20',      // Amazon Associates tracking ID
   bookwalkerRef:'',            // BookWalker affiliate parameter, if you join their program
-  apis:['https://kitsu.app/api/edge','https://kitsu.io/api/edge']
+  apis:['https://kitsu.app/api/edge','https://kitsu.io/api/edge'],
+  // Google sign-in: paste your Firebase web app config here to switch accounts on, e.g. {apiKey:'...',authDomain:'...',projectId:'...',appId:'...'}
+  firebase:null
 };
 const PLAT={
   shueisha:[['MANGA Plus','Free official chapters','https://mangaplus.shueisha.co.jp/updates'],['VIZ / Shonen Jump','Read & buy in English',t=>'https://www.viz.com/search?search='+enc(t)]],
@@ -631,7 +698,7 @@ async function renderGrid(reset=true,prefetched=false){
 }
 async function swapGrid(){await fetchGrid(true);const keep=gridItems;await transition(async()=>{gridItems=keep;await renderGrid(true,true)},'swap')}
 function updateCount(){const c=$('#cnt');c.textContent=saved.length;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-function toggleSave(id){const i=saved.indexOf(id);if(i<0)saved.push(id);else saved.splice(i,1);store.set(saved);updateCount();return saved.includes(id)}
+function toggleSave(id){const i=saved.indexOf(id);if(i<0)saved.push(id);else saved.splice(i,1);store.set(saved);updateCount();syncUp();return saved.includes(id)}
 
 /* ===== Detail view ===== */
 function platforms(m){
@@ -753,6 +820,125 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
 }
 $('#yr').textContent=new Date().getFullYear();
 
+/* ===== Toast ===== */
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+const loadJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(d){try{d.close()}catch(e){d.removeAttribute('open')}}
+
+/* ===== Colors ===== */
+const ACCENTS=[['Stamp red','#e8381b'],['Ocean blue','#1f6feb'],['Violet','#7c3aed'],['Sakura pink','#e0457b'],['Jade','#0f9d6b'],['Tangerine','#f07b16'],['Gold','#c99a06'],['Ink black','#2b2b30']];
+let theme=Object.assign({mode:'auto',acc:'#e8381b'},loadJ('inkdex.theme')||{});
+function applyTheme(){const D=document.documentElement;if(theme.mode==='auto')D.removeAttribute('data-theme');else D.setAttribute('data-theme',theme.mode);D.style.setProperty('--red',theme.acc);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=theme.acc;
+  document.querySelectorAll('#tMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===theme.mode));
+  document.querySelectorAll('#tAcc [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===theme.acc))}
+function setTheme(t){theme=Object.assign(theme,t);saveJ('inkdex.theme',theme);applyTheme();syncUp()}
+$('#tAcc').innerHTML=ACCENTS.map(([n,c])=>`<button type="button" data-c="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('')+'<input type="color" id="tCustom" aria-label="Custom color" title="Custom color" value="#e8381b">';
+$('#tMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setTheme({mode:b.dataset.m})});
+$('#tAcc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setTheme({acc:b.dataset.c})});
+$('#tCustom').addEventListener('input',e=>setTheme({acc:e.target.value}));
+$('#tReset').addEventListener('click',()=>setTheme({mode:'auto',acc:'#e8381b'}));
+$('#navTheme').addEventListener('click',()=>{applyTheme();openDlg($('#themeDlg'))});
+
+/* ===== Taste quiz ===== */
+const VIBES=[['dark','Dark & intense','Horror, thrillers, high stakes',['Horror','Thriller','Psychological','Supernatural']],['epic','Epic adventure','Big worlds and big battles',['Adventure','Fantasy','Action','Historical']],['funny','Funny & light','Laughs and good vibes',['Comedy','Slice of life','School']],['feels','Emotional','Stories that hit hard',['Drama','Romance','Music']],['mind','Mind-bending','Mysteries and twists',['Mystery','Thriller','Sci-fi','Psychological']],['hype','Sports & rivalry','Teams, training, glory',['Sports','Drama']]];
+const LENS=[['short','A quick read','About 15 volumes or fewer'],['long','A long journey','Big series I can live in'],['any','Either is fine','Just give me something good']];
+let prefs=loadJ('inkdex.prefs');
+let qs={genres:[],vibe:'',len:'any',fin:false,read:[]},qStep=0;
+const QSTEPS=5;
+function readPool(){return (live?all:OFF).slice(0,12)}
+function quizStep(){
+  const tog=(on)=>on?'true':'false';
+  if(qStep===0)return `<h2 class="d">What do you love?</h2><p>Pick as many genres as you like.</p><div class="opts">${GENRES.map(g=>`<button class="opt" type="button" data-qg="${esc(g)}" aria-pressed="${tog(qs.genres.includes(g))}">${esc(g)}</button>`).join('')}</div>`;
+  if(qStep===1)return `<h2 class="d">Pick a vibe</h2><p>What kind of story are you in the mood for?</p><div class="opts big">${VIBES.map(([k,n,d])=>`<button class="opt" type="button" data-qv="${k}" aria-pressed="${tog(qs.vibe===k)}">${esc(n)}<small>${esc(d)}</small></button>`).join('')}</div>`;
+  if(qStep===2)return `<h2 class="d">How long?</h2><p>Some series wrap up fast, others run for decades.</p><div class="opts big">${LENS.map(([k,n,d])=>`<button class="opt" type="button" data-ql="${k}" aria-pressed="${tog(qs.len===k)}">${esc(n)}<small>${esc(d)}</small></button>`).join('')}</div>`;
+  if(qStep===3)return `<h2 class="d">Finished series only?</h2><p>Some people hate waiting for new chapters.</p><div class="opts big"><button class="opt" type="button" data-qf="1" aria-pressed="${tog(qs.fin)}">Yes, finished only<small>I want to binge to the end</small></button><button class="opt" type="button" data-qf="0" aria-pressed="${tog(!qs.fin)}">Ongoing is fine<small>I don't mind waiting</small></button></div>`;
+  return `<h2 class="d">Already read any of these?</h2><p>Tap the ones you've read. We'll skip them and use them to understand your taste. Or tap “See my picks” to skip.</p><div class="picks">${readPool().map(m=>`<button class="pick" type="button" data-qr="${esc(m.id)}" aria-pressed="${tog(qs.read.includes(m.id))}"><span class="mini">${coverHTML(m)}</span>${esc(m.title)}</button>`).join('')}</div>`;
+}
+function renderQuiz(){
+  $('#qbody').innerHTML=`<div class="qstep">${quizStep()}</div>`;$('#qbody').scrollTop=0;
+  $('#qbar').style.width=((qStep+1)/QSTEPS*100)+'%';
+  $('#qBack').style.visibility=qStep?'visible':'hidden';
+  const nx=$('#qNext');nx.textContent=qStep===QSTEPS-1?'See my picks →':'Next →';
+  nx.disabled=(qStep===0&&!qs.genres.length)||(qStep===1&&!qs.vibe);
+}
+function openQuiz(){closeDlg($('#acct'));qs=prefs?JSON.parse(JSON.stringify(prefs)):{genres:[],vibe:'',len:'any',fin:false,read:[]};qStep=0;renderQuiz();openDlg($('#quiz'))}
+$('#qbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.qg){const g=b.dataset.qg,i=qs.genres.indexOf(g);if(i<0)qs.genres.push(g);else qs.genres.splice(i,1);b.setAttribute('aria-pressed',i<0)}
+  else if(b.dataset.qv){qs.vibe=b.dataset.qv;renderQuiz();return}
+  else if(b.dataset.ql){qs.len=b.dataset.ql;renderQuiz();return}
+  else if(b.dataset.qf){qs.fin=b.dataset.qf==='1';renderQuiz();return}
+  else if(b.dataset.qr){const id=b.dataset.qr,i=qs.read.indexOf(id);if(i<0)qs.read.push(id);else qs.read.splice(i,1);b.setAttribute('aria-pressed',i<0)}
+  $('#qNext').disabled=(qStep===0&&!qs.genres.length)||(qStep===1&&!qs.vibe);
+});
+$('#qBack').addEventListener('click',()=>{if(qStep>0){qStep--;renderQuiz()}});
+$('#qNext').addEventListener('click',()=>{if(qStep>=QSTEPS)return;if(qStep<QSTEPS-1){qStep++;renderQuiz();return}
+  prefs=JSON.parse(JSON.stringify(qs));saveJ('inkdex.prefs',prefs);syncUp();showResults()});
+function score(m,p){
+  if(p.read.includes(m.id)||(p.fin&&m.status!=='Finished'))return{s:-1,why:''};
+  const g=m.genres,gm=g.filter(x=>p.genres.includes(x));let s=gm.length*3;
+  const v=VIBES.find(x=>x[0]===p.vibe);const vm=v?g.filter(x=>v[3].includes(x)).length:0;s+=vm*2;
+  const rg=p.read.map(id=>cache.get(id)).filter(Boolean).flatMap(x=>x.genres);s+=g.filter(x=>rg.includes(x)).length*.7;
+  if(p.len==='short'){if(m.vols&&m.vols<=15)s+=2;else if(m.vols>25||m.status==='Ongoing')s-=2}
+  if(p.len==='long'){if(m.vols>25||m.status==='Ongoing')s+=1.5;else if(m.vols&&m.vols<=12)s-=1}
+  const why=gm.length?'Because you like '+gm.slice(0,2).join(' & '):v&&vm?'Fits your '+v[1].toLowerCase()+' mood':'Readers like you enjoy it';
+  return{s,why};
+}
+function recommend(p){
+  const pool=[...cache.values()].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i);
+  const res=pool.map(m=>({m,...score(m,p)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,12);
+  const max=res.length?res[0].s:1;return res.map(x=>({...x,pct:Math.min(99,Math.round(62+37*x.s/max))}));
+}
+function recCard(x,i){let h=card(x.m,i).replace('<div class="cv">',`<div class="cv"><span class="match">${x.pct}% match</span>`);return h.slice(0,-9)+`<div class="why">${esc(x.why)}</div></button>`}
+function showResults(){
+  const recs=recommend(prefs);
+  $('#qbar').style.width='100%';
+  $('#qbody').innerHTML=`<div class="qstep"><h2 class="d">Your picks are ready</h2><p>${recs.length?'Tap any manga to see where to read it. They\'re also saved on the home page.':'Nothing matched every answer. Try picking more genres or allowing ongoing series.'}</p><div class="res">${recs.slice(0,8).map(recCard).join('')}</div></div>`;
+  $('#qBack').style.visibility='visible';$('#qNext').textContent='Done';$('#qNext').disabled=false;qStep=QSTEPS;
+  renderForYou();
+}
+$('#qNext').addEventListener('click',()=>{if(qStep===QSTEPS&&$('#qNext').textContent==='Done'){closeDlg($('#quiz'));$('#forYou').hidden||$('#forYou').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}},true);
+function renderForYou(){
+  const has=!!(prefs&&prefs.genres&&prefs.genres.length);
+  $('#forYou').hidden=!has;$('#quizCta').hidden=has;
+  if(!has)return;
+  const recs=recommend(prefs);
+  $('#fySub').textContent=`Based on your love of ${prefs.genres.slice(0,3).join(', ')}${prefs.genres.length>3?' and more':''}`;
+  $('#fyRow').innerHTML=recs.length?recs.map(recCard).join(''):'<div class="empty" style="flex:1">No matches yet. Retake the quiz with more genres.</div>';
+}
+$('#navQuiz').addEventListener('click',()=>{if(prefs){$('#forYou').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}else openQuiz()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-quiz]')){openQuiz()}const c=e.target.closest('[data-close]');if(c)closeDlg(c.closest('dialog'))});
+document.addEventListener('click',e=>{const c=e.target.closest('#quiz .card[data-id]');if(c)closeDlg($('#quiz'))},true);
+
+/* ===== Accounts (Google sign-in through Firebase) ===== */
+let user=null,fb=null,syncT;
+function syncUp(){if(!user||!fb)return;clearTimeout(syncT);syncT=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid),{saved,prefs:prefs||null,theme,updated:Date.now()},{merge:true}).catch(err=>console.warn('Sync failed',err))},700)}
+function renderAuth(){const b=$('#navAuth');if(!fb){b.hidden=true;return}b.hidden=false;
+  if(user){const n=(user.displayName||'Account').split(' ')[0];b.innerHTML=(user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:'')+`<span class="lbl">${esc(n)}</span>`;b.setAttribute('aria-label','Your account')}
+  else{b.innerHTML='<span>Sign in</span>';b.setAttribute('aria-label','Sign in with Google')}}
+async function initAuth(){
+  const c=CONFIG.firebase;if(!c||!c.apiKey)return;
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{
+    const [App,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=App.initializeApp(c);fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app)};renderAuth();
+    A.onAuthStateChanged(fb.auth,async u=>{user=u;renderAuth();if(!u)return;
+      try{const snap=await F.getDoc(F.doc(fb.db,'users',u.uid));const d=snap.exists()?snap.data():{};
+        saved=[...new Set([...(d.saved||[]),...saved])];store.set(saved);
+        if(d.prefs&&d.prefs.genres){prefs=d.prefs;saveJ('inkdex.prefs',prefs)}
+        if(d.theme){theme=Object.assign(theme,d.theme);saveJ('inkdex.theme',theme);applyTheme()}
+        updateCount();refreshSaved();renderForYou();syncUp();
+      }catch(err){console.warn('Could not load your account data',err)}});
+  }catch(err){console.warn('Sign-in is unavailable',err)}
+}
+$('#navAuth').addEventListener('click',async()=>{if(!fb)return;
+  if(user){$('#aWho').textContent='Signed in as '+(user.displayName||user.email||'you');openDlg($('#acct'));return}
+  try{await fb.A.signInWithPopup(fb.auth,new fb.A.GoogleAuthProvider());toast('Signed in. Your list now syncs across devices.')}
+  catch(err){if(err&&err.code!=='auth/popup-closed-by-user')toast('Sign-in was blocked. Allow pop-ups and try again.')}});
+$('#aOut').addEventListener('click',async()=>{closeDlg($('#acct'));try{await fb.A.signOut(fb.auth);toast('Signed out')}catch(err){}});
+$('#aList').addEventListener('click',()=>{closeDlg($('#acct'));showList()});
+
 /* ===== Boot ===== */
 async function boot(){
   OFF.forEach(remember);renderChips();renderTiles();updateCount();$('#cnt').classList.remove('bump');
@@ -773,6 +959,7 @@ async function boot(){
     $('#credit').textContent='Preview catalog and cover illustrations made for Inkdex. Series titles belong to their creators and publishers.';
   }
   renderSpot(0);
+  applyTheme();renderForYou();initAuth();
   await renderGrid();
   if(location.hash.startsWith('#m-'))openDetail(location.hash.slice(3));
 }
