@@ -66,4 +66,4 @@ Until both the links and the key are set, posting stays free and the site says s
 
 ## Reader counts
 
-`tools/readers.js` (run every Tuesday by `.github/workflows/readers.yml`) fetches each series' member count from MyAnimeList via the free Jikan API. It saves the counts to `data/readers.json` and rebuilds the pages. Cards show "1.2M readers", and detail pages show the full number with a link to the source.
+`tools/readers.js` (run every Tuesday by `.github/workflows/readers.yml`) fetches each series' reader count from MyAnimeList (Jikan) or, when that is unreachable, Kitsu. It saves the counts to `data/readers.json` and rebuilds the pages. Cards show "1.2M readers", and detail pages show the full number with a link to the source.

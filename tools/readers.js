@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fetches real reader counts (Kitsu first-party numbers, MyAnimeList when reachable) (MyAnimeList "members") for every series in the catalog
-// through the free Jikan API, and saves them to data/readers.json.
+// Fetches real reader counts for every series in the catalog and saves them to data/readers.json:
+// MyAnimeList "members" through the free Jikan API when reachable, otherwise Kitsu's library user count.
 // Run by GitHub Actions every week (.github/workflows/readers.yml). No dependencies.
 const fs = require('fs');
 const path = require('path');
