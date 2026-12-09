@@ -70,6 +70,7 @@ nav{border-bottom:3px solid var(--edge)}nav .wrap{display:flex;align-items:cente
 .hero{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-bottom:30px}
 .cover{aspect-ratio:2/3;border:4px solid var(--edge);box-shadow:10px 10px 0 var(--edge);overflow:hidden;position:relative}
 .trl{display:inline-flex;align-items:center;gap:8px;font-weight:900;background:#cc0029;color:#fff!important;text-decoration:none;border:3px solid var(--edge);border-radius:999px;padding:10px 18px;box-shadow:4px 4px 0 var(--edge);transition:transform .15s}.trl:hover{transform:translate(-2px,-2px)}
+.rtw{display:flex;align-items:center;gap:2px;margin:-4px 0 14px;flex-wrap:wrap}.rtl{font-weight:700;font-size:14px;margin-right:6px}.rtw button{font-size:30px;line-height:1;background:none;border:0;cursor:pointer;color:#b8b8b8;padding:2px 3px;transition:transform .15s}.rtw button.on{color:#f2a900;text-shadow:0 1px 0 #7a5500}.rtw button:hover{transform:scale(1.2)}.rtm{font-weight:800;font-size:14px;margin-left:8px}.cmtgo{font:inherit;font-weight:800;border:3px solid var(--edge,#111);border-radius:12px;padding:11px 16px;background:var(--red,#d93216);color:#fff;cursor:pointer}
 .shw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.shl{font-weight:700;font-size:14px;opacity:.8;width:100%}.shw button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--edge);border-radius:999px;padding:7px 13px;background:var(--bg);color:inherit;cursor:pointer}.shw button.on{background:var(--red);border-color:var(--red);color:#fff}.shme{font-weight:900;font-size:14px}.shme[hidden]{display:none}
 .yt{margin-top:22px}.ytf{position:relative;display:block;width:100%;max-width:720px;aspect-ratio:16/9;padding:0;border:3px solid var(--edge);border-radius:12px;overflow:hidden;cursor:pointer;background:#000}.ytf img{width:100%;height:100%;object-fit:cover;display:block}.ytf span{position:absolute;inset:0;margin:auto;width:84px;height:58px;border-radius:16px;background:#ff0033;color:#fff;font-size:28px;display:grid;place-items:center}
 .yt iframe{width:100%;max-width:720px;aspect-ratio:16/9;border:3px solid var(--edge);border-radius:12px;display:block}
@@ -176,6 +177,11 @@ ${ytId(m) ? '' : trailerBlock(m)}
 <script>(()=>{const w=document.querySelector('.shw'),id=w.dataset.id,J=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const paint=()=>{const sh=J('inkdex.shelf')||{},cur=sh[id]&&sh[id].s;w.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===cur));w.querySelector('.shme').hidden=!cur;w.querySelector('.shl').textContent=cur?'On your shelf:':'Add to my shelf:'};
 w.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const sh=J('inkdex.shelf')||{},sv=J('inkdex.saved')||[];if(sh[id]&&sh[id].s===b.dataset.s)delete sh[id];else{sh[id]={s:b.dataset.s,t:Date.now()};if(!sv.includes(id)){sv.push(id);S('inkdex.saved',sv)}}S('inkdex.shelf',sh);paint()};paint()})()</script>
+<div class="rtw" data-id="${m.id}" role="group" aria-label="Your rating for ${esc(m.title)}"><span class="rtl">Your rating:</span>${[1,2,3,4,5].map(n => `<button type="button" data-r="${n}" aria-label="${n} star${n > 1 ? 's' : ''}" aria-pressed="false">★</button>`).join('')}<span class="rtm" aria-live="polite"></span></div>
+<script>(()=>{const w=document.querySelector('.rtw'),id=w.dataset.id,K='inkdex.ratings',W=['','Not for me','It was okay','Good','Great','All-time favorite'];let R={};try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const paint=v=>{const cur=R[id]||0;w.querySelectorAll('[data-r]').forEach(b=>{const n=+b.dataset.r;b.classList.toggle('on',n<=(v||cur));b.setAttribute('aria-pressed',n===cur)});w.querySelector('.rtm').textContent=(v||cur)?W[v||cur]:'Tap a star'};
+w.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const n=+b.dataset.r;if(R[id]===n)delete R[id];else R[id]=n;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}paint()});
+w.addEventListener('mouseover',e=>{const b=e.target.closest('[data-r]');if(b)paint(+b.dataset.r)});w.addEventListener('mouseleave',()=>paint());paint()})()</script>
 </div></div>
 ${ytId(m) ? trailerBlock(m) : ''}
 <div class="box"><h2 class="d" style="margin-top:0">Official ways to read</h2><ul class="plats">${plats.map(p => `<li><a class="btn ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><span aria-hidden="true">↗</span></a></li>`).join('')}</ul><p class="disc">Store links may be affiliate links. Reading through official sources supports the creator.</p></div>
@@ -183,6 +189,7 @@ ${guideOf(m) ? `<div class="box" style="margin-top:22px"><h2 class="d" style="ma
 <div class="ad">Ad space</div>
 <h2 class="d">${esc(m.title)}: common questions</h2>
 ${faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+${seriesComments()}
 <h2 class="d">If you like ${esc(m.title)}</h2>
 <ul class="grid">${similar(m).map(x => card(x, rel)).join('')}</ul>
 <h2 class="d">Browse by genre</h2>
@@ -357,6 +364,8 @@ const profSlug = w => w.submitter ? w.submitter.toLowerCase() : '';
 const credit = (w, rel = '') => w.submitter && rel ? `<a href="${rel}creators/${profSlug(w)}/">${esc(w.creator)}</a>` : w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
 const aiTag = w => w.ai ? '<span class="aitag" title="AI helped make this work">✨ AI-assisted</span>' : '';
 // Comments under episodes and series use utterances (GitHub issues). Needs the free utterances app installed on the repo.
+// Series pages load comments only when asked, so the page stays fast and no third-party script runs until then.
+function seriesComments() { return `<section class="cmts" id="talk"><h2 class="d">What readers think</h2><p class="note">Share your take, no spoilers please. Comments use a free GitHub account; rude or spoiler-filled ones get removed.</p><button type="button" class="cmtgo" onclick="const s=document.createElement('script');s.src='https://utteranc.es/client.js';s.async=true;s.crossOrigin='anonymous';s.setAttribute('repo','inkdexmanga/inkdexmanga.github.io');s.setAttribute('issue-term','pathname');s.setAttribute('label','comments');s.setAttribute('theme','preferred-color-scheme');this.after(s);this.remove()">💬 Show comments</button></section>` }
 const comments = () => `<section class="cmts"><h2 class="d">Comments</h2><p class="note">Be kind. Comments use a free GitHub account. Rude or spoiler-filled comments get removed.</p><script src="https://utteranc.es/client.js" repo="inkdexmanga/inkdexmanga.github.io" issue-term="pathname" label="comments" theme="preferred-color-scheme" crossorigin="anonymous" async></script></section>`;
 
 const COINS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'coins-config.json'), 'utf8'));
