@@ -37,6 +37,11 @@ function pick(m, list) {
 
 // Fallback source: Kitsu's count of users with the series in their library.
 async function kitsu(m) {
+  // Most series live at kitsu.app/manga/<title-slug>; try that exact page first.
+  const slug = m.title.toLowerCase().replace(/&/g, 'and').replace(/['’!]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const direct = await get(`https://kitsu.io/api/edge/manga?filter[slug]=${slug}`, 2).catch(() => null);
+  const d = direct && direct.data && direct.data[0];
+  if (d && d.attributes.userCount > 500) return { readers: d.attributes.userCount, src: 'kitsu', kitsu: d.attributes.slug };
   const q = encodeURIComponent(m.title.split(':')[0]);
   const j = await get(`https://kitsu.io/api/edge/manga?filter[text]=${q}&page[limit]=10`, 2);
   const want = norm(m.title.split(':')[0]);
