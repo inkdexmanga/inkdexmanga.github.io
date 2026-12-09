@@ -1,0 +1,21 @@
+name: Manga of the Month votes
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  vote:
+    if: startsWith(github.event.issue.title, '[Vote]') || startsWith(github.event.issue.title, '[vote]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/vote.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
