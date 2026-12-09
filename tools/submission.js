@@ -143,7 +143,7 @@ function coinLine(cs) {
   if (!cs.paid) return null;
   if (cs.free) return { pass: true, text: 'This is your free publish 🎁' };
   if (cs.canPublish) return { pass: true, text: `Coins: you have ${cs.balance}. Publishing this costs ${COINS.publishCost}.` };
-  return { pass: false, text: `Coins: you've used your free publish, and each new series or chapter costs ${COINS.publishCost} coins. You have ${Math.max(0, cs.balance)}.<br>Buy coins: ${buyLinks()}<br>${cashMode() ? `Pay on Cash App and write your GitHub username **${issue.user.login}** in the payment note. Then comment **paid** here. The owner checks payments by hand and adds your coins, usually within a day, and this check runs again by itself.` : `At checkout, type your GitHub username **${issue.user.login}** so the coins reach you. Then edit this post (or add a comment) to re-check.`}` };
+  return { pass: false, text: `Coins: you've used your free publish, and each new series or chapter costs ${COINS.publishCost} coins. You have ${Math.max(0, cs.balance)}.<br>Buy coins: ${buyLinks()}<br>${cashMode() ? `<br>**How to buy:**<br>1. Tap a pack above to pay on Cash App.<br>2. ⚠️ **In the Cash App note ("For"), type your GitHub username: \`${issue.user.login}\`.** Without it, we can't tell who paid.<br>3. Comment **paid** here. Your coins are added, usually within a day, and this check runs again by itself.` : `At checkout, type your GitHub username **${issue.user.login}** so the coins reach you. Then edit this post (or add a comment) to re-check.`}` };
 }
 
 async function check() {
