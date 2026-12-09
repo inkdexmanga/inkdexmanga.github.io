@@ -1,0 +1,50 @@
+name: Creator Corner bot
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+concurrency:
+  group: creator-corner-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Every new or edited submission gets an automatic checklist reply.
+    if: >-
+      github.event.action != 'labeled' &&
+      github.event.issue.state == 'open' &&
+      startsWith(github.event.issue.title, '[Submission]')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/submission.js check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    # Only people with write access can add labels, so the "approved" label is the owner's sign-off.
+    if: >-
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'approved' &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: creator-corner-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/submission.js publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

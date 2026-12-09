@@ -44,15 +44,10 @@ config into `firebase:` in CONFIG at the top of the script in index.html. Firest
 
 Readers can post their own original manga at `/creators/`. There is no server: submissions arrive as GitHub issues through the form in `.github/ISSUE_TEMPLATE/submit-manga.yml`.
 
-**To approve a submission:**
-1. Open the issue and check it against the requirements on `/creators/`: original work, no AI art, All ages or Teen rating, at least 4 pages, readable quality.
-2. Add the `approved` label, or close the issue with a short reason if it doesn't qualify.
+**Automatic bot** (`.github/workflows/creator-corner.yml` running `tools/submission.js`, free on GitHub Actions):
+- **New or edited submission:** the bot checks the form fields, that there's a cover plus at least 4 pages, and that every image is a real PNG, JPG or WebP at least 800px wide. It replies with a checklist and labels the issue `checks-passed` or `needs-changes`.
+- **You add the `approved` label:** the bot checks again, saves the images to `community/<slug>/`, adds the work to `community/works.json`, rebuilds the pages, pushes to main, comments the live link and closes the issue. A submission with the same title from the same GitHub account becomes the next chapter.
 
-The weekly update task picks up issues labeled `approved` and publishes them. For each one it:
-1. Downloads the images to `community/<slug>/cover.*` and `community/<slug>/1/1.png`, `2.png`, and so on.
-2. Adds an entry to `community/works.json`.
-3. Runs `node tools/build-pages.js`, comments on the issue with the link, and closes it.
-
-You can also ask Claude to add a submission right away.
+**Your only job:** open submissions labeled `checks-passed`, look at the art (original, no AI, fits the rating), and add `approved`. Close any that break the rules, with a short reason.
 
 **To remove a work:** delete its folder in `community/` and its entry in `works.json`, then rebuild.
