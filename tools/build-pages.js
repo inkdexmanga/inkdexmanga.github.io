@@ -133,7 +133,7 @@ ${body}
 <p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
 <p>Cover illustrations are original artwork made for Inkdex. Series titles belong to their creators and publishers.</p>
 <p>Inkdex is free and run by one person. Found something good? <a class="tipbtn" href="${CONFIG.cashapp}" rel="noopener" target="_blank">💸 Tip on Cash App</a></p>
-<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}me/">⭐ My Inkdex</a> · <a href="${rel}daily/">🎯 Daily manga game</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}completed-manga/">Completed manga</a> · <a href="${rel}short-manga/">Short manga</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
+<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}me/">⭐ My Inkdex</a> · <a href="${rel}daily/">🎯 Daily manga game</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}completed-manga/">Completed manga</a> · <a href="${rel}short-manga/">Short manga</a> · <a href="${rel}how-long-to-read/">How long to read</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
 </div></footer>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('${rel}sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})</script>
 </body>
@@ -160,7 +160,8 @@ function seriesPage(m) {
     [`What is ${m.title} about?`, m.blurb],
     [`What should I read after ${m.title}?`, `If you like ${m.title}, try ${list(similar(m).slice(0, 3).map(x => x.title))}.`],
   ];
-  if (m.vols && m.status === 'Finished') faqs.splice(2, 0, [`How many volumes does ${m.title} have?`, `${m.title} has ${m.vols} volumes in its original Japanese edition.`]);
+  if (m.vols && m.status === 'Finished') faqs.splice(2, 0, [`How many volumes does ${m.title} have?`, `${m.title} has ${m.vols} volume${m.vols === 1 ? '' : 's'} in its original Japanese edition.`]);
+  if (readHours(m)) faqs.splice(3, 0, [`How long does it take to read ${m.title}?`, readTimeText(m)]);
   if (m.pub === 'shueisha') faqs.splice(1, 0, [`Can I read ${m.title} for free?`, `Shueisha's official MANGA Plus app offers free chapters for many of its series, often including the first and latest chapters. Availability depends on your region.`]);
   const title = `Where to Read ${m.title} Legally | Inkdex`;
   const desc = `${m.title} (${m.year}) by ${m.author}: where to read it legally, how many volumes there are, and what to read next. ${m.blurb}`.slice(0, 300);
@@ -185,7 +186,7 @@ ${faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</
 <h2 class="d">If you like ${esc(m.title)}</h2>
 <ul class="grid">${similar(m).map(x => card(x, rel)).join('')}</ul>
 <h2 class="d">Browse by genre</h2>
-<ul class="links">${m.genres.filter(x => GENRES.includes(x)).map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}<li><a href="${rel}manga/">All series A to Z</a></li>${LIKE.includes(m) ? `<li><a href="${rel}manga-like/${m.slug}/">More manga like ${esc(m.title)}</a></li>` : ''}</ul>`;
+<ul class="links">${m.genres.filter(x => GENRES.includes(x)).map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}<li><a href="${rel}manga/">All series A to Z</a></li><li><a href="${rel}how-long-to-read/">How long to read every manga</a></li>${LIKE.includes(m) ? `<li><a href="${rel}manga-like/${m.slug}/">More manga like ${esc(m.title)}</a></li>` : ''}</ul>`;
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'BookSeries', name: m.title, author: m.author.split(/,\s*/).map(n => ({ '@type': 'Person', name: n })), datePublished: String(m.year), genre: m.genres, description: m.blurb, ...(pub ? { publisher: { '@type': 'Organization', name: pub } } : {}), url },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
@@ -226,6 +227,10 @@ function indexPage() {
 
 // ===== Search-friendly list pages ("completed manga", "short manga", ...) =====
 const YEAR = new Date().getFullYear();
+// Reading time: a manga volume takes most people 35-55 minutes, so ~45 minutes is the estimate.
+const MIN_PER_VOL = 45;
+const readHours = m => m.vols ? Math.max(1, Math.round(m.vols * MIN_PER_VOL / 60)) : 0;
+const readTimeText = m => { const h = readHours(m); if (!h) return ''; const days = Math.max(1, Math.round(h / 2)); return m.vols <= 2 ? `About ${m.vols * MIN_PER_VOL} minutes: ${m.vols === 1 ? 'one volume' : 'two volumes'}, perfect for one sitting.` : `About ${h} hours for all ${m.vols} volumes, at roughly ${MIN_PER_VOL} minutes a volume. Reading 2 hours a day, that's ${days} day${days > 1 ? 's' : ''}${h >= 60 ? ` (around ${Math.round(days / 7)} weeks)` : ''}.`; };
 const byReaders = (a, b) => readersOf(b) - readersOf(a) || a.year - b.year;
 const LISTS = [
   { slug: 'completed-manga', h: 'Completed manga', hl: 'to binge', title: `The Best Completed Manga to Binge (${YEAR}) | Inkdex`,
@@ -260,6 +265,26 @@ ${faq.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] });
 }
 
+function howLongPage() {
+  const rel = '../', url = SITE + 'how-long-to-read/', items = OFF.filter(m => readHours(m)).sort((a, b) => readHours(a) - readHours(b) || a.title.localeCompare(b.title));
+  const band = (lo, hi) => items.filter(m => readHours(m) >= lo && readHours(m) <= hi);
+  const BANDS = [['⚡ One sitting (under 2 hours)', 0, 1], ['🌙 A weekend (2 to 10 hours)', 2, 10], ['📅 A week or two (11 to 25 hours)', 11, 25], ['🏔️ Epic reads (over 25 hours)', 26, 9999]];
+  const row = m => `<tr><td><a href="${rel}manga/${m.slug}/">${esc(m.title)}</a></td><td>${m.vols}</td><td><b>${readHours(m) < 2 ? m.vols * MIN_PER_VOL + ' min' : '~' + readHours(m) + ' h'}</b></td></tr>`;
+  const faq = [['How long does it take to read a manga volume?', `Most people read a volume in 35 to 55 minutes. We use ${MIN_PER_VOL} minutes as the estimate.`],
+    ['What is the longest manga to read?', `Of the finished series on Inkdex, ${items[items.length - 1].title} takes the longest, at about ${readHours(items[items.length - 1])} hours.`],
+    ['What manga can I finish in one day?', `Try ${list(band(0, 8).slice(-4).map(m => m.title))}. Each takes under 8 hours.`]];
+  const body = `<style>.hl{width:100%;border-collapse:collapse;margin:0 0 22px}.hl th,.hl td{text-align:left;padding:9px 8px;border-bottom:1px solid color-mix(in srgb,var(--ink,#111) 15%,transparent)}.hl th{font-size:13px;text-transform:uppercase;letter-spacing:.04em}.hl td:nth-child(2),.hl td:nth-child(3),.hl th:nth-child(2),.hl th:nth-child(3){text-align:right;white-space:nowrap}</style>
+<p class="crumb"><a href="${rel}">Inkdex</a> / How long to read</p>
+<h1 class="d">How long does it take to <span>read</span> each manga?</h1>
+<p class="lede">Reading times for ${items.length} manga, from one-sitting stories to epic adventures. Estimates use about ${MIN_PER_VOL} minutes per volume, which is typical for most readers.</p>
+${BANDS.map(([h, lo, hi]) => { const b = band(lo, hi); return b.length ? `<h2 class="d">${h}</h2><table class="hl"><thead><tr><th>Manga</th><th>Volumes</th><th>Time</th></tr></thead><tbody>${b.map(row).join('')}</tbody></table>` : ''; }).join('\n')}
+<h2 class="d">Questions</h2>
+${faq.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+<h2 class="d">More lists</h2><ul class="links">${LISTS.map(x => `<li><a href="${rel}${x.slug}/">${esc(x.h)} ${esc(x.hl)}</a></li>`).join('')}</ul>`;
+  return page({ title: `How Long Does It Take to Read Popular Manga? (${items.length} Series) | Inkdex`, desc: `Reading times for ${items.length} manga, from one-sitting reads to ${items[items.length - 1].title}. Find a manga you can finish tonight, this weekend or this month.`, url, rel, body, jsonld: [
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] });
+}
+
 const write = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 LIKE = OFF.filter(m => likeList(m).length >= 5);
 ['manga-like', 'anime-to-manga'].forEach(d => fs.rmSync(path.join(root, d), { recursive: true, force: true }));
@@ -269,6 +294,7 @@ OFF.forEach(m => write(path.join(root, 'manga', m.slug, 'index.html'), seriesPag
 GENRES.forEach(g => write(path.join(root, 'genre', slug(g), 'index.html'), genrePage(g)));
 write(path.join(root, 'manga', 'index.html'), indexPage());
 LISTS.forEach(L => write(path.join(root, L.slug, 'index.html'), listPage(L)));
+write(path.join(root, 'how-long-to-read', 'index.html'), howLongPage());
 
 // ===== Creator Corner: original works posted by their creators =====
 const SUBMIT = 'https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new?template=submit-manga.yml';
@@ -592,12 +618,12 @@ write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page,
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', ...LISTS.map(L => SITE + L.slug + '/'), ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
 // Crawlable links on the home page, so search engines find every page.
-const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="studio/">🎨 Make your own comic</a><a href="tier-list/">🏆 Make your manga tier list</a><a href="daily/">🎯 Daily: Guess the manga</a><a href="me/">⭐ My Inkdex: shelf and badges</a><a href="short-manga/">⏱️ Short manga you can finish in a weekend</a><a href="completed-manga/">✅ Best completed manga</a><a href="ongoing-manga/">🔥 Best ongoing manga</a><a href="my-data/">💾 Save my data</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
+const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="studio/">🎨 Make your own comic</a><a href="tier-list/">🏆 Make your manga tier list</a><a href="daily/">🎯 Daily: Guess the manga</a><a href="me/">⭐ My Inkdex: shelf and badges</a><a href="short-manga/">⏱️ Short manga you can finish in a weekend</a><a href="how-long-to-read/">⌛ How long does it take to read each manga?</a><a href="completed-manga/">✅ Best completed manga</a><a href="ongoing-manga/">🔥 Best ongoing manga</a><a href="my-data/">💾 Save my data</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
 const links = `<!--seo-links-->${guideChips}<section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl">${[...OFF].sort((a, b) => a.title.localeCompare(b.title)).map(m => `<li><a href="manga/${m.slug}/">${esc(m.title)}</a></li>`).join('')}</ul><p class="azg">${GENRES.map(g => `<a href="genre/${slug(g)}/">Best ${esc(g.toLowerCase())} manga</a>`).join('')}</p></section><!--/seo-links-->`;
 let home = html.replace(/\s*<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
 home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, v.mal ? { readers: v.readers, mal: v.mal } : { readers: v.readers, kitsu: v.kitsu }]))).replace(/</g, '\\u003c') + '/*/readers*/');
