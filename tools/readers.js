@@ -50,6 +50,7 @@ async function kitsu(m) {
   const byReaders = list => list.sort((a, b) => (b.attributes.userCount || 0) - (a.attributes.userCount || 0))[0];
   const hit = byReaders(cands.filter(x => names(x).includes(want))) || byReaders(cands);
   // Use whichever of the two lookups has more readers (the main series always beats spinoffs and one-shots).
+  if (d && d.attributes.slug === slug && d.attributes.userCount > 500) return { readers: d.attributes.userCount, src: 'kitsu', kitsu: slug };
   const best = [d, hit].filter(x => x && x.attributes.userCount).sort((a, b) => b.attributes.userCount - a.attributes.userCount)[0];
   return best ? { readers: best.attributes.userCount, src: 'kitsu', kitsu: best.attributes.slug } : null;
 }
