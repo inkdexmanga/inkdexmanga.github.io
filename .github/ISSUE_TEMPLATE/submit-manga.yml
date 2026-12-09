@@ -66,6 +66,16 @@ body:
         - Yes, AI helped make the art or story
     validations:
       required: true
+  - type: dropdown
+    id: challenge
+    attributes:
+      label: Weekly challenge entry?
+      description: Made this for this week's Studio challenge (see Creator Corner)? The best entry each week wins free boosts.
+      options:
+        - "No"
+        - Yes, it's for this week's challenge
+    validations:
+      required: false
   - type: textarea
     id: about
     attributes:

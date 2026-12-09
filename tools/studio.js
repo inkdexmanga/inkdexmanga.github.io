@@ -68,7 +68,7 @@ module.exports = function studioPage({ page, SITE, SUBMIT }) {
     </aside>
   </div>
 </div>
-<dialog id="stStart" class="st-dlg"><h2 class="d">What do you want to make?</h2><div class="st-choices">
+<dialog id="stStart" class="st-dlg"><h2 class="d">What do you want to make?</h2><p data-challenge hidden style="margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#ffcc0033;font-size:14px">🏆 <b>This week's challenge:</b> <span data-c-title></span>. <a href="../creators/#challenge">Details</a></p><div class="st-choices">
 <button type="button" data-start="ai"><b>✨ Turn my story into a manga</b><span>Write your idea. AI designs the characters and draws every page. You can change anything after.</span></button>
 <button type="button" data-start="draw"><b>✏️ Draw it myself</b><span>Blank pages with panels ready to draw in, plus bubbles and sound effects.</span></button>
 <button type="button" data-start="keep" id="stKeep"><b>📂 Keep working on my comic</b><span>Pick up where you left off.</span></button></div>
@@ -351,7 +351,7 @@ $('#stStart').addEventListener('click',async e=>{const b=e.target.closest('[data
   const url = SITE + 'studio/';
   return page({
     title: 'Inkdex Studio: Make Your Own Manga or Webcomic Free Online | Inkdex', desc: 'Draw your own manga or vertical-scroll webcomic in your browser for free. Panel layouts, pens, screentone, speech bubbles and sound effects, then publish on Inkdex Creator Corner.',
-    url, rel: '../', body, og: null,
+    url, rel: '../', body: body + require('./challenge.js').clientJS('../'), og: null,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Inkdex Studio', url, applicationCategory: 'DesignApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }]
   });
 };

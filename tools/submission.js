@@ -153,7 +153,7 @@ async function check() {
   const title = field(f, 'title'), creator = field(f, 'creator'), rating = field(f, 'content rating');
   const genres = field(f, 'genres'), blurb = field(f, 'short description'), pagesText = field(f, 'cover and pages');
   const link = field(f, 'your social'), rules = field(f, 'requirements');
-  const aiAns = field(f, 'did you use ai'), about = field(f, 'about you').replace(/^_no response_$/i, '').trim();
+  const chAns = field(f, 'weekly challenge'), aiAns = field(f, 'did you use ai'), about = field(f, 'about you').replace(/^_no response_$/i, '').trim();
   const res = [], files = [];
   const ok = (pass, text) => res.push({ pass, text });
 
@@ -185,7 +185,7 @@ async function check() {
   let cs = null;
   try { cs = await coinStatus(issue.user.login); const cl = coinLine(cs); if (cl) res.push(cl); }
   catch (e) { res.push({ pass: false, text: 'Could not check your coin balance right now (' + e.message + '). It will be retried.' }); }
-  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link, ai: /^yes/i.test(aiAns), about }, files, cs };
+  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link, ai: /^yes/i.test(aiAns), about, challenge: /^yes/i.test(chAns) }, files, cs };
 }
 
 async function upsertComment(text) {
@@ -248,6 +248,7 @@ async function runPublish() {
     blurb: c.form.blurb.replace(/\s+/g, ' '), cover: 'cover.' + cover.ext,
     added: new Date().toISOString().slice(0, 10), issue: issue.number, submitter: issue.user.login,
     ai: c.form.ai, about: c.form.about,
+    ...(c.form.challenge ? { challenge: 'w' + require('./challenge.js').weekNo() } : {}),
     chapters: [{ title: 'The beginning', pages: names }]
   });
   return finish(works, worksPath, c, slug, '');
