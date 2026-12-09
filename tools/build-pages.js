@@ -114,7 +114,7 @@ ${body}
 <p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
 <p>Cover illustrations are original artwork made for Inkdex. Series titles belong to their creators and publishers.</p>
 <p>Inkdex is free and run by one person. Found something good? <a class="tipbtn" href="${CONFIG.cashapp}" rel="noopener" target="_blank">💸 Tip on Cash App</a></p>
-<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
+<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}daily/">🎯 Daily manga game</a> · <a href="${rel}my-data/">💾 Save my data</a> · <a href="${rel}completed-manga/">Completed manga</a> · <a href="${rel}short-manga/">Short manga</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
 </div></footer>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('${rel}sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})</script>
 </body>
@@ -148,7 +148,7 @@ function seriesPage(m) {
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / ${GENRES.includes(g0) ? `<a href="${rel}genre/${slug(g0)}/">${esc(g0)}</a>` : `<a href="${rel}manga/">All series</a>`} / ${esc(m.title)}</p>
 <div class="hero"><div class="cover">${art(m)}</div><div>
 <h1 class="d">Where to read <span>${esc(m.title)}</span> legally</h1>
-<ul class="facts">${[m.author && 'By ' + m.author, m.year && 'Since ' + m.year, m.status, m.vols ? m.vols + ' volumes' : '', pub, readersOf(m) ? readersOf(m).toLocaleString('en-US') + ' readers' : ''].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+<ul class="facts">${[m.author && 'By ' + m.author, m.year && 'Since ' + m.year, m.status, m.vols ? m.vols + (m.vols === 1 ? ' volume' : ' volumes') : '', pub, readersOf(m) ? readersOf(m).toLocaleString('en-US') + ' readers' : ''].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
 <p class="lede">${esc(m.blurb)}</p>
 <p>${esc(intro)}</p>
 </div></div>
@@ -177,10 +177,10 @@ function genrePage(gn) {
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / ${esc(gn)}</p>
 <h1 class="d">The best <span>${esc(gn.toLowerCase())}</span> manga to read in ${year}</h1>
 <p class="lede">${items.length} standout ${esc(gn.toLowerCase())} series, each with a short pitch and links to read it through official apps and stores.</p>
-${items.map((m, i) => `<div class="rank"><a href="${rel}manga/${m.slug}/" class="cv" aria-label="${esc(m.title)}">${art(m)}</a><div><h2 class="d">${i + 1}. <a href="${rel}manga/${m.slug}/">${esc(m.title)}</a></h2><p><small>${esc([m.author, m.year, m.status, m.vols ? m.vols + ' volumes' : ''].filter(Boolean).join(' · '))}</small></p><p>${esc(m.blurb)}</p><a class="more" href="${rel}manga/${m.slug}/">Where to read ${esc(m.title)} →</a></div></div>`).join('\n')}
+${items.map((m, i) => `<div class="rank"><a href="${rel}manga/${m.slug}/" class="cv" aria-label="${esc(m.title)}">${art(m)}</a><div><h2 class="d">${i + 1}. <a href="${rel}manga/${m.slug}/">${esc(m.title)}</a></h2><p><small>${esc([m.author, m.year, m.status, m.vols ? m.vols + (m.vols === 1 ? ' volume' : ' volumes') : ''].filter(Boolean).join(' · '))}</small></p><p>${esc(m.blurb)}</p><a class="more" href="${rel}manga/${m.slug}/">Where to read ${esc(m.title)} →</a></div></div>`).join('\n')}
 <div class="ad">Ad space</div>
 <h2 class="d">More genres</h2>
-<ul class="links">${GENRES.filter(x => x !== gn).map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}</ul>`;
+<ul class="links">${LISTS.map(x => `<li><a href="${rel}${x.slug}/">${esc(x.h)} ${esc(x.hl)}</a></li>`).join('')}${GENRES.filter(x => x !== gn).map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}</ul>`;
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: items.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + 'manga/' + m.slug + '/', name: m.title })) }];
   return page({ title, desc, url, rel, body, jsonld });
 }
@@ -192,19 +192,58 @@ function indexPage() {
 <h1 class="d">Every series, <span>A to Z</span></h1>
 <p class="lede">All ${OFF.length} manga in the Inkdex guide, with where to read each one legally.</p>
 <ul class="grid">${sorted.map(m => card(m, rel)).join('')}</ul>
+<h2 class="d">Popular lists</h2>
+<ul class="links">${LISTS.map(x => `<li><a href="${rel}${x.slug}/">${esc(x.h)} ${esc(x.hl)}</a></li>`).join('')}</ul>
 <h2 class="d">Browse by genre</h2>
 <ul class="links">${GENRES.map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}</ul>`;
   return page({ title: 'All Manga Series A to Z: Where to Read Legally | Inkdex', desc: `Browse all ${OFF.length} manga series in the Inkdex guide and find official, legal places to read each one.`, url, rel, body, jsonld: [] });
 }
 
+// ===== Search-friendly list pages ("completed manga", "short manga", ...) =====
+const YEAR = new Date().getFullYear();
+const byReaders = (a, b) => readersOf(b) - readersOf(a) || a.year - b.year;
+const LISTS = [
+  { slug: 'completed-manga', h: 'Completed manga', hl: 'to binge', title: `The Best Completed Manga to Binge (${YEAR}) | Inkdex`,
+    items: OFF.filter(m => m.status === 'Finished').sort(byReaders),
+    lede: n => `${n} finished manga with a real ending, so you never have to wait for the next chapter. Ranked by how many readers follow them, with legal places to read each one.`,
+    faq: n => [['What is the best completed manga?', `Some of the most-read finished manga are ${list(OFF.filter(m => m.status === 'Finished').sort(byReaders).slice(0, 4).map(m => m.title))}.`], ['Why read a completed manga?', 'You can read the whole story at your own pace with no cliffhanger waits, and you already know it has an ending.']] },
+  { slug: 'short-manga', h: 'Short manga', hl: 'you can finish in a weekend', title: `Short Manga You Can Finish in a Weekend (12 Volumes or Less) | Inkdex`,
+    items: OFF.filter(m => m.status === 'Finished' && m.vols && m.vols <= 12).sort((a, b) => a.vols - b.vols || byReaders(a, b)),
+    lede: n => `${n} complete manga that are 12 volumes or shorter. Great first manga, great for a weekend, and every one has a proper ending.`,
+    faq: n => [['What is a good short manga to start with?', `Try ${list(OFF.filter(m => m.status === 'Finished' && m.vols && m.vols <= 12).sort(byReaders).slice(0, 3).map(m => `${m.title} (${m.vols} volume${m.vols > 1 ? 's' : ''})`))}.`], ['How long does it take to read a 10-volume manga?', 'Most people read a volume in about 30 to 60 minutes, so a 10-volume series takes roughly a weekend.']] },
+  { slug: 'ongoing-manga', h: 'Ongoing manga', hl: 'to read right now', title: `The Best Ongoing Manga to Read Right Now (${YEAR}) | Inkdex`,
+    items: OFF.filter(m => m.status === 'Ongoing').sort(byReaders),
+    lede: n => `${n} manga that are still coming out, so you can catch up and read new chapters as they drop. Many have free official chapters.`,
+    faq: n => [['What is the most popular ongoing manga?', `Popular ongoing series include ${list(OFF.filter(m => m.status === 'Ongoing').sort(byReaders).slice(0, 4).map(m => m.title))}.`], ['Where can I read new chapters legally?', "Shueisha's MANGA Plus and VIZ's Shonen Jump app post many new chapters free on release day. Each series page lists its official apps."]] },
+  { slug: 'new-manga', h: 'Best new manga', hl: `of the last 10 years`, title: `The Best New Manga Since ${YEAR - 10} | Inkdex`,
+    items: OFF.filter(m => m.year >= YEAR - 10).sort(byReaders),
+    lede: n => `${n} standout manga that started in ${YEAR - 10} or later. The modern hits everyone is talking about, with legal places to read each one.`,
+    faq: n => [['What are the best recent manga?', `Big recent hits include ${list(OFF.filter(m => m.year >= YEAR - 10).sort(byReaders).slice(0, 4).map(m => m.title))}.`]] },
+];
+function listPage(L) {
+  const rel = '../', url = SITE + L.slug + '/', items = L.items, faq = L.faq(items.length);
+  const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / ${esc(L.h)}</p>
+<h1 class="d">${esc(L.h)} <span>${esc(L.hl)}</span></h1>
+<p class="lede">${esc(L.lede(items.length))}</p>
+${items.map((m, i) => `<div class="rank"><a href="${rel}manga/${m.slug}/" class="cv" aria-label="${esc(m.title)}">${art(m)}</a><div><h2 class="d">${i + 1}. <a href="${rel}manga/${m.slug}/">${esc(m.title)}</a></h2><p><small>${esc([m.author, m.year, m.status, m.vols ? m.vols + (m.vols === 1 ? ' volume' : ' volumes') : '', readersOf(m) ? readersOf(m).toLocaleString('en-US') + ' readers' : ''].filter(Boolean).join(' · '))}</small></p><p>${esc(m.blurb)}</p><a class="more" href="${rel}manga/${m.slug}/">Where to read ${esc(m.title)} →</a></div></div>${i === 4 ? '<div class="ad">Ad space</div>' : ''}`).join('\n')}
+<h2 class="d">Questions</h2>
+${faq.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+<h2 class="d">More lists</h2>
+<ul class="links">${LISTS.filter(x => x !== L).map(x => `<li><a href="${rel}${x.slug}/">${esc(x.h)} ${esc(x.hl)}</a></li>`).join('')}${GENRES.slice(0, 6).map(x => `<li><a href="${rel}genre/${slug(x)}/">Best ${esc(x.toLowerCase())} manga</a></li>`).join('')}<li><a href="${rel}manga/">All series A to Z</a></li></ul>`;
+  return page({ title: L.title, desc: L.lede(items.length).slice(0, 300), url, rel, body, jsonld: [
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: L.h + ' ' + L.hl, itemListElement: items.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + 'manga/' + m.slug + '/', name: m.title })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] });
+}
+
 const write = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
-LIKE = OFF.filter(m => readersOf(m) >= LIKE_MIN);
+LIKE = OFF.filter(m => likeList(m).length >= 5);
 ['manga-like', 'anime-to-manga'].forEach(d => fs.rmSync(path.join(root, d), { recursive: true, force: true }));
 fs.rmSync(path.join(root, 'manga'), { recursive: true, force: true });
 fs.rmSync(path.join(root, 'genre'), { recursive: true, force: true });
 OFF.forEach(m => write(path.join(root, 'manga', m.slug, 'index.html'), seriesPage(m)));
 GENRES.forEach(g => write(path.join(root, 'genre', slug(g), 'index.html'), genrePage(g)));
 write(path.join(root, 'manga', 'index.html'), indexPage());
+LISTS.forEach(L => write(path.join(root, L.slug, 'index.html'), listPage(L)));
 
 // ===== Creator Corner: original works posted by their creators =====
 const SUBMIT = 'https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new?template=submit-manga.yml';
@@ -521,15 +560,16 @@ write(path.join(root, 'takedown', 'index.html'), policy('takedown', 'Copyright &
 OFF.forEach(m => write(path.join(root, 'covers', m.slug + '.svg'), art(m).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
 write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SITE, SUBMIT }));
 write(path.join(root, 'my-data', 'index.html'), require('./my-data.js')({ page, SITE, FIREBASE: CONFIG.firebase }));
+write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page, esc, SITE, art, PUBNAME, root, write }));
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', ...LISTS.map(L => SITE + L.slug + '/'), ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
 // Crawlable links on the home page, so search engines find every page.
-const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="studio/">🎨 Make your own comic</a><a href="tier-list/">🏆 Make your manga tier list</a><a href="my-data/">💾 Save my data</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
+const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="studio/">🎨 Make your own comic</a><a href="tier-list/">🏆 Make your manga tier list</a><a href="daily/">🎯 Daily: Guess the manga</a><a href="short-manga/">⏱️ Short manga you can finish in a weekend</a><a href="completed-manga/">✅ Best completed manga</a><a href="ongoing-manga/">🔥 Best ongoing manga</a><a href="my-data/">💾 Save my data</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
 const links = `<!--seo-links-->${guideChips}<section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl">${[...OFF].sort((a, b) => a.title.localeCompare(b.title)).map(m => `<li><a href="manga/${m.slug}/">${esc(m.title)}</a></li>`).join('')}</ul><p class="azg">${GENRES.map(g => `<a href="genre/${slug(g)}/">Best ${esc(g.toLowerCase())} manga</a>`).join('')}</p></section><!--/seo-links-->`;
 let home = html.replace(/\s*<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
 home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, v.mal ? { readers: v.readers, mal: v.mal } : { readers: v.readers, kitsu: v.kitsu }]))).replace(/</g, '\\u003c') + '/*/readers*/');
