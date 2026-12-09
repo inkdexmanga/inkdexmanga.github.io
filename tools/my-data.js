@@ -9,7 +9,7 @@ module.exports = ({ page, SITE, FIREBASE }) => {
 .md-sum li{background:var(--bg2,#f3f0ea);border-radius:14px;padding:14px;text-align:center}.md-sum b{display:block;font-size:28px;font-family:"Dela Gothic One","Arial Black",sans-serif}.md-sum small{opacity:.75}
 .md-card{border:3px solid var(--edge,#111);border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:5px 5px 0 var(--edge,#111);background:var(--card,#fff)}
 .md-card h2{margin:0 0 6px}.md-card p{margin:6px 0 12px}.md-btns{display:flex;gap:10px;flex-wrap:wrap}
-.md-btn{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:999px;padding:11px 20px;background:#e8381b;color:#fff;cursor:pointer;text-decoration:none}
+.md-btn{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:999px;padding:11px 20px;background:#d93216;color:#fff;cursor:pointer;text-decoration:none}
 .md-btn.alt{background:var(--bg,#fff);color:inherit}.md-btn:disabled{opacity:.45;cursor:default}
 .md-link{width:100%;font:14px ui-monospace,monospace;padding:10px;border-radius:10px;border:2px solid var(--edge,#111);margin:10px 0 0;background:var(--bg,#fff);color:inherit}
 #mdMsg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;z-index:80;max-width:92vw;text-align:center}#mdMsg[hidden]{display:none}

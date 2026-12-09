@@ -23,13 +23,13 @@ module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write, NO_ANIME = 
   const body = `<style>
 .dy{max-width:640px;margin:0 auto}.dy h1{text-align:center;margin-bottom:4px}.dy .sub{text-align:center;margin:0 0 16px;opacity:.8}
 .dclues{display:grid;gap:10px;margin:0 0 16px}.dclue{border:3px solid var(--edge,#111);border-radius:14px;padding:12px 14px;background:var(--card,#fff)}
-.dclue b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:2px}.dclue.lock{opacity:.45;border-style:dashed}
+.dclue b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:2px}.dclue.lock{color:#5f5f5f;border-style:dashed}.dclue.lock b{opacity:1}
 .dclue img{display:block;width:150px;max-width:50%;margin:6px auto 0;border:3px solid #111;border-radius:6px}
 .dform{display:flex;gap:8px}.dform input{flex:1;min-width:0;font-size:17px;padding:12px 14px;border:3px solid var(--edge,#111);border-radius:12px;background:var(--bg,#fff);color:inherit}
-.dform button,.dbtn{font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:12px;padding:10px 18px;background:#e8381b;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.dform button,.dbtn{font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:12px;padding:10px 18px;background:#d93216;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 .dbtn.alt{background:var(--bg,#fff);color:inherit}
 .dsug{list-style:none;padding:0;margin:4px 0 0;border:2px solid var(--edge,#111);border-radius:12px;overflow:hidden;max-height:240px;overflow-y:auto;background:var(--card,#fff)}.dsug[hidden]{display:none}
-.dsug li{padding:10px 14px;cursor:pointer;border-bottom:1px solid #0001}.dsug li:hover,.dsug li.on{background:#e8381b22}
+.dsug li{padding:10px 14px;cursor:pointer;border-bottom:1px solid #0001}.dsug li:hover,.dsug li.on{background:#d9321622}
 .dguesses{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.dguesses li{border-radius:12px;padding:10px 12px;background:var(--bg2,#f3f0ea)}
 .dguesses .nm{font-weight:900;display:block;margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ccc;color:#111}
 .chip.y{background:#2bb24c;color:#fff}.chip.m{background:#f5b400;color:#111}.chip.n{background:#9aa0a6;color:#fff}
@@ -41,7 +41,7 @@ module.exports = ({ OFF, page, esc, SITE, art, PUBNAME, root, write, NO_ANIME = 
 .dbtn.yt{background:#ff0033}
 @media(prefers-reduced-motion:reduce){.flip>div{animation:none;transform:rotateY(180deg)}.dshake,.dconf{animation:none;display:none}}.dend h2{margin:6px 0}.dbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .dstats{display:flex;justify-content:center;gap:18px;margin:12px 0}.dstats div{text-align:center}.dstats b{display:block;font-size:26px;font-family:"Dela Gothic One","Arial Black",sans-serif}.dstats small{opacity:.75}
-.dtries{text-align:center;font-weight:700;margin:6px 0 10px}.dmode{text-align:center;font-weight:900;color:#e8381b}
+.dtries{text-align:center;font-weight:700;margin:6px 0 10px}.dmode{text-align:center;font-weight:900;color:#d93216}
 </style>
 <div class="dy">
 <p class="crumb"><a href="${rel}">Inkdex</a> / Daily</p>
@@ -89,7 +89,7 @@ function endHTML(){const st=practice?'':'<div class="dstats"><div><b>'+(S.played
   const nx=new Date();nx.setHours(24,0,0,0);const hrs=Math.max(0,Math.ceil((nx-Date.now())/36e5));
   return'<div class="flip"><div><img src="a/'+ans.f+'" alt="" width="130" height="195"><img class="bk" src="../covers/'+ans.s+'.svg" alt="'+E(ans.t)+' cover" width="130" height="195"></div></div><h2 class="d">'+(G.won?'You got it! 🎉':'The answer was')+'</h2><p style="font-size:20px;font-weight:900;margin:0">'+E(ans.t)+'</p><p style="margin:4px 0">'+E(ans.a)+' · '+ans.y+'</p>'+st+'<p style="font-size:24px;margin:6px 0">'+grid()+'</p>'+
   '<div class="dbtns">'+(practice?'':'<button class="dbtn" id="dShare" type="button">📤 Share result</button>')+''+(ans.an?'<a class="dbtn yt" href="'+(ans.yt?'https://www.youtube.com/watch?v='+ans.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent(ans.t+' anime official trailer'))+'" target="_blank" rel="noopener">▶ Watch the trailer</a>':'')+'<a class="dbtn alt" href="../manga/'+ans.s+'/">Where to read it →</a><button class="dbtn alt" id="dPrac" type="button">🎲 Practice round</button></div>'+(practice?'':'<p class="note" style="margin-top:12px">Next mystery manga in about '+hrs+' hour'+(hrs===1?'':'s')+'. Come back to keep your streak!</p>')}
-function confetti(){const C=['#e8381b','#ffcc00','#2bb24c','#3a86ff','#9b5de5','#ff7a00'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='dconf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%C.length];d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';d.style.borderRadius=i%3?'2px':'50%';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+function confetti(){const C=['#d93216','#ffcc00','#2bb24c','#3a86ff','#9b5de5','#ff7a00'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='dconf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%C.length];d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';d.style.borderRadius=i%3?'2px':'50%';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 function finish(won){G.done=true;G.won=won;if(won)setTimeout(confetti,250);if(!practice){S.played=(S.played||0)+1;if(won){S.won=(S.won||0)+1;S.dist[G.g.length]=(S.dist[G.g.length]||0)+1;S.streak=S.lastWin===N-1?(S.streak||0)+1:1;S.lastWin=N;S.best=Math.max(S.best||0,S.streak)}else{S.streak=0;S.dist[0]++}save()}render()}
 function guess(t){if(G.done)return;if(t!=='—'){const g=D.find(x=>x.t.toLowerCase()===t.toLowerCase());if(!g){toast('Pick a title from the list');return}if(G.g.includes(g.t)){toast('You already guessed that');return}t=g.t}
   G.g.push(t);$('#dIn').value='';$('#dSug').hidden=true;if(!practice)save();if(t===ans.t)finish(true);else if(G.g.length>=MAX)finish(false);else{render();const li=$('#dGuesses li');if(li){li.classList.add('dshake')}}}

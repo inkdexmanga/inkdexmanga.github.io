@@ -39,3 +39,5 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 - 2026-12-09: Save my data page (/my-data/): backup file incl. Studio comic, restore with merge, no-account transfer link, persistent storage request. Idea: optional Firebase sign-in sync (code exists, needs CONFIG.firebase).
 
 - 2026-12-09: Daily guess-the-manga game (/daily/), 4 list pages (completed/short/ongoing/new), manga-like for all 91 series. Ideas: weekly Studio challenge, trending section, more daily game modes.
+
+- 2026-12-09: My Inkdex shelf + badges + share card; weekly Studio challenge; Lighthouse pass (home DOM 12k->2k nodes via cover image files, non-blocking fonts, a11y 100 on all checked pages, darker brand red for contrast); hid empty ad slots; fixed stale "41 sample series" text.

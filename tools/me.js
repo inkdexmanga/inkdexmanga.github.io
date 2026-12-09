@@ -9,7 +9,7 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 .me-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.me-top h1{margin:0}
 .me-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;list-style:none;padding:0;margin:12px 0 20px}
 .me-stats li{background:var(--bg2,#f3f0ea);border-radius:14px;padding:12px;text-align:center}.me-stats b{display:block;font-size:26px;font-family:"Dela Gothic One","Arial Black",sans-serif}.me-stats small{opacity:.75}
-.me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.me-tabs button{font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:8px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-tabs button.on{background:#e8381b;border-color:#e8381b;color:#fff}
+.me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.me-tabs button{font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:8px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-tabs button.on{background:#d93216;border-color:#d93216;color:#fff}
 .me-tabs small{opacity:.8;font-weight:700}
 .me-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;list-style:none;padding:0;margin:0 0 10px}
 .me-shelf li{position:relative}.me-shelf a{display:block;text-decoration:none;color:inherit}.me-shelf img{width:100%;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge,#111);border-radius:6px;display:block;background:#ddd}
@@ -18,12 +18,12 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 .me-empty{background:var(--bg2,#f3f0ea);border-radius:14px;padding:18px;text-align:center}
 .me-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;padding:0;margin:10px 0 22px}
 .me-badges li{border:3px solid var(--edge,#111);border-radius:14px;padding:12px;text-align:center;background:var(--card,#fff)}
-.me-badges li.off{opacity:.45;border-style:dashed;filter:grayscale(1)}.me-badges .e{font-size:34px;display:block}.me-badges b{display:block}.me-badges small{opacity:.8;font-size:12px}
+.me-badges li.off{color:#5f5f5f;border-style:dashed;border-color:#9a9a9a}.me-badges li.off .e{filter:grayscale(1);opacity:.5}.me-badges li.off small{opacity:1}.me-badges .e{font-size:34px;display:block}.me-badges b{display:block}.me-badges small{opacity:.8;font-size:12px}
 .me-badges a{color:inherit}
-.me-card{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.me-btn{font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:999px;padding:11px 20px;background:#e8381b;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center}.me-btn.alt{background:var(--bg,#fff);color:inherit}
+.me-card{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.me-btn{font-weight:900;font-size:16px;border:3px solid var(--edge,#111);border-radius:999px;padding:11px 20px;background:#d93216;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center}.me-btn.alt{background:var(--bg,#fff);color:inherit}
 #meCanvas{max-width:100%;width:360px;border:3px solid var(--edge,#111);border-radius:12px;display:block;margin:10px 0}#meCanvas[hidden]{display:none}
 .me-add{display:flex;gap:8px;margin:0 0 14px}.me-add input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:3px solid var(--edge,#111);border-radius:12px;background:var(--bg,#fff);color:inherit}
-.me-sug{list-style:none;padding:0;margin:-8px 0 14px;border:2px solid var(--edge,#111);border-radius:12px;overflow:hidden;background:var(--card,#fff)}.me-sug[hidden]{display:none}.me-sug li{padding:9px 12px;cursor:pointer}.me-sug li:hover{background:#e8381b22}
+.me-sug{list-style:none;padding:0;margin:-8px 0 14px;border:2px solid var(--edge,#111);border-radius:12px;overflow:hidden;background:var(--card,#fff)}.me-sug[hidden]{display:none}.me-sug li{padding:9px 12px;cursor:pointer}.me-sug li:hover{background:#d9321622}
 </style>
 <p class="crumb"><a href="${rel}">Inkdex</a> / My Inkdex</p>
 <div class="me-top"><h1 class="d">⭐ My <span>Inkdex</span></h1></div>
@@ -79,7 +79,7 @@ inp.onkeydown=e=>{if(e.key==='Enter'){const li=sug.querySelector('li');if(li&&!s
 // Shelf card
 const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 $('#meMake').onclick=async()=>{const c=$('#meCanvas'),x=c.getContext('2d'),s=stats(),W2=1080;
-  x.fillStyle='#111';x.fillRect(0,0,W2,1350);x.fillStyle='#e8381b';x.fillRect(0,0,W2,14);x.fillRect(0,1336,W2,14);
+  x.fillStyle='#111';x.fillRect(0,0,W2,1350);x.fillStyle='#d93216';x.fillRect(0,0,W2,14);x.fillRect(0,1336,W2,14);
   try{await document.fonts.load('80px "Dela Gothic One"')}catch(e){}
   x.fillStyle='#fff';x.font='72px "Dela Gothic One","Arial Black",sans-serif';x.textAlign='center';x.fillText('MY MANGA SHELF',W2/2,130);
   x.font='700 34px system-ui,sans-serif';x.fillStyle='#ffcc00';x.fillText(s.n+' on my shelf  ·  '+s.done+' completed  ·  '+s.vols+' volumes',W2/2,190);

@@ -10,11 +10,11 @@
 <meta property="og:description" content="Browse thousands of manga series and see where to read each one legally.">
 <meta property="og:image" content="https://inkdexmanga.github.io/og/home.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://inkdexmanga.github.io/og/home.jpg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="theme-color" content="#e8381b">
+<meta name="theme-color" content="#d93216">
 <script>try{var t=JSON.parse(localStorage.getItem('inkdex.theme')||'null');if(t){if(t.mode&&t.mode!=='auto')document.documentElement.setAttribute('data-theme',t.mode);if(t.acc)document.documentElement.style.setProperty('--red',t.acc)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE occasion: a loud, confident manga magazine with the finish of a streaming app
    IDEA a weekly manga anthology: cover spotlight, ranked chart, genre sections, ink panels and red hanko stamps
@@ -22,7 +22,7 @@
    COLOUR paper white, ink black, vermilion stamp red, screentone greys; night = ink ground with paper text
    TYPE Dela Gothic One display + Zen Kaku Gothic New text
    LAYOUT laptop: nav, ticker, title row, spotlight 2/3 with up-next 1/3, top 10, genre tiles, catalog; phone: one column, spotlight first */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--line:light-dark(#111,#2c2c31);--card:light-dark(#fff,#18181c);--tone:light-dark(#e8e7e4,#1d1d22);--red:#e8381b;--red2:#c02a10;--edge:light-dark(#111,#f2f0ec)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0e);--bg2:light-dark(#f4f3f0,#141417);--ink:light-dark(#111,#f2f0ec);--soft:light-dark(#5d5d62,#a6a4a0);--line:light-dark(#111,#2c2c31);--card:light-dark(#fff,#18181c);--tone:light-dark(#e8e7e4,#1d1d22);--red:#d93216;--red2:#c02a10;--edge:light-dark(#111,#f2f0ec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -217,7 +217,7 @@ section{margin:46px 0}
 .azg a{border:2px solid var(--edge);border-radius:999px;padding:5px 14px;font-size:14px;background:var(--card)}
 
 /* ads */
-.ad{display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--soft);font-size:13px;min-height:96px;margin:34px 0;border-radius:10px;text-align:center;padding:10px;background:var(--bg2)}
+.ad:not(.on){display:none}.ad{display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--soft);font-size:13px;min-height:96px;margin:34px 0;border-radius:10px;text-align:center;padding:10px;background:var(--bg2)}
 
 /* detail */
 #detail{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;background:var(--bg);overscroll-behavior:contain}
@@ -298,7 +298,7 @@ dialog .btn{margin-top:10px}
 footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var(--red)}
 footer .wrap{padding-top:44px;padding-bottom:30px}
 .fcols{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr 1.4fr;gap:30px}
-footer h4{color:#fff;margin:0 0 10px;font-size:15px}
+footer h4,footer .fh{color:#fff;margin:0 0 10px;font-size:15px;font-family:inherit;letter-spacing:0}
 footer p{margin:0 0 8px;font-size:14px}
 footer ul{list-style:none;margin:0;padding:0;font-size:14px}
 footer li{margin:0 0 6px}
@@ -396,7 +396,7 @@ footer li button:hover{color:#fff;text-decoration:underline}
   <input id="q" type="search" placeholder="Search manga, e.g. Frieren" autocomplete="off" aria-label="Search manga" aria-controls="sugg" aria-expanded="false" role="combobox" aria-autocomplete="list">
   <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions"></div>
  </div>
- <div class="navlinks"><a href="tier-list/" class="navtl" title="Tier list maker"><span class="lbl">Tier list</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z" fill="currentColor"/></svg></a><a href="daily/" class="navdy" title="Daily manga game" aria-label="Daily manga game"><span aria-hidden="true" style="font-size:19px">🎯</span><span class="lbl">Daily</span></a><a href="me/" class="navme" title="My Inkdex: shelf and badges" aria-label="My Inkdex"><span aria-hidden="true" style="font-size:19px">⭐</span><span class="lbl">Me</span></a><a href="creators/" class="navcc"><span class="lbl">Creators</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 21l3.8-1 11-11-2.8-2.8-11 11zM16.5 4.7l2.8 2.8 1.4-1.4a1 1 0 000-1.4l-1.4-1.4a1 1 0 00-1.4 0z" fill="currentColor"/></svg></a><button id="navQuiz" type="button"><span class="lbl">For you</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l2.6 6.6L21 9.3l-5 4.5 1.5 6.7L12 17l-5.5 3.5L8 13.8 3 9.3l6.4-.7z" fill="currentColor"/></svg></button><button id="navTheme" class="icon-btn" type="button" aria-label="Change colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="7.5" cy="11" r="1.5" fill="currentColor"/><circle cx="10.5" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="7.5" r="1.5" fill="currentColor"/></svg></button><button id="navBrowse" type="button">Browse</button><button id="navList" type="button" aria-label="My list"><span class="lbl">My list</span><span class="count" id="cnt">0</span></button><button id="navAuth" class="authb" type="button" hidden>Sign in</button></div>
+ <div class="navlinks"><a href="tier-list/" class="navtl" title="Tier list maker" aria-label="Tier list maker"><span class="lbl">Tier list</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z" fill="currentColor"/></svg></a><a href="daily/" class="navdy" title="Daily manga game" aria-label="Daily manga game"><span aria-hidden="true" style="font-size:19px">🎯</span><span class="lbl">Daily</span></a><a href="me/" class="navme" title="My Inkdex: shelf and badges" aria-label="My Inkdex"><span aria-hidden="true" style="font-size:19px">⭐</span><span class="lbl">Me</span></a><a href="creators/" class="navcc" aria-label="Creator Corner"><span class="lbl">Creators</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 21l3.8-1 11-11-2.8-2.8-11 11zM16.5 4.7l2.8 2.8 1.4-1.4a1 1 0 000-1.4l-1.4-1.4a1 1 0 00-1.4 0z" fill="currentColor"/></svg></a><button id="navQuiz" type="button" aria-label="For you: find your next manga"><span class="lbl">For you</span><svg class="sr-ico" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l2.6 6.6L21 9.3l-5 4.5 1.5 6.7L12 17l-5.5 3.5L8 13.8 3 9.3l6.4-.7z" fill="currentColor"/></svg></button><button id="navTheme" class="icon-btn" type="button" aria-label="Change colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="7.5" cy="11" r="1.5" fill="currentColor"/><circle cx="10.5" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="7.5" r="1.5" fill="currentColor"/></svg></button><button id="navBrowse" type="button">Browse</button><button id="navList" type="button" aria-label="My list"><span class="lbl">My list</span><span class="count" id="cnt">0</span></button><button id="navAuth" class="authb" type="button" hidden>Sign in</button></div>
 </div></nav>
 <div class="ticker" aria-label="Trending titles"><div class="run" id="ticker"></div></div>
 
@@ -453,10 +453,10 @@ footer li button:hover{color:#fff;text-decoration:underline}
 <footer><div class="wrap">
  <div class="fcols">
   <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters of published series: every title links to official apps, publishers and stores, so creators get paid. <a href="creators/">Creator Corner</a> hosts only original work shared by its own creators.</p><p><a href="anime-to-manga/">Anime to manga guides</a> · <a href="gifts/">Gift guide</a> · <a href="new/">New this season</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="takedown/">Copyright</a></p></div>
-  <div><h4>Support Inkdex</h4><p>Inkdex is free, with no sign-ups, and run by one person. If it helped you find something good, a tip keeps it going.</p><p><a class="tipbtn" href="https://cash.app/$ToshiRoshi" rel="noopener" target="_blank">💸 Tip on Cash App</a></p></div>
-  <div><h4>Genres</h4><ul id="fgen"></ul></div>
-  <div><h4>Site</h4><ul><li><a href="my-data/">💾 Save my data</a></li><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
-  <div><h4>Affiliate disclosure</h4><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
+  <div><h2 class="fh">Support Inkdex</h2><p>Inkdex is free, with no sign-ups, and run by one person. If it helped you find something good, a tip keeps it going.</p><p><a class="tipbtn" href="https://cash.app/$ToshiRoshi" rel="noopener" target="_blank">💸 Tip on Cash App</a></p></div>
+  <div><h2 class="fh">Genres</h2><ul id="fgen"></ul></div>
+  <div><h2 class="fh">Site</h2><ul><li><a href="my-data/">💾 Save my data</a></li><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
+  <div><h2 class="fh">Affiliate disclosure</h2><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
  </div>
  <div class="fbot"><span id="credit">Catalog data from the Kitsu public API. Titles and cover art belong to their creators and publishers.</span><span>© <span id="yr"></span> Inkdex</span></div>
 </div></footer>
@@ -733,7 +733,9 @@ const skyOf=m=>m.sky||motifOf(m).sky;
 
 OFF.forEach((m,i)=>m.motif=MOTIF_LIST[i]);
 
-const coverHTML=m=>m.cover?`<img src="${esc(m.cover)}" alt="${esc(m.title)} cover" loading="lazy" data-fid="${esc(m.id)}">`:art(m);
+const coverSlug=t=>t.toLowerCase().replace(/&/g,'and').replace(/['’!]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const OFF_T=new Set(OFF.map(m=>m.title));
+const coverHTML=m=>m.cover?`<img src="${esc(m.cover)}" alt="${esc(m.title)} cover" loading="lazy" data-fid="${esc(m.id)}">`:OFF_T.has(m.title)?`<img src="covers/${coverSlug(m.title)}.svg" alt="${esc(m.title)} cover" loading="lazy" decoding="async" data-fid="${esc(m.id)}">`:art(m);
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.fid){const m=cache.get(im.dataset.fid);if(m){m.cover=null;im.outerHTML=art(m)}}},true);
 
 /* ===== Live catalog (Kitsu public API) ===== */
@@ -786,7 +788,7 @@ function renderSpot(i,restart=true){
 function renderTop10(list){
   $('#top10').innerHTML=list.slice(0,10).map((m,i)=>`<div class="t10"><span class="num d" aria-hidden="true">${i+1}</span>${card(m,i)}</div>`).join('');
 }
-function renderTicker(list){const items=list.slice(0,12).map(m=>`<button type="button" data-id="${esc(m.id)}">${esc(m.title)}</button>`).join('');$('#ticker').innerHTML=`<span style="display:inline-flex;gap:28px">Trending now ✦ ${items}</span><span style="display:inline-flex;gap:28px" aria-hidden="true">Trending now ✦ ${items}</span>`}
+function renderTicker(list){const items=list.slice(0,12).map(m=>`<button type="button" data-id="${esc(m.id)}">${esc(m.title)}</button>`).join('');$('#ticker').innerHTML=`<span style="display:inline-flex;gap:28px">Trending now ✦ ${items}</span><span style="display:inline-flex;gap:28px" aria-hidden="true" inert>Trending now ✦ ${items}</span>`}
 function renderTiles(){
   $('#tiles').innerHTML=TILES.map(([g,mo,sub])=>`<button class="tile" type="button" data-g="${esc(g)}">${art({id:'g'+g,title:g+' tile',motif:mo,genres:[g],author:''})}<span class="d">${esc(g)}<small>${esc(sub)}</small></span></button>`).join('');
   $('#fgen').innerHTML=TILES.slice(0,6).map(([g])=>`<li><button type="button" data-g="${esc(g)}">${esc(g)} manga</button></li>`).join('');
@@ -944,8 +946,8 @@ function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function closeDlg(d){try{d.close()}catch(e){d.removeAttribute('open')}}
 
 /* ===== Colors ===== */
-const ACCENTS=[['Stamp red','#e8381b'],['Ocean blue','#1f6feb'],['Violet','#7c3aed'],['Sakura pink','#e0457b'],['Jade','#0f9d6b'],['Tangerine','#f07b16'],['Gold','#c99a06'],['Ink black','#2b2b30']];
-let theme=Object.assign({mode:'auto',acc:'#e8381b'},loadJ('inkdex.theme')||{});
+const ACCENTS=[['Stamp red','#d93216'],['Ocean blue','#1f6feb'],['Violet','#7c3aed'],['Sakura pink','#e0457b'],['Jade','#0f9d6b'],['Tangerine','#f07b16'],['Gold','#c99a06'],['Ink black','#2b2b30']];
+let theme=Object.assign({mode:'auto',acc:'#d93216'},loadJ('inkdex.theme')||{});
 function applyTheme(){const D=document.documentElement;if(theme.mode==='auto')D.removeAttribute('data-theme');else D.setAttribute('data-theme',theme.mode);D.style.setProperty('--red',theme.acc);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=theme.acc;
   document.querySelectorAll('#tMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===theme.mode));
   document.querySelectorAll('#tAcc [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===theme.acc))}
@@ -954,7 +956,7 @@ $('#tAcc').innerHTML=ACCENTS.map(([n,c])=>`<button type="button" data-c="${c}" s
 $('#tMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setTheme({mode:b.dataset.m})});
 $('#tAcc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setTheme({acc:b.dataset.c})});
 $('#tCustom').addEventListener('input',e=>setTheme({acc:e.target.value}));
-$('#tReset').addEventListener('click',()=>setTheme({mode:'auto',acc:'#e8381b'}));
+$('#tReset').addEventListener('click',()=>setTheme({mode:'auto',acc:'#d93216'}));
 $('#navTheme').addEventListener('click',()=>{applyTheme();openDlg($('#themeDlg'))});
 
 /* ===== Taste quiz ===== */
@@ -1084,7 +1086,7 @@ async function boot(){
     featured=[1,0,4,12,3].map(i=>OFF[i]);
     renderTop10(OFF);renderTicker(OFF.slice(5).concat(OFF.slice(0,5)));
     $('#t10Title').textContent='Top 10 picks';$('#t10Sub').textContent='Ten great places to start';
-    $('#mode').textContent='Preview mode: 41 sample series with original illustrated covers. On a real host the full live catalog loads automatically.';
+    $('#mode').textContent='Showing the '+OFF.length+' hand-picked Inkdex series. The full live catalog couldn\'t load right now, so try again in a bit.';
     $('#credit').textContent='Preview catalog and cover illustrations made for Inkdex. Series titles belong to their creators and publishers.';
   }
   renderSpot(0);

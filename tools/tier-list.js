@@ -27,8 +27,8 @@ module.exports = function tierListPage({ OFF, page, esc, SITE, GENRES }) {
 .tl-title{flex:1 1 220px;font:900 20px/1.2 'Zen Kaku Gothic New',system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line,#8884);background:var(--bg2);color:inherit}
 .tl-btns{display:flex;gap:8px;flex-wrap:wrap}
 .tl-b{font:700 14px system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
-.tl-go{background:#e8381b;border-color:#e8381b;color:#fff}
-.tl-msg{min-height:1.4em;margin:4px 0;font-weight:700;color:#e8381b}
+.tl-go{background:#d93216;border-color:#d93216;color:#fff}
+.tl-msg{min-height:1.4em;margin:4px 0;font-weight:700;color:#d93216}
 .tiers{border-radius:12px;overflow:hidden;border:2px solid #111}
 .tier{display:flex;min-height:96px;background:#1b1b20;border-top:2px solid #111}
 .tier:first-child{border-top:0}
@@ -97,7 +97,7 @@ $('#tlPng').addEventListener('click',async()=>{
   for(let k=0;k<TIERS.length;k++){const [l,c]=TIERS[k],hgt=rows[k]*(ch+gap)+pad*2-gap;x.fillStyle=c;x.fillRect(0,y,lab,hgt);x.fillStyle='#111';x.font='64px "Dela Gothic One",system-ui,sans-serif';x.textAlign='center';x.fillText(l,lab/2,y+hgt/2);x.textAlign='left';x.fillStyle='#1b1b20';x.fillRect(lab,y,W-lab,hgt);
     const ids=o.tiers[l];for(let j=0;j<ids.length;j++){const img=await load('../covers/'+ITEMS[ids[j]].s+'.svg');const cx=lab+pad+(j%per)*(cw+gap),cy=y+pad+Math.floor(j/per)*(ch+gap);if(img)x.drawImage(img,cx,cy,cw,ch);else{x.fillStyle='#333';x.fillRect(cx,cy,cw,ch)}}
     x.fillStyle='#0c0c0e';x.fillRect(0,y+hgt,W,3);y+=hgt+3}
-  x.fillStyle='#e8381b';x.fillRect(0,H-foot,W,foot);x.fillStyle='#fff';x.font='700 28px system-ui,sans-serif';x.fillText('Make yours at inkdexmanga.github.io/tier-list',30,H-foot/2);
+  x.fillStyle='#d93216';x.fillRect(0,H-foot,W,foot);x.fillStyle='#fff';x.font='700 28px system-ui,sans-serif';x.fillText('Make yours at inkdexmanga.github.io/tier-list',30,H-foot/2);
   cv.toBlob(async b=>{const f=new File([b],'manga-tier-list.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:o.title});return}}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='manga-tier-list.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Image saved. Post it and tag your friends!')},'image/png');
 });
 })();
