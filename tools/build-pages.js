@@ -21,6 +21,8 @@ const code = [
 ].join('\n');
 const { CONFIG, PLAT, PUBNAME, OFF, art, esc, enc } = new Function(code)();
 
+const READERS = fs.existsSync(path.join(root, 'data', 'readers.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'data', 'readers.json'), 'utf8')) : {};
+const readersOf = m => (READERS[m.title] || {}).readers || 0;
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/['’!]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 OFF.forEach(m => { m.slug = slug(m.title); });
 const GENRES = [...new Set(OFF.flatMap(m => m.genres))].filter(g => OFF.filter(m => m.genres.includes(g)).length >= 3).sort();
@@ -128,7 +130,7 @@ function seriesPage(m) {
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}genre/${slug(m.genres[0])}/">${esc(m.genres[0])}</a> / ${esc(m.title)}</p>
 <div class="hero"><div class="cover">${art(m)}</div><div>
 <h1 class="d">Where to read <span>${esc(m.title)}</span> legally</h1>
-<ul class="facts">${[m.author && 'By ' + m.author, m.year && 'Since ' + m.year, m.status, m.vols ? m.vols + ' volumes' : '', pub].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+<ul class="facts">${[m.author && 'By ' + m.author, m.year && 'Since ' + m.year, m.status, m.vols ? m.vols + ' volumes' : '', pub, readersOf(m) ? readersOf(m).toLocaleString('en-US') + ' readers' : ''].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
 <p class="lede">${esc(m.blurb)}</p>
 <p>${esc(intro)}</p>
 </div></div>
@@ -197,10 +199,22 @@ const CC_CSS = `.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(1
 .chap{list-style:none;padding:0;margin:0;display:grid;gap:10px}.chap a{display:flex;justify-content:space-between;border:3px solid var(--edge);border-radius:12px;padding:14px 18px;font-weight:900;text-decoration:none;background:var(--card)}.chap a:hover{background:var(--red);color:#fff}
 .reader{max-width:820px;margin:0 auto;display:grid;gap:0}.reader img{width:100%;height:auto;display:block;background:var(--bg2)}
 .rnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:820px;margin:20px auto}.rnav a{font-weight:900;border:3px solid var(--edge);border-radius:999px;padding:8px 18px;text-decoration:none}
-.note{font-size:14px;color:var(--soft)}`;
+.note{font-size:14px;color:var(--soft)}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;list-style:none;padding:0;margin:0 0 12px}.packs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);text-decoration:none;box-shadow:5px 5px 0 var(--edge);transition:transform .15s}
+.packs a:hover{transform:translate(-2px,-2px)}.packs .cn{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:30px}.packs b{margin-top:6px;background:var(--red);color:#fff;border-radius:999px;padding:4px 16px}.packs i{position:absolute;top:-12px;right:10px;background:#ffcc00;color:#111;border:2px solid #111;border-radius:6px;font-style:normal;font-weight:900;font-size:12px;padding:1px 8px}`;
 const ccPage = o => page({ ...o, body: `<style>${CC_CSS}</style>` + o.body });
 const workCard = (w, rel) => `<li><a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
 const credit = w => w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
+
+const COINS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'coins-config.json'), 'utf8'));
+function coinsSection() {
+  const packs = COINS.packs.filter(p => p.url);
+  if (!packs.length) return `<h2 class="d" id="coins">Coins</h2><p>Posting on Creator Corner is <b>free</b> during our launch. Later, your first publish will stay free and extra series or chapters will use coins.</p>`;
+  return `<h2 class="d" id="coins">Coins</h2>
+<p>Your <b>first publish is free</b>. After that, each new series or chapter costs <b>${COINS.publishCost} coins</b>. Coins are only spent when your work actually goes live, never on a rejected submission.</p>
+<ul class="packs">${packs.map((p, i) => `<li><a href="${esc(p.url)}" rel="noopener" target="_blank"><span class="cn">🪙 ${p.coins}</span><span>coins</span><b>$${(p.cents / 100).toFixed(2)}</b>${i === packs.length - 1 && packs.length > 1 ? '<i>Best value</i>' : ''}</a></li>`).join('')}</ul>
+<p class="note"><b>Important:</b> at checkout, type your <b>GitHub username</b>. That's how the coins reach your account. Your balance is shown on your submission. You need to be 18 or older, or have a parent's permission, to buy coins. Coins have no cash value, can't be refunded or transferred, and are only used to publish on Inkdex. Payments are handled securely by Stripe.</p>`;
+}
 
 function creatorsPage() {
   const rel = '../', url = SITE + 'creators/';
@@ -221,6 +235,7 @@ function creatorsPage() {
 <li><b>You are 13 or older</b>If you're under 18, a parent or guardian needs to be OK with you submitting.</li>
 <li><b>You keep your rights</b>Your work stays yours. Submitting just gives Inkdex permission to show it for free with your name on it. You can ask for it to be taken down at any time, and it will be.</li>
 </ol>
+${coinsSection()}
 <h2 class="d">How to submit</h2>
 <ol>
 <li>Make a free GitHub account if you don't have one. It takes a minute and lets you upload images.</li>
@@ -274,6 +289,7 @@ write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE
 // Crawlable links on the home page, so search engines find every page.
 const links = `<!--seo-links--><section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl">${[...OFF].sort((a, b) => a.title.localeCompare(b.title)).map(m => `<li><a href="manga/${m.slug}/">${esc(m.title)}</a></li>`).join('')}</ul><p class="azg">${GENRES.map(g => `<a href="genre/${slug(g)}/">Best ${esc(g.toLowerCase())} manga</a>`).join('')}</p></section><!--/seo-links-->`;
 let home = html.replace(/<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
+home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, { readers: v.readers, mal: v.mal }]))).replace(/</g, '\\u003c') + '/*/readers*/');
 home = home.replace(/<!--cc-->[\s\S]*?<!--\/cc-->/, '');
 const ccBlock = `<!--cc--><section class="ccb" aria-label="Creator Corner"><div><h2 class="d">Creator Corner</h2><p>Original manga by independent creators, free to read right here. Made your own? Post it for readers to find.</p><div class="btns"><a href="creators/">Read now</a><a href="creators/#rules">Post your manga</a></div></div><ul class="ccw">${WORKS.slice(-2).map(w => `<li><a href="community/${w.slug}/"><img src="community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"></a></li>`).join('')}<li class="add"><a href="creators/#rules"><span>+ Your manga here</span></a></li></ul></section><!--/cc-->`;
 home = home.replace('<div class="ad" data-ad="footer">', ccBlock + '\n ' + links + '\n <div class="ad" data-ad="footer">');

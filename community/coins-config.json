@@ -1,0 +1,9 @@
+{
+  "_help": "Paste your Stripe Payment Link URLs into 'url'. 'cents' must match the price you set in Stripe. While every url is empty, posting stays free for everyone.",
+  "publishCost": 100,
+  "packs": [
+    { "coins": 100, "cents": 199, "url": "" },
+    { "coins": 300, "cents": 499, "url": "" },
+    { "coins": 700, "cents": 999, "url": "" }
+  ]
+}

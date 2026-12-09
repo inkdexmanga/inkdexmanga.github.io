@@ -3,6 +3,8 @@ name: Creator Corner bot
 on:
   issues:
     types: [opened, edited, labeled]
+  issue_comment:
+    types: [created]
 
 concurrency:
   group: creator-corner-${{ github.event.issue.number }}
@@ -11,10 +13,13 @@ concurrency:
 jobs:
   check:
     # Every new or edited submission gets an automatic checklist reply.
+    # A comment from the submitter (for example after buying coins) re-runs the check too.
     if: >-
       github.event.action != 'labeled' &&
       github.event.issue.state == 'open' &&
-      startsWith(github.event.issue.title, '[Submission]')
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.issue.title, '[Submission]') &&
+      (github.event_name == 'issues' || github.event.comment.user.login == github.event.issue.user.login)
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -26,16 +31,18 @@ jobs:
       - run: node tools/submission.js check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
 
   publish:
     # Only people with write access can add labels, so the "approved" label is the owner's sign-off.
     if: >-
+      github.event_name == 'issues' &&
       github.event.action == 'labeled' &&
       github.event.label.name == 'approved' &&
       github.event.issue.state == 'open'
     runs-on: ubuntu-latest
     concurrency:
-      group: creator-corner-publish
+      group: site-writes
       cancel-in-progress: false
     permissions:
       contents: write
@@ -48,3 +55,4 @@ jobs:
       - run: node tools/submission.js publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}

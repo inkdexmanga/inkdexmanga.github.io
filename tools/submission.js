@@ -88,6 +88,62 @@ async function download(u) {
   return b;
 }
 
+
+// ===== Coins =====
+// First publish per GitHub account is free. After that each publish (new series or chapter) costs
+// publishCost coins. Coins are bought with Stripe Payment Links that ask for the buyer's GitHub
+// username; the bot reads completed purchases from Stripe (STRIPE_KEY secret, read-only key).
+// Spending is recorded in community/ledger.json. With no links or key set, posting is free.
+const COINS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'coins-config.json'), 'utf8'));
+const LEDGER_PATH = path.join(root, 'community', 'ledger.json');
+const paidMode = () => !!process.env.STRIPE_KEY && COINS.packs.some(p => p.url);
+const ownerLogin = () => (repo || '').split('/')[0].toLowerCase();
+const cleanName = s => String(s || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '').toLowerCase();
+
+async function purchasedCoins(login) {
+  let total = 0, after = '';
+  for (let page = 0; page < 50; page++) {
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions?status=complete&limit=100' + (after ? '&starting_after=' + after : ''), { headers: { Authorization: 'Bearer ' + process.env.STRIPE_KEY } });
+    if (!r.ok) throw new Error('Stripe ' + r.status);
+    const j = await r.json();
+    for (const sess of j.data) {
+      if (sess.payment_status !== 'paid') continue;
+      const names = (sess.custom_fields || []).map(f => cleanName(f.text && f.text.value));
+      if (!names.includes(login.toLowerCase())) continue;
+      const pack = COINS.packs.find(p => p.cents === sess.amount_total);
+      if (pack) total += pack.coins;
+    }
+    if (!j.has_more || !j.data.length) break;
+    after = j.data[j.data.length - 1].id;
+  }
+  return total;
+}
+
+async function coinStatus(login) {
+  const ledger = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+  const me = ledger[login.toLowerCase()] || { freeUsed: false, spent: 0 };
+  if (!paidMode() || login.toLowerCase() === ownerLogin()) return { paid: false, me, ledger, canPublish: true, free: true };
+  if (!me.freeUsed) return { paid: true, me, ledger, canPublish: true, free: true };
+  const bought = await purchasedCoins(login);
+  const balance = bought - (me.spent || 0);
+  return { paid: true, me, ledger, bought, balance, canPublish: balance >= COINS.publishCost, free: false };
+}
+function spendCoin(cs, login) {
+  const me = cs.me;
+  if (cs.paid) { if (cs.free) me.freeUsed = true; else me.spent = (me.spent || 0) + COINS.publishCost; }
+  else me.freeUsed = true;
+  me.published = (me.published || 0) + 1;
+  cs.ledger[login.toLowerCase()] = me;
+  fs.writeFileSync(LEDGER_PATH, JSON.stringify(cs.ledger, null, 2) + '\n');
+}
+const buyLinks = () => COINS.packs.filter(p => p.url).map(p => `[${p.coins} coins for $${(p.cents / 100).toFixed(2)}](${p.url})`).join(' · ');
+function coinLine(cs) {
+  if (!cs.paid) return null;
+  if (cs.free) return { pass: true, text: 'This is your free publish 🎁' };
+  if (cs.canPublish) return { pass: true, text: `Coins: you have ${cs.balance}. Publishing this costs ${COINS.publishCost}.` };
+  return { pass: false, text: `Coins: you've used your free publish, and each new series or chapter costs ${COINS.publishCost} coins. You have ${Math.max(0, cs.balance)}.<br>Buy coins: ${buyLinks()}<br>At checkout, type your GitHub username **${issue.user.login}** so the coins reach you. Then edit this post (or add a comment) to re-check.` };
+}
+
 async function check() {
   const f = parseForm(issue.body);
   const title = field(f, 'title'), creator = field(f, 'creator'), rating = field(f, 'content rating');
@@ -119,7 +175,10 @@ async function check() {
     } catch (e) { bad.push(`${name}: could not download (${e.message})`); }
   }
   ok(urls.length > 0 && bad.length === 0, `Every image is a PNG, JPG or WebP at least ${MIN_WIDTH}px wide${bad.length ? ':<br>• ' + bad.join('<br>• ') : ''}`);
-  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link }, files };
+  let cs = null;
+  try { cs = await coinStatus(issue.user.login); const cl = coinLine(cs); if (cl) res.push(cl); }
+  catch (e) { res.push({ pass: false, text: 'Could not check your coin balance right now (' + e.message + '). It will be retried.' }); }
+  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link }, files, cs };
 }
 
 async function upsertComment(text) {
@@ -186,6 +245,7 @@ async function runPublish() {
 
 async function finish(works, worksPath, c, slug, what) {
   fs.writeFileSync(worksPath, JSON.stringify(works, null, 2) + '\n');
+  spendCoin(c.cs, issue.user.login);
   execFileSync('node', ['tools/build-pages.js'], { cwd: root, stdio: 'inherit' });
   const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'inherit' });
   git('config', 'user.name', 'Inkdex bot'); git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');

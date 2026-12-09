@@ -51,3 +51,19 @@ Readers can post their own original manga at `/creators/`. There is no server: s
 **Your only job:** open submissions labeled `checks-passed`, look at the art (original, no AI, fits the rating), and add `approved`. Close any that break the rules, with a short reason.
 
 **To remove a work:** delete its folder in `community/` and its entry in `works.json`, then rebuild.
+
+## Coins (paid publishing)
+
+Each GitHub account's first Creator Corner publish is free. After that, each new series or chapter costs `publishCost` coins (see `community/coins-config.json`). Coins are spent only when a work goes live. Spending is recorded in `community/ledger.json`. Your own account always posts free.
+
+**Turning it on (free to set up, Stripe takes about 2.9% + 30¢ per sale):**
+1. Create a Stripe account at stripe.com. You need to be 18+. For payouts, use the routing and account numbers from Cash App (Cash App → Money → Account & routing).
+2. In Stripe, create a **Payment Link** for each coin pack ($1.99, $4.99, $9.99). Under options, **add a custom field** (text) labeled "GitHub username" and make it required.
+3. Paste each link's URL into `url` in `community/coins-config.json`. `cents` must equal the price.
+4. In Stripe, go to Developers → API keys → **Create restricted key** with **Checkout Sessions: Read** only. In GitHub, go to repo Settings → Secrets and variables → Actions → New secret named `STRIPE_KEY`, and paste the key.
+
+Until both the links and the key are set, posting stays free and the site says so.
+
+## Reader counts
+
+`tools/readers.js` (run every Tuesday by `.github/workflows/readers.yml`) fetches each series' member count from MyAnimeList via the free Jikan API. It saves the counts to `data/readers.json` and rebuilds the pages. Cards show "1.2M readers", and detail pages show the full number with a link to the source.
