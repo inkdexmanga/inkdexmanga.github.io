@@ -114,7 +114,7 @@ ${body}
 <p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
 <p>Cover illustrations are original artwork made for Inkdex. Series titles belong to their creators and publishers.</p>
 <p>Inkdex is free and run by one person. Found something good? <a class="tipbtn" href="${CONFIG.cashapp}" rel="noopener" target="_blank">💸 Tip on Cash App</a></p>
-<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
+<p><a href="${rel}anime-to-manga/">Anime to manga guides</a> · <a href="${rel}tier-list/">Tier list maker</a> · <a href="${rel}studio/">Make a comic</a> · <a href="${rel}gifts/">Manga gift guide</a> · <a href="${rel}new/">New this season</a> · <a href="${rel}creators/">Creator Corner</a> · <a href="${rel}privacy/">Privacy</a> · <a href="${rel}terms/">Terms</a> · <a href="${rel}takedown/">Copyright &amp; takedowns</a>${CONFIG.kofi ? ` · <a href="https://ko-fi.com/${CONFIG.kofi}" rel="noopener" target="_blank">Support Inkdex ☕</a>` : ''}</p>
 </div></footer>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('${rel}sw.js').catch(()=>{})</script>
 </body>
@@ -242,7 +242,7 @@ function creatorsPage() {
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / Creator Corner</p>
 <h1 class="d">Creator <span>Corner</span></h1>
 <p class="lede">Original manga and comics by independent creators, free to read right here on Inkdex. Made something? Share it with readers.</p>
-<p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a></p>
+<p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a> <a class="cta" href="${rel}studio/" style="background:#111">🎨 No art app? Draw it in Inkdex Studio</a></p>
 <h2 class="d">Read now</h2>
 <ul class="wk">${WORKS.map(w => workCard(w, rel)).join('')}</ul>
 <h2 class="d" id="rules">Requirements</h2>
@@ -265,7 +265,7 @@ ${coinsSection()}
 <li>A person then gives the art a final look, usually within a few days. Once it's approved, it goes live automatically with your name and link, and you get the link in a reply.</li>
 <li>To add the next chapter later, submit it from the same GitHub account with the exact same title.</li>
 </ol>
-<p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a></p>
+<p><a class="cta" href="${SUBMIT}" rel="noopener" target="_blank">Submit your manga →</a> <a class="cta" href="${rel}studio/" style="background:#111">🎨 No art app? Draw it in Inkdex Studio</a></p>
 <p class="note">Want your work removed, or spotted something that breaks the rules? <a href="https://github.com/inkdexmanga/inkdexmanga.github.io/issues/new" rel="noopener" target="_blank">Let us know</a> and we'll act on it quickly.</p>`;
   return ccPage({ title: 'Creator Corner: Read and Share Original Manga for Free | Inkdex', desc: 'Read original manga and comics by independent creators for free, or submit your own. See the requirements and how to share your work on Inkdex.', url, rel, body, jsonld: [] });
 }
@@ -450,15 +450,16 @@ write(path.join(root, 'takedown', 'index.html'), policy('takedown', 'Copyright &
 
 // Standalone cover files (used by the tier list maker and image exports).
 OFF.forEach(m => write(path.join(root, 'covers', m.slug + '.svg'), art(m).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SITE, SUBMIT }));
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
 // Crawlable links on the home page, so search engines find every page.
-const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="tier-list/">🏆 Make your manga tier list</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
+const guideChips = `<section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="studio/">🎨 Make your own comic</a><a href="tier-list/">🏆 Make your manga tier list</a><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a>${LIKE.slice(0, 8).map(m => `<a href="manga-like/${m.slug}/">Manga like ${esc(m.title)}</a>`).join('')}</p></section>`;
 const links = `<!--seo-links-->${guideChips}<section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl">${[...OFF].sort((a, b) => a.title.localeCompare(b.title)).map(m => `<li><a href="manga/${m.slug}/">${esc(m.title)}</a></li>`).join('')}</ul><p class="azg">${GENRES.map(g => `<a href="genre/${slug(g)}/">Best ${esc(g.toLowerCase())} manga</a>`).join('')}</p></section><!--/seo-links-->`;
 let home = html.replace(/\s*<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
 home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, v.mal ? { readers: v.readers, mal: v.mal } : { readers: v.readers, kitsu: v.kitsu }]))).replace(/</g, '\\u003c') + '/*/readers*/');
