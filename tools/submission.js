@@ -151,6 +151,7 @@ async function check() {
   const title = field(f, 'title'), creator = field(f, 'creator'), rating = field(f, 'content rating');
   const genres = field(f, 'genres'), blurb = field(f, 'short description'), pagesText = field(f, 'cover and pages');
   const link = field(f, 'your social'), rules = field(f, 'requirements');
+  const aiAns = field(f, 'did you use ai'), about = field(f, 'about you').replace(/^_no response_$/i, '').trim();
   const res = [], files = [];
   const ok = (pass, text) => res.push({ pass, text });
 
@@ -161,6 +162,8 @@ async function check() {
   ok(!!blurb && blurb.length >= 20 && blurb.length <= 600, 'Has a short description (20 to 600 characters)');
   ok(!link || /^https:\/\/\S+$/.test(link), 'Social link, if given, is a single https:// link');
   ok((rules.match(/- \[x\]/gi) || []).length >= 4, 'All four requirement boxes are ticked');
+  ok(!aiAns || /^(no|yes)/i.test(aiAns), 'Says whether AI was used');
+  ok(about.length <= 300, 'About you is 300 characters or less');
 
   const urls = imageUrls(pagesText);
   ok(urls.length >= MIN_PAGES + 1, `Has a cover plus at least ${MIN_PAGES} pages (found ${urls.length} image${urls.length === 1 ? '' : 's'})`);
@@ -180,7 +183,7 @@ async function check() {
   let cs = null;
   try { cs = await coinStatus(issue.user.login); const cl = coinLine(cs); if (cl) res.push(cl); }
   catch (e) { res.push({ pass: false, text: 'Could not check your coin balance right now (' + e.message + '). It will be retried.' }); }
-  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link }, files, cs };
+  return { pass: res.every(r => r.pass), res, form: { title, creator, rating, genres, blurb, link, ai: /^yes/i.test(aiAns), about }, files, cs };
 }
 
 async function upsertComment(text) {
@@ -226,6 +229,8 @@ async function runPublish() {
     const num = existing.chapters.length + 1;
     existing.chapters.push({ title: 'Chapter ' + num, pages: writePages(path.join(root, 'community', existing.slug, String(num))) });
     existing.status = 'Ongoing';
+    if (c.form.ai) existing.ai = true;
+    if (c.form.about) existing.about = c.form.about;
     return finish(works, worksPath, c, existing.slug, `chapter ${num} of `);
   }
   let slug = slugify(c.form.title), n = 2;
@@ -240,6 +245,7 @@ async function runPublish() {
     status: /one[- ]?shot/i.test(c.form.blurb) ? 'Complete' : 'Ongoing',
     blurb: c.form.blurb.replace(/\s+/g, ' '), cover: 'cover.' + cover.ext,
     added: new Date().toISOString().slice(0, 10), issue: issue.number, submitter: issue.user.login,
+    ai: c.form.ai, about: c.form.about,
     chapters: [{ title: 'The beginning', pages: names }]
   });
   return finish(works, worksPath, c, slug, '');

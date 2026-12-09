@@ -233,7 +233,7 @@ const CC_X_CSS = `.wbtn{display:inline-flex;align-items:center;gap:6px;font-weig
 .rbar{white-space:nowrap;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#111e;color:#fff;border-radius:999px;padding:6px;z-index:55;transition:transform .25s;box-shadow:0 6px 20px #0006;backdrop-filter:blur(6px)}
 .rbar.hide{transform:translate(-50%,140%)}.rbar a,.rbar button{color:#fff;background:none;border:0;font-weight:900;font-size:15px;padding:9px 14px;border-radius:999px;text-decoration:none;cursor:pointer}.rbar a:hover,.rbar button:hover{background:#fff2}.rbar .on{color:#ff6b6b}.rbar span{font-size:13px;opacity:.8;padding:0 6px}.rbar .off{opacity:.35;pointer-events:none}
 .rend{max-width:820px;margin:26px auto;text-align:center;background:var(--bg2);border-radius:18px;padding:22px}.rend h2{margin:0 0 6px}.rend .wacts{justify-content:center;margin-top:12px}
-.subs[hidden]{display:none}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}`;
+.subs[hidden]{display:none}.aitag{display:inline-block;font:700 13px system-ui,sans-serif;background:#9b5de5;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}.aib{position:absolute;top:8px;right:8px;background:#9b5de5;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}.cmts{max-width:820px;margin:30px auto 0}.prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0 20px}.prof img{width:96px;height:96px;border-radius:50%;border:4px solid var(--edge,#111);background:var(--bg2)}.prof h1{margin:0}.wk li{position:relative}.newb{position:absolute;top:8px;left:8px;background:#e8381b;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;z-index:2}`;
 const CC_X_JS = `<script>(()=>{const K='inkdex.cc';const S=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();['subs','liked','read','last'].forEach(k=>S[k]=S[k]||{});const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const d=document.body.dataset,slug=d.ccSlug,total=+d.ccTotal||0,ep=+d.ccEp||0;
 const subB=document.querySelectorAll('[data-sub]'),likeB=document.querySelectorAll('[data-like]');
@@ -250,8 +250,13 @@ if(ep){S.last[slug]=ep;save();const bar=document.querySelector('.rbar'),pr=docum
 const sw=document.querySelector('.subs');if(sw){const W=JSON.parse(sw.dataset.works);const mine=W.filter(w=>w.slug in S.subs);if(mine.length){sw.hidden=false;sw.querySelector('ul').innerHTML=mine.map(w=>'<li>'+(w.n>S.subs[w.slug]?'<span class="newb">NEW</span>':'')+'<a href="../community/'+w.slug+'/"><img src="../community/'+w.slug+'/'+w.cover+'" alt="" loading="lazy" width="600" height="900"><b>'+w.title.replace(/[<&]/g,'')+'</b><small>'+w.n+' episode'+(w.n>1?'s':'')+'</small></a></li>').join('')}}
 })()</script>`;
 const ccPage = o => page({ ...o, body: `<style>${CC_CSS}${CC_X_CSS}</style>` + o.body + CC_X_JS });
-const workCard = (w, rel) => `<li><a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
-const credit = w => w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
+const workCard = (w, rel) => `<li>${w.ai ? '<span class="aib">✨ AI</span>' : ''}<a href="${rel}community/${w.slug}/"><img src="${rel}community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"><b>${esc(w.title)}</b><small>by ${esc(w.creator)}</small></a></li>`;
+const profSlug = w => w.submitter ? w.submitter.toLowerCase() : '';
+// Links the creator's name to their Inkdex profile page when we know who submitted it.
+const credit = (w, rel = '') => w.submitter && rel ? `<a href="${rel}creators/${profSlug(w)}/">${esc(w.creator)}</a>` : w.creatorLink ? `<a href="${esc(w.creatorLink)}" rel="noopener ugc" target="_blank">${esc(w.creator)}</a>` : esc(w.creator);
+const aiTag = w => w.ai ? '<span class="aitag" title="AI helped make this work">✨ AI-assisted</span>' : '';
+// Comments under episodes and series use utterances (GitHub issues). Needs the free utterances app installed on the repo.
+const comments = () => `<section class="cmts"><h2 class="d">Comments</h2><p class="note">Be kind. Comments use a free GitHub account. Rude or spoiler-filled comments get removed.</p><script src="https://utteranc.es/client.js" repo="inkdexmanga/inkdexmanga.github.io" issue-term="pathname" label="comments" theme="preferred-color-scheme" crossorigin="anonymous" async></script></section>`;
 
 const COINS = JSON.parse(fs.readFileSync(path.join(root, 'community', 'coins-config.json'), 'utf8'));
 function coinsSection() {
@@ -276,7 +281,7 @@ function creatorsPage() {
 <p>Every submission is checked by hand before it goes live. To be accepted, your work must meet all of these:</p>
 <ol class="rules">
 <li><b>100% your own original work</b>You wrote and drew it yourself, or with collaborators who agree to it being posted. No fan comics of existing series, no tracing, no reposts of someone else's pages.</li>
-<li><b>No AI-generated art</b>Digital tools are fine, but the pages have to be drawn by a person.</li>
+<li><b>AI is OK, but label it</b>You can draw everything yourself or use AI tools like the one in <a href="${rel}studio/">Inkdex Studio</a>. If AI helped, say so in the form and your work gets an "AI-assisted" tag. Characters must still be your own: no AI copies of existing series or characters.</li>
 <li><b>Rated All ages or Teen (13+)</b>No sexual content or nudity, no extreme gore, no hate speech, harassment or bullying, and no real people shown in a harmful way.</li>
 <li><b>A complete first chapter</b>At least 4 pages plus a cover, in reading order. A one-shot is fine.</li>
 <li><b>Good, readable quality</b>PNG, JPG or WebP, at least 800 pixels wide, with lettering you can read on a phone. English is preferred. Other languages are welcome if you note the language.</li>
@@ -301,13 +306,14 @@ function workPage(w) {
   const rel = '../../', url = SITE + `community/${w.slug}/`;
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / ${esc(w.title)}</p>
 <section class="hero"><div class="cover"><img src="${w.cover}" alt="${esc(w.title)} cover" width="600" height="900" style="width:100%;height:100%;object-fit:cover;display:block"></div><div>
-<h1 class="d">${esc(w.title)}<span class="tag">${esc(w.rating)}</span></h1>
-<ul class="facts"><li>By ${credit(w)}</li>${w.genres.map(g => `<li>${esc(g)}</li>`).join('')}<li>${esc(w.status || 'Ongoing')}</li></ul>
+<h1 class="d">${esc(w.title)}<span class="tag">${esc(w.rating)}</span>${aiTag(w)}</h1>
+<ul class="facts"><li>By ${credit(w, rel)}</li>${w.genres.map(g => `<li>${esc(g)}</li>`).join('')}<li>${esc(w.status || 'Ongoing')}</li></ul>
 <p class="lede">${esc(w.blurb)}</p>
 <div class="wacts"><a class="cta" href="1/" data-continue>Start reading: Episode 1 →</a><button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div></div></section>
 <div class="epsh"><h2 class="d">Episodes (${w.chapters.length})</h2>${w.chapters.length > 2 ? '<button type="button" data-sort>Newest first</button>' : ''}</div>
 <ul class="eps">${w.chapters.map((c, i) => `<li data-ep="${i + 1}"><a href="${i + 1}/"><img src="${i + 1}/${c.pages[0]}" alt="" loading="lazy" width="88" height="62"><span><b>Episode ${i + 1}: ${esc(c.title)}</b><small>${c.pages.length} pages</small></span><span class="rd">✓ Read</span></a></li>`).join('')}</ul>
-<p class="note">${esc(w.title)} is shared by its creator on Inkdex Creator Corner. All rights belong to ${esc(w.creator)}.</p>`;
+<p class="note">${esc(w.title)} is shared by its creator on Inkdex Creator Corner. All rights belong to ${esc(w.creator)}.</p>
+${comments()}`;
   return ccPage({ title: `Read ${w.title} by ${w.creator} free | Inkdex Creator Corner`, desc: `${w.blurb} Read it free on Inkdex Creator Corner.`, url, rel, body, bodyAttrs: ` data-cc-slug="${esc(w.slug)}" data-cc-total="${w.chapters.length}"`, jsonld: [{ '@context': 'https://schema.org', '@type': 'ComicSeries', name: w.title, author: { '@type': 'Person', name: w.creator }, description: w.blurb, genre: w.genres, url, isAccessibleForFree: true }] });
 }
 
@@ -316,16 +322,33 @@ function readerPage(w, i) {
   const nav = `<nav class="rnav" aria-label="Episode navigation">${i > 0 ? `<a href="../${n - 1}/">← Episode ${n - 1}</a>` : `<a href="../">← ${esc(w.title)}</a>`}${i < w.chapters.length - 1 ? `<a href="../${n + 1}/">Episode ${n + 1} →</a>` : `<a href="${rel}creators/">More from Creator Corner →</a>`}</nav>`;
   const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / <a href="../">${esc(w.title)}</a> / Episode ${n}</p>
 <h1 class="d" style="font-size:clamp(24px,3.4vw,34px)">${esc(w.title)}: <span>${esc(c.title)}</span></h1>
-<p class="note">By ${credit(w)} · ${esc(w.rating)} · Scroll down to read</p>
+<p class="note">By ${credit(w, rel)} · ${esc(w.rating)}${w.ai ? ' · ✨ AI-assisted' : ''} · Scroll down to read</p>
 <div class="rprog" aria-hidden="true"></div>${nav}<div class="reader">${c.pages.map((p, k) => `<img src="${p}" alt="${esc(w.title)} chapter ${n}, page ${k + 1}" loading="${k < 2 ? 'eager' : 'lazy'}" width="800" height="1200">`).join('')}</div>${nav}
 <div class="rend"><h2 class="d">${i < w.chapters.length - 1 ? `Up next: Episode ${n + 1}` : `You're all caught up!`}</h2><p class="note" style="margin:0">${i < w.chapters.length - 1 ? esc(w.chapters[i + 1].title) : `Subscribe and you'll see a NEW badge on Creator Corner when ${esc(w.title)} gets another episode.`}</p>
 <div class="wacts">${i < w.chapters.length - 1 ? `<a class="cta" href="../${n + 1}/">Read Episode ${n + 1} →</a>` : ''}<button type="button" class="wbtn" data-sub>＋ Subscribe</button><button type="button" class="wbtn" data-like="full">♡ Like</button></div>
 <p class="note">${w.creatorLink ? `Enjoyed it? Follow ${credit(w)} to support them.` : `Enjoyed it? Share it with a friend.`}</p></div>
-<nav class="rbar" aria-label="Episode controls">${i > 0 ? `<a href="../${n - 1}/" aria-label="Previous episode">‹ Prev</a>` : `<a href="../" aria-label="All episodes">☰</a>`}<span>Ep. ${n} / ${w.chapters.length}</span><button type="button" data-like aria-label="Like">♡</button>${i < w.chapters.length - 1 ? `<a href="../${n + 1}/" aria-label="Next episode">Next ›</a>` : `<a href="../" aria-label="All episodes">☰ All</a>`}</nav>`;
+<nav class="rbar" aria-label="Episode controls">${i > 0 ? `<a href="../${n - 1}/" aria-label="Previous episode">‹ Prev</a>` : `<a href="../" aria-label="All episodes">☰</a>`}<span>Ep. ${n} / ${w.chapters.length}</span><button type="button" data-like aria-label="Like">♡</button>${i < w.chapters.length - 1 ? `<a href="../${n + 1}/" aria-label="Next episode">Next ›</a>` : `<a href="../" aria-label="All episodes">☰ All</a>`}</nav>
+${comments()}`;
   return ccPage({ title: `${w.title} Episode ${n}: ${c.title} | Read free on Inkdex`, desc: `Read ${w.title} episode ${n} by ${w.creator} free on Inkdex Creator Corner.`, url, rel, body, bodyAttrs: ` data-cc-slug="${esc(w.slug)}" data-cc-total="${w.chapters.length}" data-cc-ep="${n}"`, jsonld: [] });
 }
 
 write(path.join(root, 'creators', 'index.html'), creatorsPage());
+// Creator profile pages: /creators/<github-login>/
+function profilePage(login, ws) {
+  const rel = '../../', url = SITE + `creators/${login}/`, w0 = ws[ws.length - 1];
+  const about = [...ws].reverse().find(w => w.about)?.about || '';
+  const eps = ws.reduce((a, w) => a + w.chapters.length, 0);
+  const link = ws.find(w => w.creatorLink)?.creatorLink;
+  const body = `<p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}creators/">Creator Corner</a> / ${esc(w0.creator)}</p>
+<div class="prof"><img src="https://github.com/${encodeURIComponent(login)}.png?size=192" alt="" width="96" height="96" loading="lazy"><div><h1 class="d">${esc(w0.creator)}</h1><p class="note" style="margin:4px 0">${ws.length} series · ${eps} episode${eps === 1 ? '' : 's'} on Inkdex</p>${link ? `<p style="margin:6px 0 0"><a class="wbtn" href="${esc(link)}" rel="noopener ugc" target="_blank">Follow ${esc(w0.creator)} ↗</a></p>` : ''}</div></div>
+${about ? `<p class="lede">${esc(about)}</p>` : ''}
+<h2 class="d">Series</h2><ul class="wk">${ws.map(w => workCard(w, rel)).join('')}</ul>
+<p class="note">Want your own page like this? <a href="${rel}studio/">Make a comic</a> and post it on <a href="${rel}creators/">Creator Corner</a>.</p>`;
+  return ccPage({ title: `${w0.creator}: Comics on Inkdex Creator Corner`, desc: `Read ${list(ws.map(w => w.title))} by ${w0.creator}, free on Inkdex Creator Corner.${about ? ' ' + about : ''}`.slice(0, 300), url, rel, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: w0.creator, url } }] });
+}
+const byCreator = {};
+WORKS.filter(w => w.submitter).forEach(w => (byCreator[profSlug(w)] = byCreator[profSlug(w)] || []).push(w));
+Object.entries(byCreator).forEach(([login, ws]) => write(path.join(root, 'creators', login, 'index.html'), profilePage(login, ws)));
 WORKS.forEach(w => {
   // Page images live in community/<slug>/<n>/ next to the generated reader pages.
   write(path.join(root, 'community', w.slug, 'index.html'), workPage(w));
@@ -484,7 +507,7 @@ write(path.join(root, 'studio', 'index.html'), require('./studio.js')({ page, SI
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 

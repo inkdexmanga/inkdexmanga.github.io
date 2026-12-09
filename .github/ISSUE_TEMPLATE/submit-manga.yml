@@ -56,12 +56,27 @@ body:
       description: Drag your cover image first, then the pages of chapter 1 in reading order, into this box. PNG, JPG or WebP, at least 800px wide. At least 4 pages.
     validations:
       required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Did you use AI?
+      description: AI-made art or story is allowed on Creator Corner, but it has to be labeled so readers know.
+      options:
+        - No, I made it all myself
+        - Yes, AI helped make the art or story
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About you (optional)
+      description: A sentence or two for your creator profile page. Don't include your real name, age, school or location.
   - type: checkboxes
     id: rules
     attributes:
       label: Requirements
       options:
-        - label: The story and the art are 100% my own original work (no fan comics, tracing, reposts or AI-generated art).
+        - label: The story and characters are my own original creation: no fan comics, tracing, reposts or copies of existing characters. If I used AI, I said so above.
           required: true
         - label: It fits the rating I picked, with no sexual content, hate, harassment or real people.
           required: true

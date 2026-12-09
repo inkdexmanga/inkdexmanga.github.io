@@ -4,14 +4,28 @@
     "title": "Last Drop",
     "creator": "Inkdex Studio",
     "creatorLink": "",
-    "genres": ["Fantasy", "Slice of Life"],
+    "genres": [
+      "Fantasy",
+      "Slice of Life"
+    ],
     "rating": "All ages",
     "status": "Complete",
     "blurb": "In a city that ran out of color years ago, an apprentice ink-maker finds one last drop and has to decide what is worth spending it on.",
     "cover": "cover.svg",
     "added": "2026-12-09",
     "chapters": [
-      { "title": "One-shot", "pages": ["1.svg", "2.svg", "3.svg", "4.svg"] }
-    ]
+      {
+        "title": "One-shot",
+        "pages": [
+          "1.svg",
+          "2.svg",
+          "3.svg",
+          "4.svg"
+        ]
+      }
+    ],
+    "submitter": "inkdexmanga",
+    "about": "The Inkdex team. We made Last Drop to show what Creator Corner can look like. Your comic could be next.",
+    "ai": false
   }
 ]
