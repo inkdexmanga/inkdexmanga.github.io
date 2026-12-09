@@ -1,0 +1,12 @@
+{
+  "_help": "The 'New this season' page. The Monday task updates this list.",
+  "updated": "2026-12-09",
+  "season": "Fall 2026",
+  "items": [
+    { "title": "Black Clover", "what": "Anime season 2 airing now", "note": "Asta's story returns on TV after the movie. Catch up in the manga, which is still running." },
+    { "title": "Blue Box", "what": "Anime season 2 airing now", "note": "The badminton-and-basketball romance continues. The manga is free to start on MANGA Plus." },
+    { "title": "Magic Knight Rayearth", "what": "New anime remake airing now", "note": "CLAMP's 90s classic gets a brand-new adaptation. The whole manga is only 6 volumes." },
+    { "title": "From Far Away", "what": "First-ever anime airing now", "note": "A beloved 90s fantasy romance finally animated. The manga is complete in 14 volumes." },
+    { "title": "Gachiakuta", "what": "Manga back from hiatus", "note": "New chapters resumed in November after a break. Season 2 of the anime has been announced." }
+  ]
+}

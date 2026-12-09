@@ -8,6 +8,8 @@
 <meta name="description" content="Find your next manga: browse thousands of series by genre and see where to read each one legally.">
 <meta property="og:title" content="Inkdex: find your next manga">
 <meta property="og:description" content="Browse thousands of manga series and see where to read each one legally.">
+<meta property="og:image" content="https://inkdexmanga.github.io/og/home.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://inkdexmanga.github.io/og/home.jpg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#e8381b">
 <script>try{var t=JSON.parse(localStorage.getItem('inkdex.theme')||'null');if(t){if(t.mode&&t.mode!=='auto')document.documentElement.setAttribute('data-theme',t.mode);if(t.acc)document.documentElement.style.setProperty('--red',t.acc)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +62,9 @@ nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
 .navlinks{display:flex;gap:2px;flex:none}
 .navlinks button{background:none;border:0;height:44px;padding:0 12px;font-weight:700;border-radius:10px;display:flex;align-items:center;gap:6px}
 .navlinks button:hover{background:var(--tone)}
+.match.volb{top:auto;bottom:30px;left:8px}
+.prog{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 0;font-weight:700;font-size:15px}.prog .pv{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);font-weight:900;font-size:18px;line-height:1}.prog .pv:hover{background:var(--red);color:#fff}.prog b{min-width:28px;text-align:center;font-size:20px}.prog small{color:var(--soft)}.prog .pclear{border:0;background:none;color:var(--soft);font-size:14px}
+.gifty{display:flex;align-items:center;gap:16px;margin:26px 0 0;padding:14px 20px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(90deg,#9e0f22,#d42a1f);color:#fff;text-decoration:none;box-shadow:6px 6px 0 var(--ink);transition:transform .15s}.gifty:hover{transform:translate(-2px,-2px)}.gifty .gi{font-size:34px}.gifty b{display:block;font-size:18px}.gifty small{opacity:.9}.gifty .go{margin-left:auto;font-weight:900;background:#fff;color:#111;border-radius:999px;padding:8px 16px;white-space:nowrap}@media(max-width:640px){.gifty .go{display:none}}
 .card .rd{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--soft);margin-top:2px}.card .rd svg{width:14px;height:14px;color:var(--red)}
 .dread{margin:10px 0 0;font-size:15px;color:var(--soft)}.dread b{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400;font-size:clamp(24px,3vw,34px);color:var(--ink);margin-right:4px;letter-spacing:.01em}.dread a{color:var(--soft)}
 .navlinks a{height:44px;padding:0 12px;font-weight:700;border-radius:10px;display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit}.navlinks a:hover{background:var(--tone)}
@@ -408,7 +413,12 @@ footer li button:hover{color:#fff;text-decoration:underline}
 
  <div class="ad" data-ad="leaderboard">Ad space · 728 × 90 · paste your ad network code here</div>
 
+ <!--seasonal--><a class="gifty" href="gifts/"><span class="gi">🎁</span><span><b>Holiday gift guide 2026</b><small>Box sets, deluxe editions and stocking stuffers for every manga fan</small></span><span class="go">See the picks →</span></a><!--/seasonal-->
  <div class="quizcta" id="quizCta"><div><h2 class="d">Not sure what to read next?</h2><p>Answer 5 quick questions and get manga picked for your taste.</p></div><button class="btn" type="button" data-quiz>Take the quiz →</button></div>
+ <section id="continue" hidden>
+  <div class="sh"><div><h2 class="d">Continue reading</h2><p>Pick up where you left off</p></div></div>
+  <div class="row" id="ctRow" tabindex="0" aria-label="Continue reading"></div>
+ </section>
  <section id="forYou" hidden>
   <div class="sh"><div><h2 class="d">Picked for you</h2><p id="fySub">Based on your answers</p></div><button class="btn" type="button" data-quiz>Retake quiz</button></div>
   <div class="row" id="fyRow" tabindex="0" aria-label="Picked for you"></div>
@@ -434,53 +444,14 @@ footer li button:hover{color:#fff;text-decoration:underline}
   <div class="grid" id="grid"></div>
   <div class="more"><button class="btn" type="button" id="moreBtn">Load more manga</button></div>
  </section>
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
  <!--cc--><section class="ccb" aria-label="Creator Corner"><div><h2 class="d">Creator Corner</h2><p>Original manga by independent creators, free to read right here. Made your own? Post it for readers to find.</p><div class="btns"><a href="creators/">Read now</a><a href="creators/#rules">Post your manga</a></div></div><ul class="ccw"><li><a href="community/last-drop/"><img src="community/last-drop/cover.svg" alt="Last Drop cover" loading="lazy" width="600" height="900"></a></li><li class="add"><a href="creators/#rules"><span>+ Your manga here</span></a></li></ul></section><!--/cc-->
- <!--seo-links--><section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl"><li><a href="manga/20th-century-boys/">20th Century Boys</a></li><li><a href="manga/ajin-demi-human/">Ajin: Demi-Human</a></li><li><a href="manga/akira/">Akira</a></li><li><a href="manga/attack-on-titan/">Attack on Titan</a></li><li><a href="manga/berserk/">Berserk</a></li><li><a href="manga/black-clover/">Black Clover</a></li><li><a href="manga/blue-box/">Blue Box</a></li><li><a href="manga/blue-lock/">Blue Lock</a></li><li><a href="manga/blue-period/">Blue Period</a></li><li><a href="manga/chainsaw-man/">Chainsaw Man</a></li><li><a href="manga/dandadan/">Dandadan</a></li><li><a href="manga/death-note/">Death Note</a></li><li><a href="manga/demon-slayer/">Demon Slayer</a></li><li><a href="manga/dragon-ball/">Dragon Ball</a></li><li><a href="manga/dungeon-meshi/">Dungeon Meshi</a></li><li><a href="manga/frieren-beyond-journeys-end/">Frieren: Beyond Journey&#39;s End</a></li><li><a href="manga/from-far-away/">From Far Away</a></li><li><a href="manga/fruits-basket/">Fruits Basket</a></li><li><a href="manga/fullmetal-alchemist/">Fullmetal Alchemist</a></li><li><a href="manga/gachiakuta/">Gachiakuta</a></li><li><a href="manga/haikyu/">Haikyu!!</a></li><li><a href="manga/hunter-x-hunter/">Hunter x Hunter</a></li><li><a href="manga/jujutsu-kaisen/">Jujutsu Kaisen</a></li><li><a href="manga/kagurabachi/">Kagurabachi</a></li><li><a href="manga/kaguya-sama-love-is-war/">Kaguya-sama: Love Is War</a></li><li><a href="manga/kingdom/">Kingdom</a></li><li><a href="manga/lore-olympus/">Lore Olympus</a></li><li><a href="manga/magic-knight-rayearth/">Magic Knight Rayearth</a></li><li><a href="manga/mob-psycho-100/">Mob Psycho 100</a></li><li><a href="manga/monster/">Monster</a></li><li><a href="manga/mushishi/">Mushishi</a></li><li><a href="manga/my-hero-academia/">My Hero Academia</a></li><li><a href="manga/nana/">Nana</a></li><li><a href="manga/naruto/">Naruto</a></li><li><a href="manga/one-piece/">One Piece</a></li><li><a href="manga/one-punch-man/">One-Punch Man</a></li><li><a href="manga/oyasumi-punpun/">Oyasumi Punpun</a></li><li><a href="manga/slam-dunk/">Slam Dunk</a></li><li><a href="manga/solo-leveling/">Solo Leveling</a></li><li><a href="manga/spy-x-family/">Spy x Family</a></li><li><a href="manga/tokyo-ghoul/">Tokyo Ghoul</a></li><li><a href="manga/tower-of-god/">Tower of God</a></li><li><a href="manga/uzumaki/">Uzumaki</a></li><li><a href="manga/vagabond/">Vagabond</a></li><li><a href="manga/vinland-saga/">Vinland Saga</a></li><li><a href="manga/yotsubaand/">Yotsuba&amp;!</a></li></ul><p class="azg"><a href="genre/action/">Best action manga</a><a href="genre/adventure/">Best adventure manga</a><a href="genre/comedy/">Best comedy manga</a><a href="genre/drama/">Best drama manga</a><a href="genre/fantasy/">Best fantasy manga</a><a href="genre/historical/">Best historical manga</a><a href="genre/horror/">Best horror manga</a><a href="genre/mystery/">Best mystery manga</a><a href="genre/romance/">Best romance manga</a><a href="genre/school/">Best school manga</a><a href="genre/slice-of-life/">Best slice of life manga</a><a href="genre/sports/">Best sports manga</a><a href="genre/supernatural/">Best supernatural manga</a><a href="genre/thriller/">Best thriller manga</a></p></section><!--/seo-links-->
+ <!--seo-links--><section class="seo" aria-label="Guides"><div class="sh"><div><h2 class="d">Guides</h2><p>Handy reading guides, updated every week</p></div></div><p class="azg"><a href="anime-to-manga/">📖 Where does the anime end? Start the manga here</a><a href="gifts/">🎁 Best manga gifts of 2026</a><a href="new/">🆕 New this season</a><a href="creators/">✏️ Creator Corner</a><a href="manga-like/one-piece/">Manga like One Piece</a><a href="manga-like/berserk/">Manga like Berserk</a><a href="manga-like/attack-on-titan/">Manga like Attack on Titan</a><a href="manga-like/chainsaw-man/">Manga like Chainsaw Man</a><a href="manga-like/fullmetal-alchemist/">Manga like Fullmetal Alchemist</a><a href="manga-like/jujutsu-kaisen/">Manga like Jujutsu Kaisen</a><a href="manga-like/vagabond/">Manga like Vagabond</a><a href="manga-like/spy-x-family/">Manga like Spy x Family</a></p></section><section class="seo" aria-label="All series"><div class="sh"><div><h2 class="d">Every series, A to Z</h2><p>Each with its own page of official places to read</p></div></div><ul class="azl"><li><a href="manga/20th-century-boys/">20th Century Boys</a></li><li><a href="manga/ajin-demi-human/">Ajin: Demi-Human</a></li><li><a href="manga/akira/">Akira</a></li><li><a href="manga/attack-on-titan/">Attack on Titan</a></li><li><a href="manga/berserk/">Berserk</a></li><li><a href="manga/black-clover/">Black Clover</a></li><li><a href="manga/blue-box/">Blue Box</a></li><li><a href="manga/blue-lock/">Blue Lock</a></li><li><a href="manga/blue-period/">Blue Period</a></li><li><a href="manga/chainsaw-man/">Chainsaw Man</a></li><li><a href="manga/dandadan/">Dandadan</a></li><li><a href="manga/death-note/">Death Note</a></li><li><a href="manga/demon-slayer/">Demon Slayer</a></li><li><a href="manga/dragon-ball/">Dragon Ball</a></li><li><a href="manga/dungeon-meshi/">Dungeon Meshi</a></li><li><a href="manga/frieren-beyond-journeys-end/">Frieren: Beyond Journey&#39;s End</a></li><li><a href="manga/from-far-away/">From Far Away</a></li><li><a href="manga/fruits-basket/">Fruits Basket</a></li><li><a href="manga/fullmetal-alchemist/">Fullmetal Alchemist</a></li><li><a href="manga/gachiakuta/">Gachiakuta</a></li><li><a href="manga/haikyu/">Haikyu!!</a></li><li><a href="manga/hunter-x-hunter/">Hunter x Hunter</a></li><li><a href="manga/jujutsu-kaisen/">Jujutsu Kaisen</a></li><li><a href="manga/kagurabachi/">Kagurabachi</a></li><li><a href="manga/kaguya-sama-love-is-war/">Kaguya-sama: Love Is War</a></li><li><a href="manga/kingdom/">Kingdom</a></li><li><a href="manga/lore-olympus/">Lore Olympus</a></li><li><a href="manga/magic-knight-rayearth/">Magic Knight Rayearth</a></li><li><a href="manga/mob-psycho-100/">Mob Psycho 100</a></li><li><a href="manga/monster/">Monster</a></li><li><a href="manga/mushishi/">Mushishi</a></li><li><a href="manga/my-hero-academia/">My Hero Academia</a></li><li><a href="manga/nana/">Nana</a></li><li><a href="manga/naruto/">Naruto</a></li><li><a href="manga/one-piece/">One Piece</a></li><li><a href="manga/one-punch-man/">One-Punch Man</a></li><li><a href="manga/oyasumi-punpun/">Oyasumi Punpun</a></li><li><a href="manga/slam-dunk/">Slam Dunk</a></li><li><a href="manga/solo-leveling/">Solo Leveling</a></li><li><a href="manga/spy-x-family/">Spy x Family</a></li><li><a href="manga/tokyo-ghoul/">Tokyo Ghoul</a></li><li><a href="manga/tower-of-god/">Tower of God</a></li><li><a href="manga/uzumaki/">Uzumaki</a></li><li><a href="manga/vagabond/">Vagabond</a></li><li><a href="manga/vinland-saga/">Vinland Saga</a></li><li><a href="manga/yotsubaand/">Yotsuba&amp;!</a></li></ul><p class="azg"><a href="genre/action/">Best action manga</a><a href="genre/adventure/">Best adventure manga</a><a href="genre/comedy/">Best comedy manga</a><a href="genre/drama/">Best drama manga</a><a href="genre/fantasy/">Best fantasy manga</a><a href="genre/historical/">Best historical manga</a><a href="genre/horror/">Best horror manga</a><a href="genre/mystery/">Best mystery manga</a><a href="genre/romance/">Best romance manga</a><a href="genre/school/">Best school manga</a><a href="genre/slice-of-life/">Best slice of life manga</a><a href="genre/sports/">Best sports manga</a><a href="genre/supernatural/">Best supernatural manga</a><a href="genre/thriller/">Best thriller manga</a></p></section><!--/seo-links-->
  <div class="ad" data-ad="footer">Ad space · responsive · paste your ad network code here</div>
 </main>
 
 <footer><div class="wrap">
  <div class="fcols">
-  <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters of published series: every title links to official apps, publishers and stores, so creators get paid. <a href="creators/">Creator Corner</a> hosts only original work shared by its own creators.</p></div>
+  <div><div class="flogo d"><svg aria-hidden="true"><use href="#mark"/></svg>Inkdex</div><p>A manga discovery guide. We never host chapters of published series: every title links to official apps, publishers and stores, so creators get paid. <a href="creators/">Creator Corner</a> hosts only original work shared by its own creators.</p><p><a href="anime-to-manga/">Anime to manga guides</a> · <a href="gifts/">Gift guide</a> · <a href="new/">New this season</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="takedown/">Copyright</a></p></div>
   <div><h4>Genres</h4><ul id="fgen"></ul></div>
   <div><h4>Site</h4><ul><li><button type="button" data-dlg="about">About Inkdex</button></li><li><button type="button" data-dlg="privacy">Privacy &amp; cookies</button></li><li><button type="button" data-dlg="contact">Contact</button></li><li><button type="button" id="fList">My list</button></li></ul></div>
   <div><h4>Affiliate disclosure</h4><p>Some store links are affiliate links. If you buy through them we may earn a commission at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p></div>
@@ -511,7 +482,13 @@ const CONFIG={
   bookwalkerRef:'',            // BookWalker affiliate parameter, if you join their program
   apis:['https://kitsu.app/api/edge','https://kitsu.io/api/edge'],
   // Google sign-in: paste your Firebase web app config here to switch accounts on, e.g. {apiKey:'...',authDomain:'...',projectId:'...',appId:'...'}
-  firebase:null
+  firebase:null,
+  // Free visitor stats: sign up at goatcounter.com and put your site code here (e.g. 'inkdex').
+  goatcounter:'',
+  // Ko-fi tip button: put your Ko-fi username here to show a 'Support Inkdex' link.
+  kofi:'',
+  // Crunchyroll affiliate: paste your tracking link prefix here once approved (leave empty for plain links).
+  crunchyrollRef:''
 };
 const PLAT={
   shueisha:[['MANGA Plus','Free official chapters','https://mangaplus.shueisha.co.jp/updates'],['VIZ / Shonen Jump','Read & buy in English',t=>'https://www.viz.com/search?search='+enc(t)]],
@@ -523,6 +500,9 @@ const PLAT={
   webtoon:[['WEBTOON','Free official episodes',t=>'https://www.webtoons.com/en/search?keyword='+enc(t)]],
   tapas:[['Tapas','Official episodes',t=>'https://tapas.io/search?q='+enc(t)]]
 };
+// Series without an anime adaptation (everything else gets a "Watch the anime" button)
+const NO_ANIME=new Set(['Vagabond','Oyasumi Punpun','Lore Olympus','Yotsuba&!','Kagurabachi','20th Century Boys']);
+const KU_URL='https://www.amazon.com/kindle-dbs/hz/signup?tag=';
 const PUBNAME={shueisha:'Shueisha',shogakukan:'Shogakukan',kodansha:'Kodansha',square:'Square Enix',hakusensha:'Hakusensha',kadokawa:'Kadokawa',webtoon:'WEBTOON',tapas:'Tapas'};
 const enc=s=>encodeURIComponent(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -583,6 +563,8 @@ let live=false,all=[],gridItems=[],offset=0,genre='',status='',sort='pop',query=
 const $=s=>document.querySelector(s);
 const store={get(){try{return JSON.parse(localStorage.getItem('inkdex.saved')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('inkdex.saved',JSON.stringify(v))}catch(e){}}};
 let saved=store.get();
+let progress=(()=>{try{return JSON.parse(localStorage.getItem('inkdex.progress')||'{}')||{}}catch(e){return {}}})();
+const findItem=id=>cache.get(id)||OFF.find(x=>x.id===id);
 const cache=new Map();
 const remember=m=>{cache.set(m.id,m);return m};
 
@@ -762,6 +744,8 @@ function platforms(m){
   out.push({n:'Libby',s:'100% free with a library card',u:`https://www.overdrive.com/search?q=${enc(m.title)}`,cls:'red',rel:'noopener'});
   out.push({n:'Hoopla',s:'100% free with a library card',u:`https://www.hoopladigital.com/search?q=${enc(m.title)}&scope=everything`,cls:'red',rel:'noopener'});
   out.push({n:'Amazon',s:'Buy print & Kindle volumes',u:`https://www.amazon.com/s?k=${enc(m.title+' manga')}&tag=${enc(CONFIG.amazonTag)}`,cls:'',rel:'sponsored noopener'});
+  if(String(m.id||'o')[0]==='o'&&!NO_ANIME.has(m.title)){const cu='https://www.crunchyroll.com/search?q='+enc(m.title);out.push({n:'Watch the anime',s:'Search on Crunchyroll',u:CONFIG.crunchyrollRef?CONFIG.crunchyrollRef+enc(cu):cu,cls:'',rel:'sponsored noopener'})}
+  out.push({n:'Kindle Unlimited',s:'Free trial: read manga digitally',u:KU_URL+enc(CONFIG.amazonTag),cls:'',rel:'sponsored noopener'});
   out.push({n:'BOOK☆WALKER',s:'Digital volumes',u:`https://global.bookwalker.jp/search/?word=${enc(m.title)}${CONFIG.bookwalkerRef?'&'+CONFIG.bookwalkerRef:''}`,cls:'',rel:'sponsored noopener'});
   return out;
 }
@@ -781,6 +765,7 @@ function detailHTML(m){
     <div class="facts">${m.genres.map((f,j)=>`<span class="fact" style="--j:${j}">${esc(f)}</span>`).join('')}</div>${rdOf(m)?`<div class="dread"><b>${rdOf(m).toLocaleString('en-US')}</b> readers ${READERS[m.title].mal?`<a href="https://myanimelist.net/manga/${READERS[m.title].mal}" target="_blank" rel="noopener">on MyAnimeList</a>`:`<a href="https://kitsu.app/manga/${esc(READERS[m.title].kitsu||'')}" target="_blank" rel="noopener">on Kitsu</a>`}</div>`:''}
     <p class="blurb">${esc(m.blurb||'No summary yet.')}</p>
     <div class="acts2"><button class="btn saveb" type="button" id="saveB" aria-pressed="${isSaved}">${isSaved?'★ Saved to my list':'☆ Save to my list'}</button><button class="btn" type="button" id="copyB">Copy link</button>${m.id[0]==='o'?`<a class="btn" href="manga/${pageSlug(m.title)}/">Full reading guide →</a>`:''}</div>
+    <div class="prog" data-id="${esc(m.id)}"><span>📖 I'm reading volume</span><button type="button" class="pv" data-d="-1" aria-label="Previous volume">−</button><b id="progN">${progress[m.id]?progress[m.id].v:'—'}</b><button type="button" class="pv" data-d="1" aria-label="Next volume">+</button>${m.vols?`<small>of ${m.vols}</small>`:''}${progress[m.id]?'<button type="button" class="pclear" aria-label="Stop tracking">✕</button>':''}</div>
     <div class="where"><h2 class="d">Where to read</h2><p>Official apps, publishers and stores. Reading here supports the creator.</p>
      <div class="plats">${platforms(m).map((p,j)=>`<a style="--j:${j+3}" class="btn plat ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><em aria-hidden="true">↗</em></a>`).join('')}</div>
      <p class="disc">Store links may be affiliate links.</p></div>
@@ -855,6 +840,8 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('.tile,[data-g]');
   if(g&&g.dataset.g!==undefined){if(g.classList.contains('chip')){genre=g.dataset.g;view='browse';renderChips();swapGrid()}else goGenre(g.dataset.g);return}
   const st=e.target.closest('#seg button');if(st){status=st.dataset.s;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===st));swapGrid();return}
+  if(e.target.closest('.pv')){const d=+e.target.closest('.pv').dataset.d;const cur=progress[curId]?progress[curId].v:0;const max=(findItem(curId)||{}).vols||999;const v=Math.max(0,Math.min(max,cur+d));if(v<=0)delete progress[curId];else progress[curId]={v,t:Date.now()};saveJ('inkdex.progress',progress);$('#progN').textContent=progress[curId]?v:'—';renderContinue();return}
+  if(e.target.closest('.pclear')){delete progress[curId];saveJ('inkdex.progress',progress);$('#progN').textContent='—';e.target.remove();renderContinue();return}
   if(e.target.closest('#saveB')){const on=toggleSave(curId);const sb=$('#saveB');sb.setAttribute('aria-pressed',on);sb.textContent=on?'★ Saved to my list':'☆ Save to my list';return}
   if(e.target.closest('#copyB')){const cb=$('#copyB');const done=t=>{cb.textContent=t;setTimeout(()=>cb.textContent='Copy link',1600)};try{navigator.clipboard.writeText(location.href).then(()=>done('✓ Link copied'),()=>done('Copy blocked'))}catch(err){done('Copy blocked')}return}
   const dl=e.target.closest('[data-dlg]');if(dl){const d=$('#dlg-'+dl.dataset.dlg);try{d.showModal()}catch(err){d.setAttribute('open','')}return}
@@ -956,6 +943,12 @@ function showResults(){
   renderForYou();
 }
 $('#qNext').addEventListener('click',()=>{if(qStep===QSTEPS&&$('#qNext').textContent==='Done'){closeDlg($('#quiz'));$('#forYou').hidden||$('#forYou').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}},true);
+function renderContinue(){
+  const ids=Object.keys(progress).sort((a,b)=>progress[b].t-progress[a].t);
+  const items=ids.map(findItem).filter(Boolean);
+  $('#continue').hidden=!items.length;if(!items.length)return;
+  $('#ctRow').innerHTML=items.map((m,i)=>card(m,i).replace('<div class="cv">',`<div class="cv"><span class="match volb">Vol ${progress[m.id].v}${m.vols?' / '+m.vols:''}</span>`)).join('');
+}
 function renderForYou(){
   const has=!!(prefs&&prefs.genres&&prefs.genres.length);
   $('#forYou').hidden=!has;$('#quizCta').hidden=has;
@@ -1016,7 +1009,9 @@ async function boot(){
     $('#credit').textContent='Preview catalog and cover illustrations made for Inkdex. Series titles belong to their creators and publishers.';
   }
   renderSpot(0);
-  applyTheme();renderForYou();initAuth();
+  applyTheme();renderForYou();renderContinue();initAuth();
+  if(CONFIG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.goatcounter}.goatcounter.com/count`;document.head.appendChild(g)}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   await renderGrid();
   if(location.hash.startsWith('#m-'))openDetail(location.hash.slice(3));
 }
