@@ -30,6 +30,8 @@ const article = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
 function platforms(m) {
   const out = (PLAT[m.pub] || []).map(([n, s, u]) => ({ n, s, u: typeof u === 'function' ? u(m.title) : u, cls: 'red', rel: 'noopener' }));
   if (!out.length) out.push({ n: 'Find official sources', s: 'Legal reading options', u: 'https://www.google.com/search?q=' + enc('where to read ' + m.title + ' manga legally official'), cls: 'red', rel: 'noopener' });
+  out.push({n:'Libby',s:'100% free with a library card',u:`https://www.overdrive.com/search?q=${enc(m.title)}`,cls:'red',rel:'noopener'});
+  out.push({n:'Hoopla',s:'100% free with a library card',u:`https://www.hoopladigital.com/search?q=${enc(m.title)}&scope=everything`,cls:'red',rel:'noopener'});
   out.push({ n: 'Amazon', s: 'Buy print & Kindle volumes', u: `https://www.amazon.com/s?k=${enc(m.title + ' manga')}&tag=${enc(CONFIG.amazonTag)}`, cls: '', rel: 'sponsored noopener' });
   out.push({ n: 'BOOK☆WALKER', s: 'Digital volumes', u: `https://global.bookwalker.jp/search/?word=${enc(m.title)}${CONFIG.bookwalkerRef ? '&' + CONFIG.bookwalkerRef : ''}`, cls: '', rel: 'sponsored noopener' });
   return out;
