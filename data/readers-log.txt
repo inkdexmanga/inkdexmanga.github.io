@@ -1,4 +1,4 @@
-2026-12-09T03:33:26.898Z
+2026-12-09T03:35:34.155Z
 One Piece: 164343 (mal error: fetch failed | kitsu ok)
 Frieren: Beyond Journey's End: 7751 (mal error: fetch failed | kitsu ok)
 Berserk: 58857 (mal error: fetch failed | kitsu ok)
