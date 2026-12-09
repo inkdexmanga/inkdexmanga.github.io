@@ -35,3 +35,5 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 - Tier list templates (e.g. "Shonen Jump only", "2020s hits") selectable from the maker.
 
 - 2026-12-09: Daily `/boost` for creators (top of feeds for 24h, one per day). Idea: sell extra boosts for coins later.
+
+- 2026-12-09: Save my data page (/my-data/): backup file incl. Studio comic, restore with merge, no-account transfer link, persistent storage request. Idea: optional Firebase sign-in sync (code exists, needs CONFIG.firebase).
