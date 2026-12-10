@@ -65,6 +65,94 @@ const ORDERS = [
     ['My Hero Academia (42 volumes)', 'Deku\'s full story, now complete.', 'main'],
     ['My Hero Academia: Vigilantes', 'A prequel about heroes working without a license. Read any time.', 'extra'],
     ['My Hero Academia: Team-Up Missions', 'Lighthearted side stories. Read any time.', 'extra'] ] },
+  { title: 'One Piece', intro: 'One Piece is one long, ongoing series: just read from volume 1. Fans split it into sagas, so here they are in order to help you track where you are.', steps: [
+    ['East Blue saga', 'Luffy sets out and gathers his first crewmates. Where everyone starts.', 'main', 'One Piece volume 1'],
+    ['Alabasta saga', 'Into the Grand Line and a desert kingdom on the edge of civil war.', 'main', ''],
+    ['Sky Island saga', 'An island in the clouds, and a story many fans grow to love on a reread.', 'main', ''],
+    ['Water 7 saga', 'Shipwrights, a lost crewmate and one of the most famous arcs in manga.', 'main', ''],
+    ['Thriller Bark saga', 'A haunted ship and a new crewmate.', 'main', ''],
+    ['Summit War saga', 'The war that changes the whole world of One Piece.', 'main', ''],
+    ['Fish-Man Island saga', 'After a time skip, the crew reunites and dives undersea.', 'main', ''],
+    ['Dressrosa saga', 'A toy-filled kingdom with a dark secret.', 'main', ''],
+    ['Whole Cake Island saga', 'A rescue mission into an Emperor\'s territory.', 'main', ''],
+    ['Wano Country saga', 'A samurai land and a huge battle years in the making.', 'main', ''],
+    ['Final Saga', 'The story heads toward its ending. This is where the weekly chapters are now.', 'main', 'One Piece box set'] ] },
+  { title: 'Attack on Titan', intro: 'The main series is complete in 34 volumes. Spin-offs are optional; read them after the main story so nothing is spoiled.', steps: [
+    ['Attack on Titan (34 volumes)', 'The complete main story.', 'main'],
+    ['Attack on Titan: No Regrets', 'Levi\'s backstory. Best after the main series.', 'extra'],
+    ['Attack on Titan: Lost Girls', 'Side stories about Annie and Mikasa.', 'extra'],
+    ['Attack on Titan: Before the Fall', 'A prequel set long before the main story.', 'extra'],
+    ['Attack on Titan: Junior High', 'A goofy comedy parody. Read it once you know the characters.', 'extra'] ] },
+  { title: 'Hunter x Hunter', intro: 'Hunter x Hunter is one ongoing series, read from volume 1. It moves through clearly separate arcs, listed here in order. It goes on long breaks, so new volumes are rare.', steps: [
+    ['Hunter Exam arc', 'Gon meets Killua, Kurapika and Leorio during the deadly Hunter Exam.', 'main', 'Hunter x Hunter volume 1'],
+    ['Zoldyck Family arc', 'Gon goes to bring Killua home.', 'main', ''],
+    ['Heavens Arena arc', 'A fighting tower, and the first lessons in Nen.', 'main', ''],
+    ['Yorknew City arc', 'Kurapika\'s revenge against the Phantom Troupe.', 'main', ''],
+    ['Greed Island arc', 'Trapped inside a dangerous video game.', 'main', ''],
+    ['Chimera Ant arc', 'The darkest and most famous arc of the series.', 'main', ''],
+    ['13th Hunter Chairman Election arc', 'A short arc about the election, and Killua\'s family.', 'main', ''],
+    ['Succession Contest arc', 'A voyage to the Dark Continent and a war between princes. Ongoing.', 'main', 'Hunter x Hunter latest volume'] ] },
+  { title: 'Berserk', intro: 'Berserk is one series: start at volume 1. After Kentaro Miura passed away in 2021, the story continued with Studio Gaga, supervised by his friend Kouji Mori.', steps: [
+    ['Berserk (from volume 1)', 'Guts, the Black Swordsman. The Golden Age story starts a few volumes in and tells his past.', 'main'],
+    ['Berserk Deluxe Edition', 'The same story in big hardcovers, three volumes per book. Pick this or the regular volumes, not both.', 'extra'],
+    ['Berserk: The Prototype', 'Miura\'s early one-shot version of Berserk, printed in volume 14. A fun extra.', 'extra', ''] ] },
+  { title: 'That Time I Got Reincarnated as a Slime', intro: 'The manga adapts Fuse\'s light novels. Read the main manga first; the spin-offs are lighter side stories.', steps: [
+    ['That Time I Got Reincarnated as a Slime (main manga)', 'Rimuru\'s story, the one the anime follows.', 'main'],
+    ['That Time I Got Reincarnated as a Slime (light novels)', 'The original source. It goes further than the manga.', 'extra', 'That Time I Got Reincarnated as a Slime light novel'],
+    ['The Slime Diaries', 'Cozy everyday comedy in Tempest.', 'extra', 'The Slime Diaries'],
+    ['Trinity in Tempest', 'Side stories about the residents of Tempest.', 'extra', 'Slime Trinity in Tempest'],
+    ['The Ways of the Monster Nation', 'A spin-off about a new monster joining Tempest.', 'extra', 'Slime Ways of the Monster Nation'] ] },
+  { title: 'Solo Leveling', intro: 'Solo Leveling started as a web novel by Chugong and became a hit webtoon. The story continues with a sequel about the next generation.', steps: [
+    ['Solo Leveling (webtoon)', 'Sung Jinwoo, the weakest hunter, gets a system only he can see. Complete.', 'main'],
+    ['Solo Leveling: Ragnarok', 'The sequel, following Jinwoo\'s son Suho.', 'main'],
+    ['Solo Leveling (novel)', 'The original web novel, if you want the story in prose.', 'extra', 'Solo Leveling novel'] ] },
+  { title: 'Detective Conan', intro: 'Detective Conan is published in English as Case Closed. It\'s one long ongoing series, mostly self-contained cases, so read in volume order.', steps: [
+    ['Detective Conan / Case Closed (from volume 1)', 'Teen detective Shinichi is shrunk into a child and keeps solving cases as Conan.', 'main', 'Case Closed volume 1'],
+    ['Detective Conan: Zero\'s Tea Time', 'A spin-off about Toru Amuro. Best once he has shown up in the main series.', 'extra'],
+    ['Detective Conan: Wild Police Story', 'A spin-off about the police academy days of Amuro and his friends.', 'extra'] ] },
+  { title: 'Yu-Gi-Oh!', intro: 'In English, VIZ released Kazuki Takahashi\'s original series in three parts with different names. It\'s one story: read them in this order.', steps: [
+    ['Yu-Gi-Oh!', 'Yugi solves the Millennium Puzzle. Games of all kinds, before the card game takes over.', 'main'],
+    ['Yu-Gi-Oh!: Duelist', 'The card game era: Duelist Kingdom and Battle City.', 'main'],
+    ['Yu-Gi-Oh!: Millennium World', 'The final arc, into the Pharaoh\'s past.', 'main'],
+    ['Yu-Gi-Oh! R', 'A side story by Akira Ito. Optional.', 'extra'] ] },
+  { title: 'Initial D', intro: 'Initial D is complete. Shuichi Shigeno\'s follow-up is set in the same world years later.', steps: [
+    ['Initial D (48 volumes)', 'Takumi and his tofu delivery Trueno on mountain passes.', 'main'],
+    ['MF Ghost', 'The sequel, set in the future, with a new driver and familiar faces.', 'main'] ] },
+  { title: 'Great Teacher Onizuka', intro: 'GTO is the middle of Tohru Fujisawa\'s Onizuka story. You can start with GTO, then go back for the prequels if you want more.', steps: [
+    ['Bad Company', 'The earliest prequel: Onizuka and Ryuji as delinquents.', 'extra'],
+    ['Shonan Junai Gumi', 'The prequel about Onizuka\'s biker days.', 'extra'],
+    ['Great Teacher Onizuka', 'The main story: a former gang member becomes a teacher.', 'main'],
+    ['GTO: 14 Days in Shonan', 'Takes place during GTO, while Onizuka is away from school.', 'main'],
+    ['GTO: Paradise Lost', 'A later sequel.', 'extra'] ] },
+  { title: 'Fist of the North Star', intro: 'The original is complete. A prequel tells the story of an earlier Hokuto Shinken master.', steps: [
+    ['Fist of the North Star', 'Kenshiro in a post-apocalyptic wasteland.', 'main'],
+    ['Fist of the Blue Sky', 'The prequel, set in 1930s Shanghai with an earlier Kenshiro.', 'extra'] ] },
+  { title: 'Neon Genesis Evangelion', intro: 'Yoshiyuki Sadamoto\'s manga is a complete retelling of the story, with its own ending that differs from the anime.', steps: [
+    ['Neon Genesis Evangelion (manga)', 'Shinji, the Evas and the Angels. Complete.', 'main'],
+    ['The Shinji Ikari Raising Project', 'A light alternate-universe comedy spin-off.', 'extra', 'Shinji Ikari Raising Project'],
+    ['Campus Apocalypse', 'An alternate-universe school action spin-off.', 'extra', 'Evangelion Campus Apocalypse'] ] },
+  { title: 'Magi: The Labyrinth of Magic', intro: 'Magi is complete. A prequel tells the story of Sinbad, a big character in the main series.', steps: [
+    ['Magi: The Labyrinth of Magic', 'Aladdin, Alibaba and the dungeons.', 'main'],
+    ['Magi: Adventure of Sinbad', 'The prequel about young Sinbad. Best after you meet him in Magi.', 'extra'] ] },
+  { title: 'Akame ga Kill!', intro: 'The main series is complete, and there\'s a prequel about Akame\'s past.', steps: [
+    ['Akame ga Kill!', 'Tatsumi joins the assassins of Night Raid.', 'main'],
+    ['Akame ga Kill! Zero', 'The prequel, about Akame before Night Raid. Best read after the main story.', 'extra'] ] },
+  { title: 'Hellsing', intro: 'Kohta Hirano\'s Hellsing is complete. A short prequel goes back to World War II.', steps: [
+    ['Hellsing', 'Alucard and the Hellsing Organization.', 'main'],
+    ['Hellsing: The Dawn', 'A short prequel set during World War II.', 'extra'] ] },
+  { title: 'Soul Eater', intro: 'Soul Eater is complete. There is one spin-off at the same school.', steps: [
+    ['Soul Eater', 'Maka and Soul at the Death Weapon Meister Academy.', 'main'],
+    ['Soul Eater Not!', 'A lighter spin-off with new students at the academy.', 'extra'] ] },
+  { title: 'Tokyo Revengers', intro: 'Tokyo Revengers is complete. A spin-off tells one character\'s story.', steps: [
+    ['Tokyo Revengers', 'Takemichi travels back in time to save his ex-girlfriend.', 'main'],
+    ['Tokyo Revengers: Letter from Keisuke Baji', 'A spin-off about Baji, best after the main series.', 'extra'] ] },
+  { title: 'Mushoku Tensei: Jobless Reincarnation', intro: 'The manga adapts Rifujin na Magonote\'s light novels. Read the main manga; the spin-off follows a fan favorite.', steps: [
+    ['Mushoku Tensei: Jobless Reincarnation (manga)', 'Rudeus\'s new life in a world of magic.', 'main'],
+    ['Mushoku Tensei: Roxy Gets Serious', 'A spin-off about Rudeus\'s teacher Roxy.', 'extra', 'Mushoku Tensei Roxy Gets Serious'],
+    ['Mushoku Tensei (light novels)', 'The original source. Complete, and goes further than the manga.', 'extra', 'Mushoku Tensei light novel'] ] },
+  { title: 'Lone Wolf and Cub', intro: 'Lone Wolf and Cub is complete in 28 volumes. Kazuo Koike later wrote a sequel.', steps: [
+    ['Lone Wolf and Cub (28 volumes)', 'A disgraced executioner and his son on the road of vengeance.', 'main'],
+    ['New Lone Wolf and Cub', 'The sequel, picking up after the original ending.', 'main'] ] },
 ];
 module.exports = ({ OFF, page, esc, SITE, CONFIG, write, path, root, art }) => {
   const BY = Object.fromEntries(OFF.map(m => [m.title, m]));
@@ -81,7 +169,7 @@ module.exports = ({ OFF, page, esc, SITE, CONFIG, write, path, root, art }) => {
 .ro2 h2{margin:0 0 4px;font-size:19px}.ro2 p{margin:4px 0 8px}.ro2 .tag{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}.ro2 a.buy{font-weight:900;font-size:14px}</style>
 <p class="crumb"><a href="${rel}">Inkdex</a> / <a href="${rel}reading-order/">Reading orders</a> / ${esc(m.title)}</p>
 <div class="hero"><div class="cover">${art(m)}</div><div><h1 class="d">${esc(m.title)} <span>reading order</span></h1><p class="lede">${esc(o.intro)}</p><p><a href="${rel}manga/${m.slug}/">Where to read ${esc(m.title)} legally →</a></p></div></div>
-<ol class="ro2">${o.steps.map(([s, note, kind]) => `<li class="${kind}"><span class="tag">${kind === 'main' ? 'Main story' : 'Optional'}</span><h2 class="d">${esc(s)}</h2><p>${esc(note)}</p><a class="buy" href="${amz(s.replace(/\s*\(.*?\)/g, '').replace(/^Part \d+:\s*/, m.title + ' '))}" target="_blank" rel="sponsored noopener">Find it on Amazon →</a></li>`).join('')}</ol>
+<ol class="ro2">${o.steps.map(([s, note, kind, q]) => `<li class="${kind}"><span class="tag">${kind === 'main' ? 'Main story' : 'Optional'}</span><h2 class="d">${esc(s)}</h2><p>${esc(note)}</p>${q === '' ? '' : `<a class="buy" href="${amz(q || s.replace(/\s*\(.*?\)/g, '').replace(/^Part \d+:\s*/, m.title + ' '))}" target="_blank" rel="sponsored noopener">Find it on Amazon →</a>`}</li>`).join('')}</ol>
 <p class="note">Numbered steps are the main story in order. Dashed ones are optional extras. As an Amazon Associate, Inkdex earns from qualifying purchases.</p>
 <h2 class="d">More reading orders</h2><ul class="links">${ORDERS.filter(x => x !== o).map(x => `<li><a href="${rel}reading-order/${BY[x.title].slug}/">${esc(x.title)} reading order</a></li>`).join('')}</ul>`;
     const faq = [[`What order should I read ${m.title} in?`, o.steps.filter(s => s[2] === 'main').map(s => s[0]).join(', then ') + '.']];
