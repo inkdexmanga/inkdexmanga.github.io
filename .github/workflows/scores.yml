@@ -1,0 +1,21 @@
+name: Weekly leaderboard scores
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  score:
+    if: startsWith(github.event.issue.title, '[Score]') || startsWith(github.event.issue.title, '[score]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/scores.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
