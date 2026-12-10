@@ -146,6 +146,7 @@ const card = (m, rel) => `<li><a href="${rel}manga/${m.slug}/"><div class="cv">$
 const similar = m => OFF.filter(x => x !== m && x.genres.some(g => m.genres.includes(g)))
   .sort((a, b) => b.genres.filter(g => m.genres.includes(g)).length - a.genres.filter(g => m.genres.includes(g)).length).slice(0, 8);
 
+let RO_MAP = {};
 function seriesPage(m) {
   const g0 = m.genres.find(x => GENRES.includes(x)) || m.genres[0];
   const url = SITE + 'manga/' + m.slug + '/', rel = '../../';
@@ -186,6 +187,7 @@ w.addEventListener('mouseover',e=>{const b=e.target.closest('[data-r]');if(b)pai
 </div></div>
 ${ytId(m) ? trailerBlock(m) : ''}
 <div class="box"><h2 class="d" style="margin-top:0">Official ways to read</h2><ul class="plats">${plats.map(p => `<li><a class="btn ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><span aria-hidden="true">↗</span></a></li>`).join('')}</ul><p class="disc">Store links may be affiliate links. Reading through official sources supports the creator.</p></div>
+${RO_MAP[m.title] ? `<div class="box" style="margin-top:22px"><h2 class="d" style="margin-top:0">📚 Reading order</h2><p style="margin:0">${esc(m.title)} has sequels, prequels or parts. <a href="${rel}${RO_MAP[m.title]}">See the ${esc(m.title)} reading order →</a></p></div>` : ''}
 ${guideOf(m) ? `<div class="box" style="margin-top:22px"><h2 class="d" style="margin-top:0">Watched the anime?</h2><p class="lede" style="margin:0 0 10px">${guideOf(m).full ? `The anime covers the whole manga. <b>Read from chapter 1</b> for the original version.` : `The anime ends at ${esc(guideOf(m).ends)}. <b>Start the manga at chapter ${guideOf(m).start}</b>${guideOf(m).volume ? ` (volume ${guideOf(m).volume})` : ''}.`}</p><p style="margin:0"><a href="${rel}anime-to-manga/${m.slug}/"><b>Full anime-to-manga guide →</b></a></p></div>` : ''}
 <div class="ad">Ad space</div>
 <h2 class="d">${esc(m.title)}: common questions</h2>
@@ -298,6 +300,8 @@ LIKE = OFF.filter(m => likeList(m).length >= 5);
 ['manga-like', 'anime-to-manga'].forEach(d => fs.rmSync(path.join(root, d), { recursive: true, force: true }));
 fs.rmSync(path.join(root, 'manga'), { recursive: true, force: true });
 fs.rmSync(path.join(root, 'genre'), { recursive: true, force: true });
+const RO = require('./reading-order.js')({ OFF, page, esc, SITE, CONFIG, write, path, root, art });
+RO_MAP = RO.map;
 OFF.forEach(m => write(path.join(root, 'manga', m.slug, 'index.html'), seriesPage(m)));
 GENRES.forEach(g => write(path.join(root, 'genre', slug(g), 'index.html'), genrePage(g)));
 write(path.join(root, 'manga', 'index.html'), indexPage());
@@ -643,7 +647,7 @@ write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page,
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', SITE + 'gift-finder/', SITE + 'releases/', SITE + 'wrapped/', SITE + 'taste-quiz/', SITE + 'leaderboard/', SITE + 'news/', SITE + 'roulette/', SITE + 'advent/', SITE + 'bingo/', ...I18N_URLS, ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', SITE + 'gift-finder/', SITE + 'releases/', SITE + 'wrapped/', SITE + 'taste-quiz/', SITE + 'leaderboard/', SITE + 'news/', SITE + 'roulette/', SITE + 'advent/', SITE + 'bingo/', ...RO.urls, ...I18N_URLS, ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
