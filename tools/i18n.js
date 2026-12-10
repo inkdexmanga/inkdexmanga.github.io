@@ -62,8 +62,11 @@ const T = {
 };
 module.exports = ({ OFF, page, esc, SITE, PUBNAME, platforms, similar, art, write, path, root, readersOf }) => {
   const urls = [];
+  const fs = require('fs');
   for (const k of Object.keys(T)) {
     const L = T[k], base = SITE + k + '/';
+    const BL = JSON.parse(fs.readFileSync(path.join(root, 'data', 'blurbs-' + k + '.json'), 'utf8'));
+    const miss = OFF.filter(m => !BL[m.slug]).map(m => m.slug); if (miss.length) console.warn(`i18n ${k}: no translated blurb for ${miss.join(', ')}`);
     const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + L.and + ' ' + a[a.length - 1];
     const gs = m => list(m.genres.slice(0, 3).map(g => L.genre[g] || g.toLowerCase()));
     const alt = s => ({ en: SITE + s, es: SITE + 'es/' + s, 'pt-BR': SITE + 'pt/' + s });
@@ -98,7 +101,8 @@ module.exports = ({ OFF, page, esc, SITE, PUBNAME, platforms, similar, art, writ
 <div class="hero"><div class="cover">${art(m)}</div><div>
 <h1 class="d">${L.h1(esc(m.title))}</h1>
 <ul class="facts">${[m.author && L.by + ' ' + m.author, m.year && L.since + ' ' + m.year, L.st[m.status], m.vols ? L.vols(m.vols) : '', pub].filter(Boolean).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-<p class="lede">${esc(L.intro(m, gs(m), pub) + ' ' + status)}</p>
+${BL[m.slug] ? `<p class="lede">${esc(BL[m.slug])}</p>` : ''}
+<p>${esc(L.intro(m, gs(m), pub) + ' ' + status)}</p>
 <p class="lang-sw"><a href="${rel}manga/${m.slug}/" hreflang="en">🇺🇸 ${L.english}</a> · ${Object.keys(T).filter(o => o !== k).map(o => `<a href="${rel}${o}/manga/${m.slug}/" hreflang="${T[o].lang}">${T[o].name}</a>`).join(' · ')}</p>
 </div></div>
 <div class="box"><h2 class="d" style="margin-top:0">${L.official}</h2><ul class="plats">${plats.map(p => `<li><a class="btn ${p.cls}" href="${esc(p.u)}" target="_blank" rel="${p.rel}"><span>${esc(p.n)}<small>${esc(p.s)}</small></span><span aria-hidden="true">→</span></a></li>`).join('')}</ul><p class="note">${esc(L.aff)}</p></div>
@@ -111,7 +115,7 @@ ${faqs.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</
         { '@context': 'https://schema.org', '@type': 'BookSeries', name: m.title, inLanguage: L.lang, author: m.author.split(/,\s*/).map(n => ({ '@type': 'Person', name: n })), datePublished: String(m.year), url },
         { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L.lang, mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       ];
-      write(path.join(root, k, 'manga', m.slug, 'index.html'), page({ title: L.title(m.title), desc: L.desc(m, gs(m)).slice(0, 300), url, rel, body, jsonld, og: m.slug, lang: L.lang, alternates: alt('manga/' + m.slug + '/') }));
+      write(path.join(root, k, 'manga', m.slug, 'index.html'), page({ title: L.title(m.title), desc: (L.desc(m, gs(m)) + (BL[m.slug] ? ' ' + BL[m.slug] : '')).slice(0, 300), url, rel, body, jsonld, og: m.slug, lang: L.lang, alternates: alt('manga/' + m.slug + '/') }));
       urls.push(url);
     }
   }
