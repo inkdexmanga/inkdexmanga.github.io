@@ -75,7 +75,7 @@ footer{background:#0c0c0e;color:#cfcdc8;margin-top:60px;border-top:4px solid var
 <h1 class="d">Manga <span>bingo</span></h1>
 <p class="sub" id="bgSub">A new card every month. Tap a square when you've done it. Get 5 in a row for BINGO, or fill the whole card for a blackout!</p>
 <div class="bgh" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-<div class="bgc" id="bgC" role="grid" aria-label="Bingo card"></div>
+<div class="bgc" id="bgC" role="group" aria-label="Bingo card"></div>
 <p class="bgst" id="bgSt" aria-live="polite"></p>
 <div class="bgb"><button type="button" id="bgImg">🖼️ Save my card</button><button type="button" class="alt" id="bgShare">📤 Share</button></div>
 <p class="note" style="margin-top:14px">Honor system: it's just for fun. Need ideas for a square? Try the <a href="../roulette/">roulette</a>, <a href="../short-manga/">short manga</a> or <a href="../taste-quiz/">taste quiz</a>.</p>
@@ -92,7 +92,7 @@ $('#bgSub').innerHTML='Your <b>'+MN+'</b> card. Everyone gets the same card this
 const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}LINES.push([0,6,12,18,24],[4,8,12,16,20]);
 let prevB=-1;
 function draw(pop){const wins=LINES.filter(l=>l.every(i=>on.has(i))),winSet=new Set(wins.flat());
- $('#bgC').innerHTML=cells.map((c,i)=>'<button type="button" role="gridcell" class="bgs'+(c<0?' free':'')+(on.has(i)&&c>=0?' on':'')+(winSet.has(i)?' win':'')+(pop===i?' pop':'')+'" data-i="'+i+'" aria-pressed="'+on.has(i)+'"><span>'+(c<0?'⭐ FREE':P[c])+'</span></button>').join('');
+ $('#bgC').innerHTML=cells.map((c,i)=>'<button type="button" class="bgs'+(c<0?' free':'')+(on.has(i)&&c>=0?' on':'')+(winSet.has(i)?' win':'')+(pop===i?' pop':'')+'" data-i="'+i+'" aria-pressed="'+on.has(i)+'"><span>'+(c<0?'⭐ FREE':P[c])+'</span></button>').join('');
  const n=on.size-1,b=wins.length;$('#bgSt').textContent=on.size===25?'🏆 BLACKOUT! You filled the whole card!':b?'🎉 BINGO'+(b>1?' ×'+b:'')+'! '+n+'/24 squares':n+'/24 squares done';
  if(prevB>=0&&b>prevB&&!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti();prevB=b}
 $('#bgC').addEventListener('click',e=>{const b=e.target.closest('.bgs');if(!b)return;const i=+b.dataset.i;if(i===12)return;on.has(i)?on.delete(i):on.add(i);save();draw(i)});
