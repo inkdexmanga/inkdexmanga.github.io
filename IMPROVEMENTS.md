@@ -56,3 +56,7 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 
 ## 2026-12-10: "All" batch
 - /gift-finder/, /releases/ (sourced dates + box sets), /wrapped/ + 2027 reading goal on /me/, /taste-quiz/ (This or That), /leaderboard/ (scores.yml + tools/scores.js), 24 more anime guides, es/pt blurbs (data/blurbs-*.json), /news/ + news/feed.xml.
+
+## 2026-12-10: biggest update
+- /play/ hub for every feature + "Explore Inkdex" tiles on the home page (tools/play.js; add new features to GROUPS there). Nav: 🎮 Play.
+- /advent/ (Dec 1-25 doors), /bingo/ (monthly seeded card), /roulette/, /reading-order/ (16 franchises, tools/reading-order.js), shelf links + taste match on /me/ (#s= hash).

@@ -65,7 +65,7 @@ a{color:inherit}.d{font-family:"Dela Gothic One","Arial Black",sans-serif;font-w
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
 nav{border-bottom:3px solid var(--edge)}nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:24px}.logo svg{width:34px;height:34px;transform:rotate(-6deg)}
-.navlink{white-space:nowrap;font-weight:700;text-decoration:none;border:2.5px solid var(--edge);border-radius:999px;padding:6px 16px}
+@media(max-width:420px){.hide-sm{display:none}}.navlink{white-space:nowrap;font-weight:700;text-decoration:none;border:2.5px solid var(--edge);border-radius:999px;padding:6px 16px}
 .crumb{font-size:14px;color:var(--soft);margin:22px 0 10px}.crumb a{color:var(--soft)}
 .hero{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-bottom:30px}
 .cover{aspect-ratio:2/3;border:4px solid var(--edge);box-shadow:10px 10px 0 var(--edge);overflow:hidden;position:relative}
@@ -125,7 +125,7 @@ ${CONFIG.goatcounter ? `<script data-goatcounter="https://${CONFIG.goatcounter}.
 ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body${bodyAttrs || ''}>
-<nav><div class="wrap"><a class="logo d" href="${rel}">${MARK}Inkdex</a><span style="display:flex;gap:8px"><a class="navlink" href="${rel}creators/">Creator Corner</a><a class="navlink" href="${rel}#browse">Browse</a></span></div></nav>
+<nav><div class="wrap"><a class="logo d" href="${rel}">${MARK}Inkdex</a><span style="display:flex;gap:8px"><a class="navlink" href="${rel}play/">🎮 Play</a><a class="navlink hide-sm" href="${rel}creators/">Creator Corner</a><a class="navlink" href="${rel}#browse">Browse</a></span></div></nav>
 <main class="wrap">
 ${body}
 </main>
@@ -639,6 +639,7 @@ write(path.join(root, 'news', 'index.html'), require('./news.js')({ OFF, page, e
 write(path.join(root, 'roulette', 'index.html'), require('./roulette.js')({ OFF, page, esc, SITE, GENRES, NO_ANIME }));
 write(path.join(root, 'advent', 'index.html'), require('./advent.js')({ OFF, page, esc, SITE }));
 write(path.join(root, 'bingo', 'index.html'), require('./bingo.js')({ page, esc, SITE }));
+write(path.join(root, 'play', 'index.html'), require('./play.js')({ page, SITE }));
 write(path.join(root, 'vote', 'index.html'), require('./vote-page.js')({ OFF, page, esc, SITE, root }));
 write(path.join(root, 'emoji', 'index.html'), require('./emoji.js')({ OFF, page, esc, SITE }));
 write(path.join(root, 'higher-lower', 'index.html'), require('./higher-lower.js')({ OFF, page, esc, SITE }));
@@ -647,7 +648,7 @@ write(path.join(root, 'daily', 'index.html'), require('./daily.js')({ OFF, page,
 write(path.join(root, 'tier-list', 'index.html'), require('./tier-list.js')({ OFF, page, esc, SITE, GENRES }));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', SITE + 'gift-finder/', SITE + 'releases/', SITE + 'wrapped/', SITE + 'taste-quiz/', SITE + 'leaderboard/', SITE + 'news/', SITE + 'roulette/', SITE + 'advent/', SITE + 'bingo/', ...RO.urls, ...I18N_URLS, ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
+const urls = [SITE, SITE + 'manga/', SITE + 'tier-list/', SITE + 'studio/', SITE + 'my-data/', SITE + 'daily/', SITE + 'me/', SITE + 'hero-quiz/', SITE + 'higher-lower/', SITE + 'emoji/', SITE + 'vote/', SITE + 'gift-finder/', SITE + 'releases/', SITE + 'wrapped/', SITE + 'taste-quiz/', SITE + 'leaderboard/', SITE + 'news/', SITE + 'roulette/', SITE + 'advent/', SITE + 'bingo/', SITE + 'play/', ...RO.urls, ...I18N_URLS, ...LISTS.map(L => SITE + L.slug + '/'), SITE + 'how-long-to-read/', ...Object.keys(byCreator).map(l => SITE + 'creators/' + l + '/'), ...GENRES.map(g => SITE + 'genre/' + slug(g) + '/'), ...OFF.map(m => SITE + 'manga/' + m.slug + '/'), SITE + 'creators/', SITE + 'anime-to-manga/', ...GUIDE.guides.map(g => OFF.find(m => m.title === g.title)).filter(Boolean).map(m => SITE + 'anime-to-manga/' + m.slug + '/'), ...LIKE.map(m => SITE + 'manga-like/' + m.slug + '/'), SITE + 'gifts/', SITE + 'new/', SITE + 'privacy/', SITE + 'terms/', SITE + 'takedown/', ...WORKS.flatMap(w => [SITE + 'community/' + w.slug + '/', ...w.chapters.map((c, i) => SITE + 'community/' + w.slug + '/' + (i + 1) + '/')])];
 write(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
@@ -657,6 +658,7 @@ const links = `<!--seo-links-->${guideChips}<section class="seo" aria-label="All
 let home = html.replace(/\s*<!--seo-links-->[\s\S]*?<!--\/seo-links-->/, '');
 home = home.replace(/\/\*readers\*\/[\s\S]*?\/\*\/readers\*\//, '/*readers*/' + JSON.stringify(Object.fromEntries(Object.entries(READERS).map(([k, v]) => [k, v.mal ? { readers: v.readers, mal: v.mal } : { readers: v.readers, kitsu: v.kitsu }]))).replace(/</g, '\\u003c') + '/*/readers*/');
 home = home.replace(/\s*<!--cc-->[\s\S]*?<!--\/cc-->/, '');
+home = home.replace(/<!--explore-->[\s\S]*?<!--\/explore-->\s*/, '').replace('<div class="quizcta" id="quizCta">', require('./play.js').homeBlock() + '\n <div class="quizcta" id="quizCta">');
 const ccBlock = `<!--cc--><section class="ccb" aria-label="Creator Corner"><div><h2 class="d">Creator Corner</h2><p>Original manga by independent creators, free to read right here. Made your own? Post it for readers to find.</p><div class="btns"><a href="creators/">Read now</a><a href="creators/#rules">Post your manga</a></div></div><ul class="ccw">${FEED.slice(0, 2).map(w => `<li style="position:relative">${boosted(w) ? `<span data-boost="${boostEnd(w)}" style="position:absolute;top:-8px;left:-6px;z-index:2;background:#ff7a00;color:#fff;font-weight:900;font-size:12px;padding:3px 8px;border-radius:999px;border:2px solid #111">🚀 Boosted</span>` : ''}<a href="community/${w.slug}/"><img src="community/${w.slug}/${w.cover}" alt="${esc(w.title)} cover" loading="lazy" width="600" height="900"></a></li>`).join('')}<li class="add"><a href="creators/#rules"><span>+ Your manga here</span></a></li></ul><script>document.querySelectorAll('.ccw [data-boost]').forEach(b=>{if(+b.dataset.boost<=Date.now())b.remove()})</script></section><!--/cc-->`;
 home = home.replace('<div class="ad" data-ad="footer">', ccBlock + '\n ' + links + '\n <div class="ad" data-ad="footer">');
 fs.writeFileSync(path.join(root, 'index.html'), home);
