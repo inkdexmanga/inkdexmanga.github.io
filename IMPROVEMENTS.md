@@ -49,3 +49,7 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 - Manga of the Month (/vote/): votes are "[Vote] Title" issues counted by .github/workflows/votes.yml + tools/vote.js into data/votes/YYYY-MM.json.
 - Spanish (/es/) and Portuguese (/pt/) home pages and a page for all 168 series, with hreflang links. Text comes from series facts in tools/i18n.js.
 - Ideas next: translate blurbs into es/pt, a home banner for last month's winner, more emoji puzzles.
+
+## Standing chores for the nightly task
+- data/releases.json: add upcoming English volume dates ONLY with a source URL (publisher page or store listing). Never guess a date. Bump "checked".
+- data/news.json: add news ONLY with a source URL, written in your own words (1-3 sentences). Never invent news.

@@ -1,0 +1,12 @@
+{
+  "_help": "Upcoming English manga releases. Only add a date you found on a publisher page or store listing, and put that page in 'source'. Past dates hide themselves on the site. 'series' must match an Inkdex title.",
+  "checked": "2026-12-10",
+  "items": [
+    { "series": "Dandadan", "item": "Dandadan, Vol. 22", "date": "2026-12-01", "source": "https://yattatachi.com/december-2026-manga-manhwa-light-novel-book-releases" },
+    { "series": "One Piece", "item": "One Piece Box Set 5: Wano to Egghead (vols 91–111)", "date": "2026-12-08", "source": "https://www.comicshoplocator.com/anime/one-piece/volumes/" },
+    { "series": "Blue Lock", "item": "Blue Lock, Vol. 37", "date": "2026-12-15", "source": "https://yattatachi.com/december-2026-manga-manhwa-light-novel-book-releases" },
+    { "series": "JoJo's Bizarre Adventure", "item": "Steel Ball Run (JoJo Part 7), Vol. 11", "date": "2027-01-26", "source": "https://jojo-news.com/2026/10/16/viz-media-announces-jojolions-official-english-release-for-summer-2027/" },
+    { "series": "One Piece", "item": "One Piece, Vol. 114", "date": "2027-03-02", "source": "https://www.comicshoplocator.com/anime/one-piece/volumes/" },
+    { "series": "One Piece", "item": "One Piece, Vol. 115", "date": "2027-07-20", "source": "https://www.comicshoplocator.com/anime/one-piece/volumes/" }
+  ]
+}
