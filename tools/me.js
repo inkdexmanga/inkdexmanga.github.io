@@ -4,13 +4,14 @@
 //   inkdex.shelf   {seriesId: {s:'reading'|'plan'|'done'|'dropped', t}}  set on series pages and here
 module.exports = ({ OFF, page, esc, SITE }) => {
   const rel = '../', url = SITE + 'me/';
-  const data = OFF.map(m => ({ i: m.id, t: m.title, s: m.slug, v: m.vols || 0, g: m.genres[0] || '' }));
+  const data = OFF.map(m => ({ i: m.id, t: m.title, s: m.slug, v: m.vols || 0, g: m.genres[0] || '', G: m.genres }));
   const body = `<style>
 .me-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.me-top h1{margin:0}
 .me-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;list-style:none;padding:0;margin:12px 0 20px}
 .me-stats li{background:var(--bg2,#f3f0ea);border-radius:14px;padding:12px;text-align:center}.me-stats b{display:block;font-size:26px;font-family:"Dela Gothic One","Arial Black",sans-serif}.me-stats small{opacity:.75}
 .me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.me-tabs button{font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:8px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-tabs button.on{background:#d93216;border-color:#d93216;color:#fff}
 .me-goal{border:3px solid var(--edge,#111);border-radius:18px;padding:16px;margin:0 0 22px;background:var(--card,#fff);box-shadow:5px 5px 0 var(--edge,#111)}.me-goal h2{margin:0 0 6px}.me-goal .bar{height:22px;border:3px solid var(--edge,#111);border-radius:999px;overflow:hidden;background:var(--bg2,#f3f0ea);margin:10px 0 6px}.me-goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#d93216,#f2a900);transition:width .6s}.me-goal .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.me-goal button{font:inherit;font-weight:800;border:2px solid var(--edge,#111);border-radius:999px;padding:7px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-goal button.on{background:#111;color:#fff}
+.me-fr{border:3px solid var(--edge,#111);border-radius:18px;padding:16px;margin:0 0 22px;background:linear-gradient(135deg,rgba(217,50,22,.10),rgba(242,169,0,.14));box-shadow:5px 5px 0 var(--edge,#111)}.me-fr h2{margin:0 0 6px}.me-fr .pct{font:clamp(44px,12vw,72px)/1 "Dela Gothic One","Arial Black",sans-serif;color:var(--red,#d93216)}.me-fr .row{display:flex;gap:12px;overflow-x:auto;padding:6px 0}.me-fr .row a{flex:none;width:96px;text-decoration:none;color:inherit;font-size:13px;font-weight:700;line-height:1.2}.me-fr .row img{width:96px;height:auto;aspect-ratio:2/3;border:2px solid #111;border-radius:6px;display:block;margin-bottom:4px}.me-fr button{font:inherit;font-weight:800;border:2px solid var(--edge,#111);border-radius:999px;padding:4px 10px;background:var(--bg,#fff);color:inherit;cursor:pointer;font-size:12px;margin-top:4px}
 .me-tabs small{opacity:.8;font-weight:700}
 .me-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;list-style:none;padding:0;margin:0 0 10px}
 .me-shelf li{position:relative}.me-shelf a{display:block;text-decoration:none;color:inherit}.me-shelf img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge,#111);border-radius:6px;display:block;background:#ddd}
@@ -29,6 +30,7 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 <p class="crumb"><a href="${rel}">Inkdex</a> / My Inkdex</p>
 <div class="me-top"><h1 class="d">⭐ My <span>Inkdex</span></h1></div>
 <p class="lede">Your manga shelf, your badges and your stats, all in one place. Saved on this device with no account. <a href="${rel}my-data/">Back it up or move it</a>.</p>
+<section class="me-fr" id="meFriend" hidden aria-live="polite"></section>
 <ul class="me-stats" id="meStats"></ul>
 <section class="me-goal" id="meGoal" aria-live="polite"></section>
 
@@ -42,8 +44,8 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 <ul class="me-badges" id="meBadges"></ul>
 
 <h2 class="d">📤 Share your shelf</h2>
-<p>Make an image of your shelf and badges to post on TikTok, Instagram or Reddit.</p>
-<div class="me-card"><button class="me-btn" id="meMake" type="button">🖼️ Make my shelf card</button><button class="me-btn alt" id="meSave" type="button" hidden>⬇️ Save image</button></div>
+<p>Send friends a link to your shelf: they see what you read and get a <b>taste match score</b>. Or make an image to post on TikTok, Instagram or Reddit.</p>
+<div class="me-card"><button class="me-btn" id="meLink" type="button">🔗 Copy my shelf link</button><button class="me-btn alt" id="meMake" type="button">🖼️ Make my shelf card</button><button class="me-btn alt" id="meSave" type="button" hidden>⬇️ Save image</button></div>
 <canvas id="meCanvas" width="1080" height="1350" hidden></canvas>
 <script>(()=>{
 const D=${JSON.stringify(data)},BY={};D.forEach(m=>BY[m.i]=m);
@@ -106,6 +108,34 @@ function goal(){const now=new Date(),dec=now.getMonth()===11,yr=dec?now.getFullY
     (dec?'<p class="note" style="margin:6px 0 0">So far in '+now.getFullYear()+' you finished '+thisYr+'. <a href="../wrapped/">See your '+now.getFullYear()+' Manga Wrapped →</a></p>':'')+'<div class="opts">'+opts+'</div>';
   $('#meGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;let v=b.dataset.g==='c'?parseInt(prompt('How many series will you finish in '+yr+'?',g||10),10):+b.dataset.g;if(!(v>0&&v<1000))return;const G2=J('inkdex.goal')||{};G2[yr]=v;W('inkdex.goal',G2);goal()}}
 const _draw=draw;draw=function(){_draw();goal()};
+// Shelf links: #s=<base64url of "name|id.status.rating,...">. A friend's shelf is shown, never saved over yours.
+const SC={reading:'r',plan:'p',done:'d',dropped:'x'},CS={r:'reading',p:'plan',d:'done',x:'dropped'};
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+$('#meLink').onclick=async()=>{const R=J('inkdex.ratings')||{},ids=all();if(!ids.length){alert('Add some manga to your shelf first!');return}
+  let nm=localStorage.getItem('inkdex.name')||'';const a=prompt('Your name for the link (optional):',nm);if(a===null)return;nm=a.trim().slice(0,24);try{localStorage.setItem('inkdex.name',nm)}catch(e){}
+  const enc=nm.replace(/[|]/g,'')+'|'+ids.slice(0,120).map(i=>i.slice(1)+'.'+SC[status(i)]+(R[i]?'.'+R[i]:'')).join(',');
+  const u=location.origin+location.pathname+'#s='+b64e(enc),t=(nm||'My')+(nm?'\\'s':'')+' manga shelf on Inkdex: see how our taste matches 👀 '+u;
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:t});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(u);$('#meLink').textContent='✓ Link copied!';setTimeout(()=>$('#meLink').textContent='🔗 Copy my shelf link',2500)}catch(e){prompt('Copy your link:',u)}};
+const vec=(entries)=>{const v={};for(const [i,s,r] of entries){const w=(s==='done'||s==='reading'?2:s==='plan'?1:-.5)+(r?(r-3)*.6:0);(BY[i].G||[]).forEach((g,k)=>v[g]=(v[g]||0)+w*(3-k)/3)}return v};
+const cos=(a,b)=>{let d=0,na=0,nb=0;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k]||0,y=b[k]||0;d+=x*y;na+=x*x;nb+=y*y}return na&&nb?d/Math.sqrt(na*nb):0};
+function friend(){const m=location.hash.match(/^#s=([\\w-]+)/);const box=$('#meFriend');if(!m){box.hidden=true;return}
+  let name='',F=[];try{const [n,list]=b64d(m[1]).split('|');name=n;F=(list||'').split(',').map(x=>x.split('.')).map(([n,s,r])=>['o'+n,CS[s],+r||0]).filter(([i,s])=>BY[i]&&s)}catch(e){box.hidden=false;box.innerHTML='<p>That shelf link looks broken. Ask your friend to copy it again.</p>';return}
+  const R=J('inkdex.ratings')||{},mine=all().map(i=>[i,status(i),R[i]||0]),mineSet=new Set(mine.map(x=>x[0]));
+  const both=F.filter(([i,s])=>mineSet.has(i)&&s!=='dropped'),c=cos(vec(F),vec(mine));
+  const pct=mine.length?Math.max(1,Math.min(99,Math.round(c*80+Math.min(both.length,10)*2))):null;
+  const recs=F.filter(([i,s,r])=>!mineSet.has(i)&&s!=='dropped').sort((a,b)=>(b[2]-a[2])||((b[1]==='done')-(a[1]==='done'))).slice(0,12);
+  const who=name?E(name):'Your friend',card=(i,extra)=>'<a href="../manga/'+BY[i].s+'/"><img src="../covers/'+BY[i].s+'.svg" alt="" loading="lazy" width="96" height="144">'+E(BY[i].t)+'</a>'+(extra||'');
+  const verdict=pct===null?'':pct>=80?'Taste twins! 🔥':pct>=60?'Very similar taste 🤝':pct>=40?'Some overlap, lots to swap 🔄':'Opposites attract 😅';
+  box.hidden=false;box.innerHTML='<h2 class="d">👋 '+who+(name?'\\'s':'\\'s')+' manga shelf</h2><p style="margin:0 0 8px">'+F.length+' series · '+F.filter(x=>x[1]==='done').length+' completed</p>'+
+   (pct===null?'<p><b>Add a few manga to your own shelf below</b> to see your taste match with '+who+'.</p>':'<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="pct">'+pct+'%</span><div><b>Taste match</b><br>'+verdict+(both.length?'<br><small>You both have '+both.length+' series in common</small>':'')+'</div></div>')+
+   (both.length?'<h3>You both like</h3><div class="row">'+both.slice(0,12).map(([i])=>'<span>'+card(i)+'</span>').join('')+'</div>':'')+
+   (recs.length?'<h3>From '+who+'\\'s shelf for you</h3><div class="row">'+recs.map(([i,s,r])=>'<span>'+card(i,(r?'<div style="color:#b57f00;font-size:12px">'+'★'.repeat(r)+'</div>':'')+'<button type="button" data-add="'+i+'">＋ Plan to read</button>')+'</span>').join('')+'</div>':'')+
+   '<p style="margin:10px 0 0"><button type="button" id="meMine" style="font-size:14px;padding:8px 14px">Make my own link ↓</button></p>';
+  box.onclick=e=>{const a=e.target.closest('[data-add]');if(a){setStatus(a.dataset.add,'plan');a.textContent='✓ Added';a.disabled=true;friend()}if(e.target.id==='meMine'){$('#meLink').scrollIntoView({behavior:'smooth',block:'center'})}}}
+addEventListener('hashchange',friend);
+const _draw2=draw;draw=function(){_draw2();friend()};
 draw();
 })()</script>`;
   return page({ title: 'My Inkdex: Your Manga Shelf, Badges and Stats | Inkdex', desc: 'Track what you are reading, what you finished and what to read next. Earn badges, keep your daily streak and share your manga shelf. Free, no account needed.', url, rel, body, jsonld: [] });
