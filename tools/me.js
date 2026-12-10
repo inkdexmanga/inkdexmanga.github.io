@@ -10,6 +10,7 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 .me-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;list-style:none;padding:0;margin:12px 0 20px}
 .me-stats li{background:var(--bg2,#f3f0ea);border-radius:14px;padding:12px;text-align:center}.me-stats b{display:block;font-size:26px;font-family:"Dela Gothic One","Arial Black",sans-serif}.me-stats small{opacity:.75}
 .me-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.me-tabs button{font-weight:900;border:3px solid var(--edge,#111);border-radius:999px;padding:8px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-tabs button.on{background:#d93216;border-color:#d93216;color:#fff}
+.me-goal{border:3px solid var(--edge,#111);border-radius:18px;padding:16px;margin:0 0 22px;background:var(--card,#fff);box-shadow:5px 5px 0 var(--edge,#111)}.me-goal h2{margin:0 0 6px}.me-goal .bar{height:22px;border:3px solid var(--edge,#111);border-radius:999px;overflow:hidden;background:var(--bg2,#f3f0ea);margin:10px 0 6px}.me-goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#d93216,#f2a900);transition:width .6s}.me-goal .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.me-goal button{font:inherit;font-weight:800;border:2px solid var(--edge,#111);border-radius:999px;padding:7px 14px;background:var(--bg,#fff);color:inherit;cursor:pointer}.me-goal button.on{background:#111;color:#fff}
 .me-tabs small{opacity:.8;font-weight:700}
 .me-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;list-style:none;padding:0;margin:0 0 10px}
 .me-shelf li{position:relative}.me-shelf a{display:block;text-decoration:none;color:inherit}.me-shelf img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--edge,#111);border-radius:6px;display:block;background:#ddd}
@@ -29,6 +30,7 @@ module.exports = ({ OFF, page, esc, SITE }) => {
 <div class="me-top"><h1 class="d">⭐ My <span>Inkdex</span></h1></div>
 <p class="lede">Your manga shelf, your badges and your stats, all in one place. Saved on this device with no account. <a href="${rel}my-data/">Back it up or move it</a>.</p>
 <ul class="me-stats" id="meStats"></ul>
+<section class="me-goal" id="meGoal" aria-live="polite"></section>
 
 <h2 class="d">📚 My shelf</h2>
 <div class="me-add"><input id="meAdd" placeholder="Add a manga to your shelf…" autocomplete="off" aria-label="Add a manga"></div><ul class="me-sug" id="meSug" hidden></ul>
@@ -96,6 +98,14 @@ $('#meMake').onclick=async()=>{const c=$('#meCanvas'),x=c.getContext('2d'),s=sta
 $('#meSave').onclick=()=>$('#meCanvas').toBlob(async b=>{const f=new File([b],'my-manga-shelf.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],title:'My manga shelf'});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-manga-shelf.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+// Reading challenge: finish N series in a year. Completions count by the date you marked them Completed.
+function goal(){const now=new Date(),dec=now.getMonth()===11,yr=dec?now.getFullYear()+1:now.getFullYear(),G=J('inkdex.goal')||{},g=G[yr]||0;
+  const doneIn=y=>Object.values(shelf).filter(x=>x.s==='done'&&new Date(x.t).getFullYear()===y).length,n=doneIn(yr),thisYr=dec?doneIn(now.getFullYear()):n;
+  const opts=[6,12,24,52].map(v=>'<button type="button" data-g="'+v+'" class="'+(g===v?'on':'')+'">'+v+' series</button>').join('')+'<button type="button" data-g="c">Custom</button>';
+  $('#meGoal').innerHTML='<h2 class="d">🎯 '+yr+' reading challenge</h2>'+(g?'<p style="margin:0"><b>'+n+' of '+g+'</b> series finished'+(n>=g?' 🎉 Challenge complete!':dec?'. It starts January 1: get ready!':', '+Math.max(0,g-n)+' to go.')+'</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g+'" aria-valuenow="'+n+'"><i style="width:'+Math.min(100,n/g*100)+'%"></i></div>':'<p style="margin:0">How many manga series will you finish in '+yr+'? Pick a goal. Mark a series ✅ Completed and it counts.</p>')+
+    (dec?'<p class="note" style="margin:6px 0 0">So far in '+now.getFullYear()+' you finished '+thisYr+'. <a href="../wrapped/">See your '+now.getFullYear()+' Manga Wrapped →</a></p>':'')+'<div class="opts">'+opts+'</div>';
+  $('#meGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;let v=b.dataset.g==='c'?parseInt(prompt('How many series will you finish in '+yr+'?',g||10),10):+b.dataset.g;if(!(v>0&&v<1000))return;const G2=J('inkdex.goal')||{};G2[yr]=v;W('inkdex.goal',G2);goal()}}
+const _draw=draw;draw=function(){_draw();goal()};
 draw();
 })()</script>`;
   return page({ title: 'My Inkdex: Your Manga Shelf, Badges and Stats | Inkdex', desc: 'Track what you are reading, what you finished and what to read next. Earn badges, keep your daily streak and share your manga shelf. Free, no account needed.', url, rel, body, jsonld: [] });
