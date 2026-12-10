@@ -1,42 +1,390 @@
 {
-  "_help": "Where each anime stops in the manga. 'start' is the chapter to read next. Keep 'checked' current; the Monday task updates this when new seasons air.",
-  "checked": "2026-12-09",
-  "guides": [
-    { "title": "Chainsaw Man", "anime": "Season 1 (2022) and Chainsaw Man – The Movie: Reze Arc (2025)", "ends": "chapter 52", "start": 53, "complete": true, "lastChapter": 232,
-      "note": "Season 1 adapts chapters 1–38 and the Reze Arc movie adapts the Bomb Girl arc up to chapter 52. Chapter 53 begins the International Assassins arc, which hasn't been animated yet." },
-    { "title": "Demon Slayer", "anime": "Demon Slayer: Infinity Castle – Part 1 (2025)", "ends": "about chapter 157", "start": 158, "volume": 18, "complete": true, "lastChapter": 205,
-      "note": "The first Infinity Castle movie stops around chapter 157. Start at chapter 158 (end of volume 18). If you want the whole final arc from the beginning, the Infinity Castle arc starts at chapter 140 in volume 16. The manga is complete at chapter 205 (volume 23)." },
-    { "title": "Jujutsu Kaisen", "anime": "Seasons 1–3 (2020–2026)", "ends": "Season 3 Part 1 stops partway through the Culling Game", "start": 137, "complete": true, "lastChapter": 271,
-      "note": "Season 2 ends with the Shibuya Incident at chapter 136, and Season 3 Part 1 (ended March 2026) covers the first half of the Culling Game. Part 2 is coming as Season 4. To get ahead without missing anything, read the Culling Game from its first chapter, 137. The manga is complete at chapter 271." },
-    { "title": "Solo Leveling", "anime": "Season 2: Arise from the Shadow (2025)", "ends": "chapter 110", "start": 111, "complete": true,
-      "note": "Season 2 finishes the arc that ends at chapter 110 of the webtoon, so chapter 111 picks up right after. The anime skipped a few scenes from the last chapters, so start at chapter 108 if you don't want to miss anything." },
-    { "title": "Spy x Family", "anime": "Season 3 (2025)", "ends": "Mission 87", "start": 88, "volume": 13, "complete": false,
-      "note": "Season 3 adapts Missions 60 to 87. Pick up with Mission 88 in volume 13. New missions are free on MANGA Plus when they release." },
-    { "title": "Dandadan", "anime": "Season 2 (2025)", "ends": "chapter 71", "start": 72, "volume": 9, "complete": false,
-      "note": "Season 2's finale covers up to chapter 71, the climax of the arc. Chapter 72 (volume 9) is where the story goes next. Season 3 has been announced." },
-    { "title": "Gachiakuta", "anime": "Season 1 (2025)", "ends": "around chapter 87", "start": 88, "volume": 11, "complete": false,
-      "note": "The 24-episode first season ends around chapter 87, partway into chapter 88. Start at chapter 88 in volume 11 so you don't skip anything. Season 2 has been announced." },
-    { "title": "Blue Lock", "anime": "Season 2: VS. U-20 Japan (2024–2025)", "ends": "the end of the U-20 match", "start": 150, "volume": 18, "complete": false,
-      "note": "Season 2 adapts the U-20 Japan match. Guides differ by a chapter or two on the exact stop, so chapter 150 (the start of volume 18) is the safe place to continue into the Neo Egoist League." },
-    { "title": "Haikyu!!", "anime": "Haikyu!! The Dumpster Battle (2024)", "ends": "about chapter 325", "start": 325, "complete": true, "lastChapter": 402,
-      "note": "The Dumpster Battle movie adapts the Karasuno vs. Nekoma match, ending around chapter 325. Start there to read straight on into Nationals. The manga is complete at chapter 402." },
-    { "title": "Vinland Saga", "anime": "Season 2 (2023)", "ends": "chapter 100", "start": 101, "complete": true, "lastChapter": 220,
-      "note": "Season 2 adapts chapters 55 to 100. Its final episode is the first chapter of the Eastern Expedition arc, so start at chapter 101. The manga ended in 2025 at chapter 220." },
-    { "title": "One-Punch Man", "anime": "Season 3 Part 1 (2025)", "ends": "chapter 116", "start": 117, "volume": 24, "complete": false,
-      "note": "The first half of Season 3 ends around chapter 116, in the middle of the Monster Association arc. Continue at chapter 117 (volume 24). Part 2 is set for 2027." },
-    { "title": "Dungeon Meshi", "anime": "Delicious in Dungeon Season 1 (2024)", "ends": "chapter 52", "start": 53, "volume": 8, "complete": true, "lastChapter": 97,
-      "note": "Season 1 ends at chapter 52, in the middle of volume 8. Start at chapter 53 (second half of volume 8). The manga is complete in 14 volumes, and Season 2 has been confirmed." },
-    { "title": "Kaguya-sama: Love Is War", "anime": "The First Kiss That Never Ends (2022)", "ends": "chapter 151", "start": 152, "complete": true, "lastChapter": 281,
-      "note": "Season 3 covers chapters 95 to 137, and the movie covers chapters 138 to 151. Start at chapter 152 for everything the anime hasn't reached. The manga is complete at chapter 281." },
-    { "title": "Hunter x Hunter", "anime": "Hunter x Hunter (2011)", "ends": "chapter 339", "start": 340, "complete": false,
-      "note": "The 2011 anime ends with the Chairman Election arc at chapter 339. Chapter 340 starts the Succession Contest arc, which has never been animated. A few panels of 339 were cut, so it's worth rereading that chapter first." },
-    { "title": "Attack on Titan", "anime": "Attack on Titan: The Final Season (2023)", "ends": "the final chapter, 139", "start": 1, "complete": true, "lastChapter": 139, "full": true,
-      "note": "The anime adapts the entire manga, all 139 chapters. Read from chapter 1 if you want Isayama's original version, which includes small details and extra pages the anime trimmed." },
-    { "title": "Fullmetal Alchemist", "anime": "Fullmetal Alchemist: Brotherhood (2009)", "ends": "the final chapter, 108", "start": 1, "complete": true, "lastChapter": 108, "full": true,
-      "note": "Brotherhood adapts the whole manga. The 2003 anime goes off on its own story halfway through, so if that's the version you watched, start the manga from chapter 1." },
-    { "title": "Death Note", "anime": "Death Note (2006)", "ends": "the final chapter", "start": 1, "complete": true, "full": true,
-      "note": "The anime covers the whole story, though the second half is compressed. The manga adds detail to many of the mind games, so it's worth reading from chapter 1." },
-    { "title": "Mob Psycho 100", "anime": "Mob Psycho 100 III (2022)", "ends": "the final chapter", "start": 1, "complete": true, "full": true,
-      "note": "Three seasons adapt the entire manga. Read ONE's original from chapter 1 to see the rough, expressive art the anime was built on." }
-  ]
+ "_help": "Where each anime stops in the manga. 'start' is the chapter to read next. Keep 'checked' current; the Monday task updates this when new seasons air.",
+ "checked": "2026-12-10",
+ "guides": [
+  {
+   "title": "Chainsaw Man",
+   "anime": "Season 1 (2022) and Chainsaw Man – The Movie: Reze Arc (2025)",
+   "ends": "chapter 52",
+   "start": 53,
+   "complete": true,
+   "lastChapter": 232,
+   "note": "Season 1 adapts chapters 1–38 and the Reze Arc movie adapts the Bomb Girl arc up to chapter 52. Chapter 53 begins the International Assassins arc, which hasn't been animated yet."
+  },
+  {
+   "title": "Demon Slayer",
+   "anime": "Demon Slayer: Infinity Castle – Part 1 (2025)",
+   "ends": "about chapter 157",
+   "start": 158,
+   "volume": 18,
+   "complete": true,
+   "lastChapter": 205,
+   "note": "The first Infinity Castle movie stops around chapter 157. Start at chapter 158 (end of volume 18). If you want the whole final arc from the beginning, the Infinity Castle arc starts at chapter 140 in volume 16. The manga is complete at chapter 205 (volume 23)."
+  },
+  {
+   "title": "Jujutsu Kaisen",
+   "anime": "Seasons 1–3 (2020–2026)",
+   "ends": "Season 3 Part 1 stops partway through the Culling Game",
+   "start": 137,
+   "complete": true,
+   "lastChapter": 271,
+   "note": "Season 2 ends with the Shibuya Incident at chapter 136, and Season 3 Part 1 (ended March 2026) covers the first half of the Culling Game. Part 2 is coming as Season 4. To get ahead without missing anything, read the Culling Game from its first chapter, 137. The manga is complete at chapter 271."
+  },
+  {
+   "title": "Solo Leveling",
+   "anime": "Season 2: Arise from the Shadow (2025)",
+   "ends": "chapter 110",
+   "start": 111,
+   "complete": true,
+   "note": "Season 2 finishes the arc that ends at chapter 110 of the webtoon, so chapter 111 picks up right after. The anime skipped a few scenes from the last chapters, so start at chapter 108 if you don't want to miss anything."
+  },
+  {
+   "title": "Spy x Family",
+   "anime": "Season 3 (2025)",
+   "ends": "Mission 87",
+   "start": 88,
+   "volume": 13,
+   "complete": false,
+   "note": "Season 3 adapts Missions 60 to 87. Pick up with Mission 88 in volume 13. New missions are free on MANGA Plus when they release."
+  },
+  {
+   "title": "Dandadan",
+   "anime": "Season 2 (2025)",
+   "ends": "chapter 71",
+   "start": 72,
+   "volume": 9,
+   "complete": false,
+   "note": "Season 2's finale covers up to chapter 71, the climax of the arc. Chapter 72 (volume 9) is where the story goes next. Season 3 has been announced."
+  },
+  {
+   "title": "Gachiakuta",
+   "anime": "Season 1 (2025)",
+   "ends": "around chapter 87",
+   "start": 88,
+   "volume": 11,
+   "complete": false,
+   "note": "The 24-episode first season ends around chapter 87, partway into chapter 88. Start at chapter 88 in volume 11 so you don't skip anything. Season 2 has been announced."
+  },
+  {
+   "title": "Blue Lock",
+   "anime": "Season 2: VS. U-20 Japan (2024–2025)",
+   "ends": "the end of the U-20 match",
+   "start": 150,
+   "volume": 18,
+   "complete": false,
+   "note": "Season 2 adapts the U-20 Japan match. Guides differ by a chapter or two on the exact stop, so chapter 150 (the start of volume 18) is the safe place to continue into the Neo Egoist League."
+  },
+  {
+   "title": "Haikyu!!",
+   "anime": "Haikyu!! The Dumpster Battle (2024)",
+   "ends": "about chapter 325",
+   "start": 325,
+   "complete": true,
+   "lastChapter": 402,
+   "note": "The Dumpster Battle movie adapts the Karasuno vs. Nekoma match, ending around chapter 325. Start there to read straight on into Nationals. The manga is complete at chapter 402."
+  },
+  {
+   "title": "Vinland Saga",
+   "anime": "Season 2 (2023)",
+   "ends": "chapter 100",
+   "start": 101,
+   "complete": true,
+   "lastChapter": 220,
+   "note": "Season 2 adapts chapters 55 to 100. Its final episode is the first chapter of the Eastern Expedition arc, so start at chapter 101. The manga ended in 2025 at chapter 220."
+  },
+  {
+   "title": "One-Punch Man",
+   "anime": "Season 3 Part 1 (2025)",
+   "ends": "chapter 116",
+   "start": 117,
+   "volume": 24,
+   "complete": false,
+   "note": "The first half of Season 3 ends around chapter 116, in the middle of the Monster Association arc. Continue at chapter 117 (volume 24). Part 2 is set for 2027."
+  },
+  {
+   "title": "Dungeon Meshi",
+   "anime": "Delicious in Dungeon Season 1 (2024)",
+   "ends": "chapter 52",
+   "start": 53,
+   "volume": 8,
+   "complete": true,
+   "lastChapter": 97,
+   "note": "Season 1 ends at chapter 52, in the middle of volume 8. Start at chapter 53 (second half of volume 8). The manga is complete in 14 volumes, and Season 2 has been confirmed."
+  },
+  {
+   "title": "Kaguya-sama: Love Is War",
+   "anime": "The First Kiss That Never Ends (2022)",
+   "ends": "chapter 151",
+   "start": 152,
+   "complete": true,
+   "lastChapter": 281,
+   "note": "Season 3 covers chapters 95 to 137, and the movie covers chapters 138 to 151. Start at chapter 152 for everything the anime hasn't reached. The manga is complete at chapter 281."
+  },
+  {
+   "title": "Hunter x Hunter",
+   "anime": "Hunter x Hunter (2011)",
+   "ends": "chapter 339",
+   "start": 340,
+   "complete": false,
+   "note": "The 2011 anime ends with the Chairman Election arc at chapter 339. Chapter 340 starts the Succession Contest arc, which has never been animated. A few panels of 339 were cut, so it's worth rereading that chapter first."
+  },
+  {
+   "title": "Attack on Titan",
+   "anime": "Attack on Titan: The Final Season (2023)",
+   "ends": "the final chapter, 139",
+   "start": 1,
+   "complete": true,
+   "lastChapter": 139,
+   "full": true,
+   "note": "The anime adapts the entire manga, all 139 chapters. Read from chapter 1 if you want Isayama's original version, which includes small details and extra pages the anime trimmed."
+  },
+  {
+   "title": "Fullmetal Alchemist",
+   "anime": "Fullmetal Alchemist: Brotherhood (2009)",
+   "ends": "the final chapter, 108",
+   "start": 1,
+   "complete": true,
+   "lastChapter": 108,
+   "full": true,
+   "note": "Brotherhood adapts the whole manga. The 2003 anime goes off on its own story halfway through, so if that's the version you watched, start the manga from chapter 1."
+  },
+  {
+   "title": "Death Note",
+   "anime": "Death Note (2006)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime covers the whole story, though the second half is compressed. The manga adds detail to many of the mind games, so it's worth reading from chapter 1."
+  },
+  {
+   "title": "Mob Psycho 100",
+   "anime": "Mob Psycho 100 III (2022)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Three seasons adapt the entire manga. Read ONE's original from chapter 1 to see the rough, expressive art the anime was built on."
+  },
+  {
+   "title": "Naruto",
+   "anime": "Naruto (2002) and Naruto Shippuden (2007)",
+   "ends": "the final chapter, 700",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Naruto and Shippuden together adapt the whole manga, plus a lot of filler episodes. The manga tells the same story with no filler, so it's a much faster way to relive it.",
+   "lastChapter": 700
+  },
+  {
+   "title": "Dragon Ball",
+   "anime": "Dragon Ball (1986) and Dragon Ball Z (1989)",
+   "ends": "the final chapter, 519",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Dragon Ball and Dragon Ball Z together adapt the entire manga, with some filler added. Dragon Ball Super is a later sequel with its own manga.",
+   "lastChapter": 519
+  },
+  {
+   "title": "Fruits Basket",
+   "anime": "Fruits Basket (2019–2021)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The 2019 anime adapts the whole manga across three seasons. The 2001 anime only covers the beginning and ends differently, so if that's the one you saw, read from chapter 1."
+  },
+  {
+   "title": "Your Lie in April",
+   "anime": "Your Lie in April (2014)",
+   "ends": "the final chapter, 44",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime is a very faithful adaptation of the whole manga.",
+   "lastChapter": 44
+  },
+  {
+   "title": "Assassination Classroom",
+   "anime": "Assassination Classroom (2015–2016)",
+   "ends": "the final chapter, 180",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The two seasons adapt the whole manga, with a few side stories trimmed.",
+   "lastChapter": 180
+  },
+  {
+   "title": "Sailor Moon",
+   "anime": "Sailor Moon Crystal (2014) and the Eternal (2021) and Cosmos (2023) films",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Crystal plus the Eternal and Cosmos films follow the whole manga. The 1990s anime covers the same arcs but changes a lot and adds filler."
+  },
+  {
+   "title": "Cardcaptor Sakura",
+   "anime": "Cardcaptor Sakura (1998)",
+   "ends": "the end of the manga",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The original anime covers the whole manga with extra episodes. Cardcaptor Sakura: Clear Card is a sequel with its own manga and anime."
+  },
+  {
+   "title": "Parasyte",
+   "anime": "Parasyte: The Maxim (2014)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime adapts the whole manga, updated to a modern setting."
+  },
+  {
+   "title": "Monster",
+   "anime": "Monster (2004)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "One of the most faithful adaptations ever made: the anime follows the whole manga almost panel by panel."
+  },
+  {
+   "title": "A Silent Voice",
+   "anime": "A Silent Voice (2016 film)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The film covers the whole story but cuts many side plots, especially the friends' subplot about making a movie. The manga gives the side characters much more room."
+  },
+  {
+   "title": "Banana Fish",
+   "anime": "Banana Fish (2018)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime adapts the whole manga, moved to a modern setting."
+  },
+  {
+   "title": "Hellsing",
+   "anime": "Hellsing Ultimate (2006–2012)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Hellsing Ultimate follows the whole manga. The 2001 Hellsing anime tells its own story after the first few chapters."
+  },
+  {
+   "title": "Inuyasha",
+   "anime": "Inuyasha (2000) and Inuyasha: The Final Act (2009)",
+   "ends": "the final chapter, 558",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The two series together adapt the whole manga. The Final Act moves fast through the last part of the story.",
+   "lastChapter": 558
+  },
+  {
+   "title": "Yu Yu Hakusho",
+   "anime": "Yu Yu Hakusho (1992)",
+   "ends": "the end of the manga",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime covers the whole manga with small changes to the ending."
+  },
+  {
+   "title": "Gintama",
+   "anime": "Gintama (2006–2018) and Gintama: The Final (2021)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The TV series and The Final movie together adapt the entire manga."
+  },
+  {
+   "title": "Fairy Tail",
+   "anime": "Fairy Tail (2009–2019)",
+   "ends": "the final chapter, 545",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime adapts the whole manga. Fairy Tail: 100 Years Quest is a sequel with its own manga and anime.",
+   "lastChapter": 545
+  },
+  {
+   "title": "The Seven Deadly Sins",
+   "anime": "The Seven Deadly Sins (2014–2021)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The anime adapts the whole manga. Four Knights of the Apocalypse is the sequel."
+  },
+  {
+   "title": "Kuroko's Basketball",
+   "anime": "Kuroko's Basketball (2012–2015) and Last Game (2017 film)",
+   "ends": "the end of the manga and Extra Game",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The three TV seasons cover the whole manga, and the Last Game film adapts the Extra Game sequel."
+  },
+  {
+   "title": "Initial D",
+   "anime": "Initial D (1998–2014)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "Across its Stages, the anime adapts the whole manga."
+  },
+  {
+   "title": "Horimiya",
+   "anime": "Horimiya (2021) and Horimiya: The Missing Pieces (2023)",
+   "ends": "the final chapter",
+   "start": 1,
+   "complete": true,
+   "full": true,
+   "note": "The first season covers the main story and The Missing Pieces fills in chapters it skipped."
+  },
+  {
+   "title": "The Promised Neverland",
+   "anime": "The Promised Neverland Season 1 (2019)",
+   "ends": "chapter 37",
+   "start": 38,
+   "complete": true,
+   "lastChapter": 181,
+   "note": "Season 1 faithfully adapts chapters 1–37. Season 2 skips most of the manga and tells a much shorter version, so start at chapter 38 to get the real story."
+  },
+  {
+   "title": "Made in Abyss",
+   "anime": "Made in Abyss Season 2: The Golden City of the Scorching Sun (2022)",
+   "ends": "chapter 60",
+   "start": 61,
+   "complete": false,
+   "note": "Season 2 ends with the Ganja village arc at chapter 60. Start at chapter 61."
+  },
+  {
+   "title": "Nana",
+   "anime": "Nana (2006)",
+   "ends": "chapter 42, in volume 12",
+   "start": 43,
+   "volume": 13,
+   "complete": false,
+   "note": "The anime ends at chapter 42, the end of volume 12. The manga goes on to volume 21 before going on hiatus."
+  },
+  {
+   "title": "Black Clover",
+   "anime": "Black Clover (2017–2021)",
+   "ends": "about chapter 270",
+   "start": 271,
+   "complete": false,
+   "note": "The TV series ends with episode 170 around chapter 270, just as the Spade Kingdom arc kicks off. The 2023 movie is an original story, so start at chapter 271."
+  }
+ ]
 }
