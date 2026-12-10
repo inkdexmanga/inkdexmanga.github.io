@@ -21,7 +21,8 @@ const GROUPS = [
   ['📖 Find and buy', [
     ['gift-finder/', '🎁', 'Gift finder', 'The perfect manga gift in 30 seconds.', '#d93216'],
     ['releases/', '📅', 'Release calendar', 'Upcoming volumes and box sets.', '#1a7a42'],
-    ['reading-order/', '📚', 'Reading orders', 'JoJo, Dragon Ball, Naruto and more, in order.', '#c2410c'],
+    ['reading-order/', '📚', 'Reading orders', 'One Piece, JoJo, Attack on Titan and 32 more.', '#c2410c'],
+    ['vs/', '⚔️', 'Manga vs manga', 'Naruto vs Bleach, JJK vs Chainsaw Man and more.', '#b0256a'],
     ['anime-to-manga/', '📺', 'Anime to manga', 'Where the anime ends and what chapter to start.', '#2b5fd9'],
     ['how-long-to-read/', '⌛', 'How long to read', 'Reading time for every series.', '#17807f'],
     ['news/', '📰', 'Manga news', 'Endings, announcements and more, with sources.', '#111'] ]],

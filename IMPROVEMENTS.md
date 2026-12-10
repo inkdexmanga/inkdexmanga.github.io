@@ -60,3 +60,9 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 ## 2026-12-10: biggest update
 - /play/ hub for every feature + "Explore Inkdex" tiles on the home page (tools/play.js; add new features to GROUPS there). Nav: 🎮 Play.
 - /advent/ (Dec 1-25 doors), /bingo/ (monthly seeded card), /roulette/, /reading-order/ (16 franchises, tools/reading-order.js), shelf links + taste match on /me/ (#s= hash).
+
+## 2026-12-10: speed + SEO batch
+- Home perf 53 → ~92: spotlight renders from local picks at boot (no wait on kitsu), preloaded LCP cover, content-visibility on offscreen sections, Google Fonts display=optional (fixes CLS), no blocking font CSS.
+- Reading orders: 35 franchises now (steps take an optional 4th item: Amazon query, '' = no buy link).
+- /vs/: 47 manga-vs-manga comparison pages from catalog data (tools/versus.js PAIRS); series pages show a ⚔️ Compare box.
+- Footer + home guide chips + Play hub now link play, roulette, advent, bingo, reading orders, vs.
