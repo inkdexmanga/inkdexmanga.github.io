@@ -9,12 +9,13 @@
 <meta property="og:title" content="Inkdex: find your next manga">
 <meta property="og:description" content="Browse thousands of manga series and see where to read each one legally.">
 <meta property="og:image" content="https://inkdexmanga.github.io/og/home.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://inkdexmanga.github.io/og/home.jpg">
-<link rel="alternate" hreflang="en" href="https://inkdexmanga.github.io/"><link rel="alternate" hreflang="es" href="https://inkdexmanga.github.io/es/"><link rel="alternate" hreflang="pt-BR" href="https://inkdexmanga.github.io/pt/"><link rel="alternate" hreflang="x-default" href="https://inkdexmanga.github.io/"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="alternate" hreflang="en" href="https://inkdexmanga.github.io/"><link rel="alternate" hreflang="es" href="https://inkdexmanga.github.io/es/"><link rel="alternate" hreflang="pt-BR" href="https://inkdexmanga.github.io/pt/"><link rel="alternate" hreflang="x-default" href="https://inkdexmanga.github.io/"><link rel="preload" as="image" href="covers/frieren-beyond-journeys-end.svg" fetchpriority="high">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#d93216">
 <script>try{var t=JSON.parse(localStorage.getItem('inkdex.theme')||'null');if(t){if(t.mode&&t.mode!=='auto')document.documentElement.setAttribute('data-theme',t.mode);if(t.acc)document.documentElement.style.setProperty('--red',t.acc)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=optional"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=optional" rel="stylesheet" media="print" onload="this.media='all'"><noscript><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=optional" rel="stylesheet"></noscript></noscript>
 <style>
 /* VOICE occasion: a loud, confident manga magazine with the finish of a streaming app
    IDEA a weekly manga anthology: cover spotlight, ranked chart, genre sections, ink panels and red hanko stamps
@@ -95,6 +96,9 @@ nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
 .badge{display:flex;align-items:center;gap:8px;border:2px solid var(--edge);border-radius:999px;padding:7px 14px 7px 8px;font-weight:700;font-size:14px;background:var(--card)}
 .badge i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px}
 
+
+/* perf: skip offscreen work */
+main>section#browse,main>section.seo,main>section.sim,main>section.ccb{content-visibility:auto;contain-intrinsic-size:auto 900px}
 /* spotlight */
 .spotgrid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:18px}
 .spot{position:relative;height:clamp(400px,42vw,500px);border:3.5px solid var(--edge);overflow:hidden;background:#111;color:#fff;isolation:isolate;box-shadow:8px 8px 0 var(--edge)}
@@ -864,7 +868,7 @@ function card(m,i){
 function renderSpot(i,restart=true){
   if(!featured.length)return;spotI=(i+featured.length)%featured.length;const m=featured[spotI];
   const sp=$('#spot');sp.classList.remove('in');void sp.offsetWidth;
-  sp.innerHTML=`<div class="spot-bg">${coverHTML(m)}</div><button class="book" type="button" data-id="${esc(m.id)}" aria-label="Open ${esc(m.title)}">${coverHTML(m)}</button><div class="spot-text"><span class="kicker">Featured · ${spotI+1} of ${featured.length}</span><h2 class="d">${esc(m.title)}</h2><div class="meta">${[m.genres.slice(0,2).join(' / '),m.year&&('Since '+m.year),m.status].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${esc(m.blurb)}</p><div class="acts"><button class="btn red" type="button" data-open="${esc(m.id)}">Where to read →</button><button class="btn ghost" type="button" data-save="${esc(m.id)}">${saved.includes(m.id)?'★ Saved':'☆ Save'}</button></div></div>`;
+  const ch=coverHTML(m).replace('loading="lazy"','fetchpriority="high"');sp.innerHTML=`<div class="spot-bg">${ch}</div><button class="book" type="button" data-id="${esc(m.id)}" aria-label="Open ${esc(m.title)}">${ch}</button><div class="spot-text"><span class="kicker">Featured · ${spotI+1} of ${featured.length}</span><h2 class="d">${esc(m.title)}</h2><div class="meta">${[m.genres.slice(0,2).join(' / '),m.year&&('Since '+m.year),m.status].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${esc(m.blurb)}</p><div class="acts"><button class="btn red" type="button" data-open="${esc(m.id)}">Where to read →</button><button class="btn ghost" type="button" data-save="${esc(m.id)}">${saved.includes(m.id)?'★ Saved':'☆ Save'}</button></div></div>`;
   sp.classList.add('in');
   $('#next').innerHTML=featured.map((x,j)=>`<button class="nx${j===spotI?' on':''}" type="button" data-spot="${j}"><span class="mini">${coverHTML(x)}</span><span><b>${esc(x.title)}</b><small>${esc([x.genres[0],x.year].filter(Boolean).join(' · '))}</small></span><span class="bar"></span></button>`).join('');
   const bar=$('#next .nx.on .bar');if(bar&&!reduce)bar.addEventListener('animationend',()=>{if(!document.hidden&&!$('#detail').classList.contains('open'))renderSpot(spotI+1)},{once:true});
@@ -1157,23 +1161,21 @@ $('#aList').addEventListener('click',()=>{closeDlg($('#acct'));showList()});
 /* ===== Boot ===== */
 async function boot(){
   OFF.forEach(remember);renderChips();renderTiles();updateCount();$('#cnt').classList.remove('bump');
+  featured=[1,0,4,12,3].map(i=>OFF[i]);renderSpot(0);
   try{
     const [t,p]=await Promise.all([api(`/trending/manga?limit=12&${FIELDS}`).catch(()=>null),api(`/manga?page[limit]=20&sort=-userCount&${FIELDS}`)]);
     const pop=norm(p);if(!pop.length)throw 0;
     live=true;all=pop;const trend=t?norm(t):pop.slice(0,12);
-    featured=(trend.length>=5?trend:pop).slice(0,5);
     renderTop10(pop);renderTicker(trend.length?trend:pop);
     $('#t10Title').textContent='Top 10 of all time';$('#t10Sub').textContent='Ranked by how many readers follow them';
     $('#mode').textContent='Live catalog: tens of thousands of series, updated continuously.';
   }catch(e){
     live=false;all=OFF;
-    featured=[1,0,4,12,3].map(i=>OFF[i]);
     renderTop10(OFF);renderTicker(OFF.slice(5).concat(OFF.slice(0,5)));
     $('#t10Title').textContent='Top 10 picks';$('#t10Sub').textContent='Ten great places to start';
     $('#mode').textContent='Showing the '+OFF.length+' hand-picked Inkdex series. The full live catalog couldn\'t load right now, so try again in a bit.';
     $('#credit').textContent='Preview catalog and cover illustrations made for Inkdex. Series titles belong to their creators and publishers.';
   }
-  renderSpot(0);
   applyTheme();renderForYou();renderContinue();initAuth();
   if(CONFIG.goatcounter){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.goatcounter}.goatcounter.com/count`;document.head.appendChild(g)}
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});{const i=document.createElement('script');i.src='install.js';i.defer=true;document.body.appendChild(i)}
