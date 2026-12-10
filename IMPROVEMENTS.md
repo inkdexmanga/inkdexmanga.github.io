@@ -53,3 +53,6 @@ Anime-to-manga guides, manga-like pages, gift guide, new this season, reading tr
 ## Standing chores for the nightly task
 - data/releases.json: add upcoming English volume dates ONLY with a source URL (publisher page or store listing). Never guess a date. Bump "checked".
 - data/news.json: add news ONLY with a source URL, written in your own words (1-3 sentences). Never invent news.
+
+## 2026-12-10: "All" batch
+- /gift-finder/, /releases/ (sourced dates + box sets), /wrapped/ + 2027 reading goal on /me/, /taste-quiz/ (This or That), /leaderboard/ (scores.yml + tools/scores.js), 24 more anime guides, es/pt blurbs (data/blurbs-*.json), /news/ + news/feed.xml.

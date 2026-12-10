@@ -10,10 +10,10 @@ module.exports = ({ OFF, page, esc, SITE, CONFIG, root, readersOf }) => {
   const month = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   let last = '';
   const rows = items.map(x => { const m = BY[x.series], mh = month(x.date) !== last ? `<li class="rlm" data-date="${x.date.slice(0, 7)}-31"><h2 class="d">${month(x.date)}</h2></li>` : ''; last = month(x.date);
-    return mh + `<li class="rli" data-date="${x.date}"><a href="${rel}manga/${m.slug}/"><img src="${rel}covers/${m.slug}.svg" alt="" width="60" height="90" loading="lazy"></a><div><b>${esc(x.item)}</b><small>📅 ${fmt(x.date)} · <a href="${esc(x.source)}" rel="noopener nofollow" target="_blank">source</a></small></div><a class="rlb" href="${amz(x.item)}" target="_blank" rel="sponsored noopener">Preorder</a></li>`; }).join('');
+    return mh + `<li class="rli" data-date="${x.date}"><a href="${rel}manga/${m.slug}/"><img src="${rel}covers/${m.slug}.svg" alt="${esc(m.title)}" width="60" height="90" loading="lazy"></a><div><b>${esc(x.item)}</b><small>📅 ${fmt(x.date)} · <a href="${esc(x.source)}" rel="noopener nofollow" target="_blank">source</a></small></div><a class="rlb" href="${amz(x.item)}" target="_blank" rel="sponsored noopener">Preorder</a></li>`; }).join('');
   const ongoing = OFF.filter(m => m.status === 'Ongoing').sort((a, b) => readersOf(b) - readersOf(a)).slice(0, 24);
   const boxes = OFF.filter(m => m.status === 'Finished' && m.vols >= 5).sort((a, b) => readersOf(b) - readersOf(a)).slice(0, 18);
-  const tile = (m, label, q) => `<li><a href="${rel}manga/${m.slug}/"><img src="${rel}covers/${m.slug}.svg" alt="" width="90" height="135" loading="lazy"></a><b>${esc(m.title)}</b><small>${label}</small><a class="rlb" href="${amz(q)}" target="_blank" rel="sponsored noopener">Amazon</a></li>`;
+  const tile = (m, label, q) => `<li><a href="${rel}manga/${m.slug}/" aria-label="${esc(m.title)}"><img src="${rel}covers/${m.slug}.svg" alt="" width="90" height="135" loading="lazy"></a><b>${esc(m.title)}</b><small>${label}</small><a class="rlb" href="${amz(q)}" target="_blank" rel="sponsored noopener">Amazon</a></li>`;
   const body = `<style>
 .rl{list-style:none;padding:0;margin:0;display:grid;gap:10px}.rlm h2{margin:18px 0 0}
 .rli{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--edge);border-radius:14px;padding:10px;background:var(--card)}
